@@ -138,10 +138,17 @@ const Dashboard = () => {
                 </div>
                 <Button
                   onClick={handleCreateProject}
-                  disabled={!newProject.name}
+                  disabled={!newProject.name || creating}
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                 >
-                  Create Project
+                  {creating ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Creating...
+                    </>
+                  ) : (
+                    'Create Project'
+                  )}
                 </Button>
               </div>
             </DialogContent>

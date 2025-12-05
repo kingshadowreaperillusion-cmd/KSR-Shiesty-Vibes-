@@ -1,21 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import MonacoEditor from '@monaco-editor/react';
 import SplitPane from 'react-split-pane';
-import { mockProjects, mockExecutionResult, mockLanguages } from '../mock';
+import { mockLanguages } from '../mock';
 import { Button } from './ui/button';
-import { Play, Home, Share2, Settings, Terminal as TerminalIcon, Eye, Sparkles, Bot } from 'lucide-react';
+import { Play, Home, Share2, Settings, Terminal as TerminalIcon, Eye, Sparkles, Bot, Loader2, Save } from 'lucide-react';
 import FileTree from './FileTree';
 import Terminal from './Terminal';
 import Preview from './Preview';
 import AIAssistant from './AIAssistant';
 import AgentPanel from './AgentPanel';
 import { toast } from 'sonner';
+import { projectsAPI, filesAPI, executeAPI } from '../services/api';
+import debounce from 'lodash.debounce';
 
 const Editor = () => {
   const { projectId } = useParams();
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [activeFile, setActiveFile] = useState(null);
   const [code, setCode] = useState('');
   const [output, setOutput] = useState('');
@@ -24,22 +27,33 @@ const Editor = () => {
   const [showAI, setShowAI] = useState(false);
   const [showAgent, setShowAgent] = useState(false);
   const [showTerminal, setShowTerminal] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const foundProject = mockProjects.find(p => p.id === projectId);
-    if (foundProject) {
-      setProject(foundProject);
-      if (foundProject.files.length > 0) {
-        const firstFile = foundProject.files[0];
+    loadProject();
+  }, [projectId]);
+
+  const loadProject = async () => {
+    try {
+      const fetchedProject = await projectsAPI.getById(projectId);
+      setProject(fetchedProject);
+      if (fetchedProject.files && fetchedProject.files.length > 0) {
+        const firstFile = fetchedProject.files[0];
         setActiveFile(firstFile);
-        setCode(firstFile.content);
+        setCode(firstFile.content || '');
       }
       // Show preview for HTML projects by default
-      if (foundProject.language === 'html') {
+      if (fetchedProject.language === 'html') {
         setShowPreview(true);
       }
+    } catch (error) {
+      console.error('Error loading project:', error);
+      toast.error('Failed to load project');
+      navigate('/');
+    } finally {
+      setLoading(false);
     }
-  }, [projectId]);
+  };
 
   const handleFileSelect = (file) => {
     setActiveFile(file);

@@ -109,9 +109,10 @@ const Login = ({ onLogin }) => {
             )}
             <Button
               type="submit"
+              disabled={isLoading}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white"
             >
-              {isLogin ? 'Login' : 'Sign Up'}
+              {isLoading ? 'Please wait...' : (isLogin ? 'Login' : 'Sign Up')}
             </Button>
           </form>
           <div className="mt-6 text-center">

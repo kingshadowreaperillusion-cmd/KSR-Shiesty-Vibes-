@@ -46,25 +46,26 @@ const Dashboard = () => {
     project.description.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleCreateProject = () => {
-    const project = {
-      id: Date.now().toString(),
-      ...newProject,
-      files: [
-        {
-          id: 'f' + Date.now(),
-          name: mockLanguages.find(l => l.id === newProject.language)?.extension.substring(1) || 'main.js',
-          type: 'file',
-          content: '// Start coding here...'
-        }
-      ],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
-    setProjects([project, ...projects]);
-    setIsCreateOpen(false);
-    setNewProject({ name: '', language: 'javascript', description: '' });
-    navigate(`/editor/${project.id}`);
+  const handleCreateProject = async () => {
+    if (!newProject.name) {
+      toast.error('Please enter a project name');
+      return;
+    }
+
+    setCreating(true);
+    try {
+      const project = await projectsAPI.create(newProject);
+      setProjects([project, ...projects]);
+      setIsCreateOpen(false);
+      setNewProject({ name: '', language: 'javascript', description: '' });
+      toast.success('Project created successfully!');
+      navigate(`/editor/${project.id}`);
+    } catch (error) {
+      console.error('Error creating project:', error);
+      toast.error('Failed to create project');
+    } finally {
+      setCreating(false);
+    }
   };
 
   const formatDate = (dateString) => {

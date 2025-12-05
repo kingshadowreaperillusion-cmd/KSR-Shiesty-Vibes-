@@ -1,0 +1,98 @@
+from pydantic import BaseModel, Field
+from typing import List, Optional
+from datetime import datetime
+import uuid
+
+# User Models
+class User(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    username: str
+    password_hash: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+class UserCreate(BaseModel):
+    username: str
+    password: str
+
+class UserLogin(BaseModel):
+    username: str
+    password: str
+
+class UserResponse(BaseModel):
+    id: str
+    username: str
+    created_at: datetime
+
+# File Models
+class File(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    type: str  # "file" or "folder"
+    content: Optional[str] = None
+    children: Optional[List['File']] = None
+
+class FileCreate(BaseModel):
+    name: str
+    type: str
+    content: Optional[str] = None
+
+class FileUpdate(BaseModel):
+    name: Optional[str] = None
+    content: Optional[str] = None
+
+# Project Models
+class Project(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    name: str
+    language: str
+    description: Optional[str] = None
+    files: List[File] = []
+    share_token: Optional[str] = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+class ProjectCreate(BaseModel):
+    name: str
+    language: str
+    description: Optional[str] = None
+
+class ProjectUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    files: Optional[List[File]] = None
+
+# Code Execution Models
+class CodeExecute(BaseModel):
+    language: str
+    code: str
+    stdin: Optional[str] = None
+
+class ExecutionResult(BaseModel):
+    output: str
+    error: Optional[str] = None
+    exitCode: int
+    executionTime: float
+
+# AI Models
+class AIMessage(BaseModel):
+    role: str
+    content: str
+
+class AIChatRequest(BaseModel):
+    provider: str
+    messages: List[AIMessage]
+    code: Optional[str] = None
+    language: Optional[str] = None
+
+class AISettings(BaseModel):
+    user_id: str
+    providers: dict  # { "openai": { "apiKey": "..." }, ... }
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Token Response
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse

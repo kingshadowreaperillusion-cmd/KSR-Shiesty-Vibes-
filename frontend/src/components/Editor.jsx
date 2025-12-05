@@ -4,11 +4,12 @@ import MonacoEditor from '@monaco-editor/react';
 import SplitPane from 'react-split-pane';
 import { mockProjects, mockExecutionResult, mockLanguages } from '../mock';
 import { Button } from './ui/button';
-import { Play, Home, Share2, Settings, Terminal as TerminalIcon, Eye, Sparkles } from 'lucide-react';
+import { Play, Home, Share2, Settings, Terminal as TerminalIcon, Eye, Sparkles, Bot } from 'lucide-react';
 import FileTree from './FileTree';
 import Terminal from './Terminal';
 import Preview from './Preview';
 import AIAssistant from './AIAssistant';
+import AgentPanel from './AgentPanel';
 import { toast } from 'sonner';
 
 const Editor = () => {
@@ -21,6 +22,7 @@ const Editor = () => {
   const [isRunning, setIsRunning] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showAI, setShowAI] = useState(false);
+  const [showAgent, setShowAgent] = useState(false);
   const [showTerminal, setShowTerminal] = useState(true);
 
   useEffect(() => {
@@ -49,6 +51,13 @@ const Editor = () => {
     // Update file content in project (mock)
     if (activeFile) {
       activeFile.content = value || '';
+    }
+  };
+
+  const handleApplyCode = (newCode) => {
+    setCode(newCode);
+    if (activeFile) {
+      activeFile.content = newCode;
     }
   };
 
@@ -114,6 +123,22 @@ const Editor = () => {
     return 'plaintext';
   };
 
+  const toggleRightPanel = (panel) => {
+    if (panel === 'agent') {
+      setShowAgent(!showAgent);
+      setShowAI(false);
+      setShowPreview(false);
+    } else if (panel === 'ai') {
+      setShowAI(!showAI);
+      setShowAgent(false);
+      setShowPreview(false);
+    } else if (panel === 'preview') {
+      setShowPreview(!showPreview);
+      setShowAgent(false);
+      setShowAI(false);
+    }
+  };
+
   if (!project) {
     return (
       <div className="h-screen bg-slate-950 flex items-center justify-center">
@@ -121,6 +146,8 @@ const Editor = () => {
       </div>
     );
   }
+
+  const showRightPanel = showAgent || showAI || showPreview;
 
   return (
     <div className="h-screen flex flex-col bg-slate-950">
@@ -144,11 +171,20 @@ const Editor = () => {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setShowAI(!showAI)}
+            onClick={() => toggleRightPanel('agent')}
+            className={`text-slate-300 hover:text-white ${showAgent ? 'bg-slate-800' : ''}`}
+          >
+            <Bot className="h-4 w-4 mr-2" />
+            AI Agent
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => toggleRightPanel('ai')}
             className={`text-slate-300 hover:text-white ${showAI ? 'bg-slate-800' : ''}`}
           >
             <Sparkles className="h-4 w-4 mr-2" />
-            AI Assistant
+            Chat
           </Button>
           <Button
             variant="ghost"
@@ -163,7 +199,7 @@ const Editor = () => {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setShowPreview(!showPreview)}
+              onClick={() => toggleRightPanel('preview')}
               className={`text-slate-300 hover:text-white ${showPreview ? 'bg-slate-800' : ''}`}
             >
               <Eye className="h-4 w-4 mr-2" />
@@ -205,7 +241,7 @@ const Editor = () => {
           <SplitPane split="horizontal" minSize={200} defaultSize="60%">
             {/* Code Editor Area */}
             <div className="flex h-full">
-              <SplitPane split="vertical" minSize={300} defaultSize={showPreview || showAI ? '50%' : '100%'}>
+              <SplitPane split="vertical" minSize={300} defaultSize={showRightPanel ? '50%' : '100%'}>
                 <div className="h-full flex flex-col">
                   {/* File Tab */}
                   {activeFile && (
@@ -232,11 +268,18 @@ const Editor = () => {
                   </div>
                 </div>
 
-                {/* Preview or AI Assistant */}
-                {(showPreview || showAI) && (
+                {/* Right Panel - Agent, AI Chat, or Preview */}
+                {showRightPanel && (
                   <div className="h-full border-l border-slate-800">
-                    {showPreview && <Preview project={project} />}
+                    {showAgent && (
+                      <AgentPanel
+                        onApplyCode={handleApplyCode}
+                        currentCode={code}
+                        language={project.language}
+                      />
+                    )}
                     {showAI && <AIAssistant code={code} language={project.language} />}
+                    {showPreview && <Preview project={project} />}
                   </div>
                 )}
               </SplitPane>

@@ -60,11 +60,28 @@ const Editor = () => {
     setCode(file.content);
   };
 
+  // Auto-save with debounce
+  const debouncedSave = useCallback(
+    debounce(async (projectId, fileId, content) => {
+      try {
+        setSaving(true);
+        await filesAPI.update(projectId, fileId, { content });
+      } catch (error) {
+        console.error('Auto-save failed:', error);
+      } finally {
+        setSaving(false);
+      }
+    }, 2000),
+    []
+  );
+
   const handleCodeChange = (value) => {
     setCode(value || '');
-    // Update file content in project (mock)
+    // Update file content locally
     if (activeFile) {
       activeFile.content = value || '';
+      // Auto-save
+      debouncedSave(projectId, activeFile.id, value || '');
     }
   };
 
@@ -72,34 +89,34 @@ const Editor = () => {
     setCode(newCode);
     if (activeFile) {
       activeFile.content = newCode;
+      debouncedSave(projectId, activeFile.id, newCode);
     }
   };
 
-  const handleRun = () => {
+  const handleRun = async () => {
     setIsRunning(true);
     setShowTerminal(true);
     setOutput('Running...');
 
-    // Simulate execution
-    setTimeout(() => {
-      const result = mockExecutionResult[project.language] || {
-        output: 'Execution completed successfully!',
-        error: null,
-        exitCode: 0
-      };
-
+    try {
+      const result = await executeAPI.run(project.language, code);
+      
       if (result.error) {
         setOutput(`Error: ${result.error}`);
       } else {
-        setOutput(result.output);
+        setOutput(result.output || 'Execution completed successfully!');
       }
-      setIsRunning(false);
 
       // Show preview for HTML projects after running
       if (project.language === 'html') {
         setShowPreview(true);
       }
-    }, 1500);
+    } catch (error) {
+      console.error('Execution error:', error);
+      setOutput(`Execution failed: ${error.response?.data?.detail || error.message}`);
+    } finally {
+      setIsRunning(false);
+    }
   };
 
   const handleShare = () => {

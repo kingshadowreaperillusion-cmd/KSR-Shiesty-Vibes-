@@ -175,9 +175,16 @@ const Dashboard = () => {
         {/* Projects Grid */}
         <div>
           <h2 className="text-xl font-semibold text-white mb-4">My Projects</h2>
-          {filteredProjects.length === 0 ? (
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-blue-400" />
+              <span className="ml-3 text-slate-400">Loading projects...</span>
+            </div>
+          ) : filteredProjects.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-slate-400">No projects found. Create your first project!</p>
+              <p className="text-slate-400">
+                {searchQuery ? 'No projects found matching your search.' : 'No projects yet. Create your first project!'}
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -6,17 +6,19 @@ import { Label } from './ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Code2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { authAPI } from '../services/api';
 
 const Login = ({ onLogin }) => {
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     username: '',
     password: '',
     confirmPassword: ''
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!formData.username || !formData.password) {
@@ -29,16 +31,29 @@ const Login = ({ onLogin }) => {
       return;
     }
 
-    // Mock authentication - will be replaced with real API
-    const mockUser = {
-      id: '1',
-      username: formData.username
-    };
+    setIsLoading(true);
 
-    localStorage.setItem('user', JSON.stringify(mockUser));
-    onLogin(mockUser);
-    toast.success(isLogin ? 'Logged in successfully!' : 'Account created successfully!');
-    navigate('/');
+    try {
+      let response;
+      if (isLogin) {
+        response = await authAPI.login(formData.username, formData.password);
+      } else {
+        response = await authAPI.register(formData.username, formData.password);
+      }
+
+      // Store token and user
+      localStorage.setItem('token', response.access_token);
+      localStorage.setItem('user', JSON.stringify(response.user));
+      
+      onLogin(response.user);
+      toast.success(isLogin ? 'Logged in successfully!' : 'Account created successfully!');
+      navigate('/');
+    } catch (error) {
+      console.error('Authentication error:', error);
+      toast.error(error.response?.data?.detail || 'Authentication failed');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

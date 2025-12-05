@@ -1,0 +1,258 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import MonacoEditor from '@monaco-editor/react';
+import SplitPane from 'react-split-pane';
+import { mockProjects, mockExecutionResult, mockLanguages } from '../mock';
+import { Button } from './ui/button';
+import { Play, Home, Share2, Settings, Terminal as TerminalIcon, Eye, Sparkles } from 'lucide-react';
+import FileTree from './FileTree';
+import Terminal from './Terminal';
+import Preview from './Preview';
+import AIAssistant from './AIAssistant';
+import { toast } from 'sonner';
+
+const Editor = () => {
+  const { projectId } = useParams();
+  const navigate = useNavigate();
+  const [project, setProject] = useState(null);
+  const [activeFile, setActiveFile] = useState(null);
+  const [code, setCode] = useState('');
+  const [output, setOutput] = useState('');
+  const [isRunning, setIsRunning] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [showAI, setShowAI] = useState(false);
+  const [showTerminal, setShowTerminal] = useState(true);
+
+  useEffect(() => {
+    const foundProject = mockProjects.find(p => p.id === projectId);
+    if (foundProject) {
+      setProject(foundProject);
+      if (foundProject.files.length > 0) {
+        const firstFile = foundProject.files[0];
+        setActiveFile(firstFile);
+        setCode(firstFile.content);
+      }
+      // Show preview for HTML projects by default
+      if (foundProject.language === 'html') {
+        setShowPreview(true);
+      }
+    }
+  }, [projectId]);
+
+  const handleFileSelect = (file) => {
+    setActiveFile(file);
+    setCode(file.content);
+  };
+
+  const handleCodeChange = (value) => {
+    setCode(value || '');
+    // Update file content in project (mock)
+    if (activeFile) {
+      activeFile.content = value || '';
+    }
+  };
+
+  const handleRun = () => {
+    setIsRunning(true);
+    setShowTerminal(true);
+    setOutput('Running...');
+
+    // Simulate execution
+    setTimeout(() => {
+      const result = mockExecutionResult[project.language] || {
+        output: 'Execution completed successfully!',
+        error: null,
+        exitCode: 0
+      };
+
+      if (result.error) {
+        setOutput(`Error: ${result.error}`);
+      } else {
+        setOutput(result.output);
+      }
+      setIsRunning(false);
+
+      // Show preview for HTML projects after running
+      if (project.language === 'html') {
+        setShowPreview(true);
+      }
+    }, 1500);
+  };
+
+  const handleShare = () => {
+    const shareUrl = `${window.location.origin}/share/${projectId}`;
+    navigator.clipboard.writeText(shareUrl);
+    toast.success('Share link copied to clipboard!');
+  };
+
+  const getLanguageForMonaco = (lang) => {
+    const languageMap = {
+      javascript: 'javascript',
+      python: 'python',
+      html: 'html',
+      java: 'java',
+      cpp: 'cpp',
+      go: 'go',
+      rust: 'rust',
+      c: 'c'
+    };
+    return languageMap[lang] || 'javascript';
+  };
+
+  const getFileLanguage = (fileName) => {
+    if (fileName.endsWith('.js')) return 'javascript';
+    if (fileName.endsWith('.py')) return 'python';
+    if (fileName.endsWith('.html')) return 'html';
+    if (fileName.endsWith('.css')) return 'css';
+    if (fileName.endsWith('.java')) return 'java';
+    if (fileName.endsWith('.cpp')) return 'cpp';
+    if (fileName.endsWith('.go')) return 'go';
+    if (fileName.endsWith('.rs')) return 'rust';
+    if (fileName.endsWith('.c')) return 'c';
+    if (fileName.endsWith('.md')) return 'markdown';
+    if (fileName.endsWith('.json')) return 'json';
+    return 'plaintext';
+  };
+
+  if (!project) {
+    return (
+      <div className="h-screen bg-slate-950 flex items-center justify-center">
+        <p className="text-white">Loading project...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-screen flex flex-col bg-slate-950">
+      {/* Top Bar */}
+      <header className="h-14 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4">
+        <div className="flex items-center space-x-4">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="text-slate-300 hover:text-white">
+            <Home className="h-4 w-4 mr-2" />
+            Home
+          </Button>
+          <div className="h-6 w-px bg-slate-700" />
+          <div>
+            <h2 className="text-white font-semibold">{project.name}</h2>
+            <p className="text-xs text-slate-400">
+              {mockLanguages.find(l => l.id === project.language)?.name}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center space-x-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowAI(!showAI)}
+            className={`text-slate-300 hover:text-white ${showAI ? 'bg-slate-800' : ''}`}
+          >
+            <Sparkles className="h-4 w-4 mr-2" />
+            AI Assistant
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowTerminal(!showTerminal)}
+            className={`text-slate-300 hover:text-white ${showTerminal ? 'bg-slate-800' : ''}`}
+          >
+            <TerminalIcon className="h-4 w-4 mr-2" />
+            Terminal
+          </Button>
+          {project.language === 'html' && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowPreview(!showPreview)}
+              className={`text-slate-300 hover:text-white ${showPreview ? 'bg-slate-800' : ''}`}
+            >
+              <Eye className="h-4 w-4 mr-2" />
+              Preview
+            </Button>
+          )}
+          <Button
+            size="sm"
+            onClick={handleRun}
+            disabled={isRunning}
+            className="bg-green-600 hover:bg-green-700 text-white"
+          >
+            <Play className="h-4 w-4 mr-2" />
+            {isRunning ? 'Running...' : 'Run'}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={handleShare} className="text-slate-300 hover:text-white">
+            <Share2 className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">
+            <Settings className="h-4 w-4" />
+          </Button>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* File Tree */}
+        <div className="w-64 bg-slate-900 border-r border-slate-800 overflow-y-auto">
+          <FileTree
+            files={project.files}
+            activeFile={activeFile}
+            onFileSelect={handleFileSelect}
+            projectName={project.name}
+          />
+        </div>
+
+        {/* Editor and Output */}
+        <div className="flex-1 flex flex-col">
+          <SplitPane split="horizontal" minSize={200} defaultSize="60%">
+            {/* Code Editor Area */}
+            <div className="flex h-full">
+              <SplitPane split="vertical" minSize={300} defaultSize={showPreview || showAI ? '50%' : '100%'}>
+                <div className="h-full flex flex-col">
+                  {/* File Tab */}
+                  {activeFile && (
+                    <div className="h-10 bg-slate-900 border-b border-slate-800 flex items-center px-4">
+                      <span className="text-sm text-slate-300">{activeFile.name}</span>
+                    </div>
+                  )}
+                  {/* Monaco Editor */}
+                  <div className="flex-1">
+                    <MonacoEditor
+                      height="100%"
+                      language={getFileLanguage(activeFile?.name || '')}
+                      value={code}
+                      onChange={handleCodeChange}
+                      theme="vs-dark"
+                      options={{
+                        fontSize: 14,
+                        minimap: { enabled: true },
+                        scrollBeyondLastLine: false,
+                        wordWrap: 'on',
+                        automaticLayout: true
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Preview or AI Assistant */}
+                {(showPreview || showAI) && (
+                  <div className="h-full border-l border-slate-800">
+                    {showPreview && <Preview project={project} />}
+                    {showAI && <AIAssistant code={code} language={project.language} />}
+                  </div>
+                )}
+              </SplitPane>
+            </div>
+
+            {/* Terminal/Output */}
+            {showTerminal && (
+              <div className="h-full">
+                <Terminal output={output} isRunning={isRunning} />
+              </div>
+            )}
+          </SplitPane>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Editor;

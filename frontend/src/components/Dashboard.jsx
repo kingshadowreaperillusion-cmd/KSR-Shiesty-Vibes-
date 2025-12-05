@@ -1,0 +1,196 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { mockProjects, mockLanguages } from '../mock';
+import { Button } from './ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Plus, Code2, Clock, Search } from 'lucide-react';
+import { Input } from './ui/input';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
+import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Textarea } from './ui/textarea';
+
+const Dashboard = () => {
+  const navigate = useNavigate();
+  const [projects, setProjects] = useState(mockProjects);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [newProject, setNewProject] = useState({
+    name: '',
+    language: 'javascript',
+    description: ''
+  });
+
+  const filteredProjects = projects.filter(project =>
+    project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    project.description.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const handleCreateProject = () => {
+    const project = {
+      id: Date.now().toString(),
+      ...newProject,
+      files: [
+        {
+          id: 'f' + Date.now(),
+          name: mockLanguages.find(l => l.id === newProject.language)?.extension.substring(1) || 'main.js',
+          type: 'file',
+          content: '// Start coding here...'
+        }
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    setProjects([project, ...projects]);
+    setIsCreateOpen(false);
+    setNewProject({ name: '', language: 'javascript', description: '' });
+    navigate(`/editor/${project.id}`);
+  };
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800">
+      {/* Header */}
+      <header className="border-b border-slate-700 bg-slate-900/50 backdrop-blur-sm sticky top-0 z-10">
+        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <Code2 className="h-8 w-8 text-blue-400" />
+            <h1 className="text-2xl font-bold text-white">Replit Clone</h1>
+          </div>
+          <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+                <Plus className="h-4 w-4 mr-2" />
+                Create Project
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-slate-800 text-white border-slate-700">
+              <DialogHeader>
+                <DialogTitle>Create New Project</DialogTitle>
+                <DialogDescription className="text-slate-400">
+                  Start a new coding project with your preferred language
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 mt-4">
+                <div>
+                  <Label htmlFor="projectName">Project Name</Label>
+                  <Input
+                    id="projectName"
+                    placeholder="My Awesome Project"
+                    value={newProject.name}
+                    onChange={(e) => setNewProject({ ...newProject, name: e.target.value })}
+                    className="bg-slate-900 border-slate-700 text-white mt-2"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="language">Language</Label>
+                  <Select
+                    value={newProject.language}
+                    onValueChange={(value) => setNewProject({ ...newProject, language: value })}
+                  >
+                    <SelectTrigger className="bg-slate-900 border-slate-700 text-white mt-2">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700">
+                      {mockLanguages.map(lang => (
+                        <SelectItem key={lang.id} value={lang.id} className="text-white hover:bg-slate-700">
+                          {lang.icon} {lang.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="description">Description (optional)</Label>
+                  <Textarea
+                    id="description"
+                    placeholder="Describe your project..."
+                    value={newProject.description}
+                    onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
+                    className="bg-slate-900 border-slate-700 text-white mt-2 resize-none"
+                    rows={3}
+                  />
+                </div>
+                <Button
+                  onClick={handleCreateProject}
+                  disabled={!newProject.name}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  Create Project
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="container mx-auto px-6 py-8">
+        {/* Search Bar */}
+        <div className="mb-8">
+          <div className="relative max-w-xl">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400" />
+            <Input
+              type="text"
+              placeholder="Search projects..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 bg-slate-900/50 border-slate-700 text-white placeholder:text-slate-500"
+            />
+          </div>
+        </div>
+
+        {/* Projects Grid */}
+        <div>
+          <h2 className="text-xl font-semibold text-white mb-4">My Projects</h2>
+          {filteredProjects.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-slate-400">No projects found. Create your first project!</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredProjects.map(project => (
+                <Card
+                  key={project.id}
+                  className="bg-slate-800/50 border-slate-700 hover:bg-slate-800/70 transition-all duration-200 cursor-pointer group backdrop-blur-sm"
+                  onClick={() => navigate(`/editor/${project.id}`)}
+                >
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <CardTitle className="text-white text-lg group-hover:text-blue-400 transition-colors">
+                          {project.name}
+                        </CardTitle>
+                        <CardDescription className="text-slate-400 mt-1">
+                          {mockLanguages.find(l => l.id === project.language)?.name || project.language}
+                        </CardDescription>
+                      </div>
+                      <span className="text-2xl">
+                        {mockLanguages.find(l => l.id === project.language)?.icon || '📄'}
+                      </span>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-slate-400 text-sm mb-3 line-clamp-2">
+                      {project.description || 'No description provided'}
+                    </p>
+                    <div className="flex items-center text-xs text-slate-500">
+                      <Clock className="h-3 w-3 mr-1" />
+                      Updated {formatDate(project.updatedAt)}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default Dashboard;

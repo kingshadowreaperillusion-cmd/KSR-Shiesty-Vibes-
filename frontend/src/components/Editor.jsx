@@ -256,6 +256,12 @@ const Editor = () => {
           <Button variant="ghost" size="sm" onClick={handleShare} className="text-slate-300 hover:text-white">
             <Share2 className="h-4 w-4" />
           </Button>
+          {saving && (
+            <div className="flex items-center text-xs text-slate-400">
+              <Loader2 className="h-3 w-3 animate-spin mr-1" />
+              Saving...
+            </div>
+          )}
           <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">
             <Settings className="h-4 w-4" />
           </Button>

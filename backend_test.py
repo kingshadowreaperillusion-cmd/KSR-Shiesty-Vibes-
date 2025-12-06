@@ -1,0 +1,421 @@
+#!/usr/bin/env python3
+"""
+Comprehensive Backend API Testing for Replit Clone
+Tests all authentication, project, file, and code execution endpoints
+"""
+
+import requests
+import json
+import sys
+import os
+from datetime import datetime
+
+# Get backend URL from frontend .env file
+def get_backend_url():
+    try:
+        with open('/app/frontend/.env', 'r') as f:
+            for line in f:
+                if line.startswith('REACT_APP_BACKEND_URL='):
+                    return line.split('=', 1)[1].strip()
+    except FileNotFoundError:
+        pass
+    return "http://localhost:8001"
+
+BASE_URL = get_backend_url()
+API_URL = f"{BASE_URL}/api"
+
+class ReplitCloneAPITester:
+    def __init__(self):
+        self.session = requests.Session()
+        self.auth_token = None
+        self.user_id = None
+        self.project_id = None
+        self.file_id = None
+        self.test_results = []
+        
+    def log_test(self, test_name, success, details="", response_data=None):
+        """Log test results"""
+        status = "✅ PASS" if success else "❌ FAIL"
+        print(f"{status} {test_name}")
+        if details:
+            print(f"   Details: {details}")
+        if response_data and not success:
+            print(f"   Response: {response_data}")
+        print()
+        
+        self.test_results.append({
+            'test': test_name,
+            'success': success,
+            'details': details,
+            'timestamp': datetime.now().isoformat()
+        })
+    
+    def test_health_check(self):
+        """Test basic health endpoints"""
+        print("=== HEALTH CHECK TESTS ===")
+        
+        try:
+            # Test root endpoint
+            response = self.session.get(f"{API_URL}/")
+            if response.status_code == 200:
+                data = response.json()
+                self.log_test("Root endpoint", True, f"Status: {data.get('status')}")
+            else:
+                self.log_test("Root endpoint", False, f"Status code: {response.status_code}")
+        except Exception as e:
+            self.log_test("Root endpoint", False, f"Exception: {str(e)}")
+        
+        try:
+            # Test health endpoint
+            response = self.session.get(f"{API_URL}/health")
+            if response.status_code == 200:
+                data = response.json()
+                self.log_test("Health endpoint", True, f"Status: {data.get('status')}")
+            else:
+                self.log_test("Health endpoint", False, f"Status code: {response.status_code}")
+        except Exception as e:
+            self.log_test("Health endpoint", False, f"Exception: {str(e)}")
+    
+    def test_authentication_flow(self):
+        """Test complete authentication flow"""
+        print("=== AUTHENTICATION TESTS ===")
+        
+        # Test user registration
+        try:
+            register_data = {
+                "username": "testuser",
+                "password": "test123"
+            }
+            
+            response = self.session.post(f"{API_URL}/auth/register", json=register_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                self.auth_token = data.get('access_token')
+                self.user_id = data.get('user', {}).get('id')
+                self.log_test("User Registration", True, f"User ID: {self.user_id}")
+            else:
+                # Try login if user already exists
+                if response.status_code == 400:
+                    self.log_test("User Registration", True, "User already exists, proceeding to login")
+                else:
+                    self.log_test("User Registration", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("User Registration", False, f"Exception: {str(e)}")
+        
+        # Test user login
+        try:
+            login_data = {
+                "username": "testuser",
+                "password": "test123"
+            }
+            
+            response = self.session.post(f"{API_URL}/auth/login", json=login_data)
+            
+            if response.status_code == 200:
+                data = response.json()
+                self.auth_token = data.get('access_token')
+                self.user_id = data.get('user', {}).get('id')
+                self.log_test("User Login", True, f"Token received, User ID: {self.user_id}")
+            else:
+                self.log_test("User Login", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("User Login", False, f"Exception: {str(e)}")
+        
+        # Test get current user
+        if self.auth_token:
+            try:
+                headers = {"Authorization": f"Bearer {self.auth_token}"}
+                response = self.session.get(f"{API_URL}/auth/me", headers=headers)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    self.log_test("Get Current User", True, f"Username: {data.get('username')}")
+                else:
+                    self.log_test("Get Current User", False, f"Status: {response.status_code}", response.text)
+            except Exception as e:
+                self.log_test("Get Current User", False, f"Exception: {str(e)}")
+        else:
+            self.log_test("Get Current User", False, "No auth token available")
+    
+    def test_projects_flow(self):
+        """Test complete projects flow"""
+        print("=== PROJECTS TESTS ===")
+        
+        if not self.auth_token:
+            self.log_test("Projects Flow", False, "No auth token available")
+            return
+        
+        headers = {"Authorization": f"Bearer {self.auth_token}"}
+        
+        # Test create project
+        try:
+            project_data = {
+                "name": "Test Project",
+                "language": "javascript",
+                "description": "A test project for API testing"
+            }
+            
+            response = self.session.post(f"{API_URL}/projects", json=project_data, headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                self.project_id = data.get('id')
+                self.log_test("Create Project", True, f"Project ID: {self.project_id}")
+            else:
+                self.log_test("Create Project", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("Create Project", False, f"Exception: {str(e)}")
+        
+        # Test get all projects
+        try:
+            response = self.session.get(f"{API_URL}/projects", headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                projects = data.get('projects', [])
+                self.log_test("Get All Projects", True, f"Found {len(projects)} projects")
+            else:
+                self.log_test("Get All Projects", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("Get All Projects", False, f"Exception: {str(e)}")
+        
+        # Test get specific project
+        if self.project_id:
+            try:
+                response = self.session.get(f"{API_URL}/projects/{self.project_id}", headers=headers)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    self.log_test("Get Specific Project", True, f"Project name: {data.get('name')}")
+                else:
+                    self.log_test("Get Specific Project", False, f"Status: {response.status_code}", response.text)
+            except Exception as e:
+                self.log_test("Get Specific Project", False, f"Exception: {str(e)}")
+        
+        # Test update project
+        if self.project_id:
+            try:
+                update_data = {
+                    "name": "Updated Test Project",
+                    "description": "Updated description for testing"
+                }
+                
+                response = self.session.put(f"{API_URL}/projects/{self.project_id}", json=update_data, headers=headers)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    self.log_test("Update Project", True, f"Updated name: {data.get('name')}")
+                else:
+                    self.log_test("Update Project", False, f"Status: {response.status_code}", response.text)
+            except Exception as e:
+                self.log_test("Update Project", False, f"Exception: {str(e)}")
+        
+        # Test generate share link
+        if self.project_id:
+            try:
+                response = self.session.post(f"{API_URL}/projects/{self.project_id}/share", headers=headers)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    share_token = data.get('share_token')
+                    self.log_test("Generate Share Link", True, f"Share token: {share_token[:10]}...")
+                else:
+                    self.log_test("Generate Share Link", False, f"Status: {response.status_code}", response.text)
+            except Exception as e:
+                self.log_test("Generate Share Link", False, f"Exception: {str(e)}")
+    
+    def test_code_execution(self):
+        """Test code execution endpoints"""
+        print("=== CODE EXECUTION TESTS ===")
+        
+        if not self.auth_token:
+            self.log_test("Code Execution", False, "No auth token available")
+            return
+        
+        headers = {"Authorization": f"Bearer {self.auth_token}"}
+        
+        # Test JavaScript execution
+        try:
+            js_code = {
+                "language": "javascript",
+                "code": 'console.log("Hello World");'
+            }
+            
+            response = self.session.post(f"{API_URL}/execute", json=js_code, headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                output = data.get('output', '').strip()
+                if "Hello World" in output:
+                    self.log_test("JavaScript Execution", True, f"Output: {output}")
+                else:
+                    self.log_test("JavaScript Execution", False, f"Unexpected output: {output}")
+            else:
+                self.log_test("JavaScript Execution", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("JavaScript Execution", False, f"Exception: {str(e)}")
+        
+        # Test Python execution
+        try:
+            python_code = {
+                "language": "python",
+                "code": 'print("Hello from Python")'
+            }
+            
+            response = self.session.post(f"{API_URL}/execute", json=python_code, headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                output = data.get('output', '').strip()
+                if "Hello from Python" in output:
+                    self.log_test("Python Execution", True, f"Output: {output}")
+                else:
+                    self.log_test("Python Execution", False, f"Unexpected output: {output}")
+            else:
+                self.log_test("Python Execution", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("Python Execution", False, f"Exception: {str(e)}")
+    
+    def test_file_management(self):
+        """Test file management endpoints"""
+        print("=== FILE MANAGEMENT TESTS ===")
+        
+        if not self.auth_token or not self.project_id:
+            self.log_test("File Management", False, "No auth token or project ID available")
+            return
+        
+        headers = {"Authorization": f"Bearer {self.auth_token}"}
+        
+        # Test create file
+        try:
+            file_data = {
+                "name": "test.js",
+                "type": "file",
+                "content": "console.log('Test file content');"
+            }
+            
+            response = self.session.post(f"{API_URL}/projects/{self.project_id}/files", json=file_data, headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                self.file_id = data.get('id')
+                self.log_test("Create File", True, f"File ID: {self.file_id}")
+            else:
+                self.log_test("Create File", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("Create File", False, f"Exception: {str(e)}")
+        
+        # Test update file
+        if self.file_id:
+            try:
+                update_data = {
+                    "content": "console.log('Updated file content');"
+                }
+                
+                response = self.session.put(f"{API_URL}/projects/{self.project_id}/files/{self.file_id}", json=update_data, headers=headers)
+                
+                if response.status_code == 200:
+                    self.log_test("Update File", True, "File content updated successfully")
+                else:
+                    self.log_test("Update File", False, f"Status: {response.status_code}", response.text)
+            except Exception as e:
+                self.log_test("Update File", False, f"Exception: {str(e)}")
+        
+        # Test delete file
+        if self.file_id:
+            try:
+                response = self.session.delete(f"{API_URL}/projects/{self.project_id}/files/{self.file_id}", headers=headers)
+                
+                if response.status_code == 200:
+                    self.log_test("Delete File", True, "File deleted successfully")
+                else:
+                    self.log_test("Delete File", False, f"Status: {response.status_code}", response.text)
+            except Exception as e:
+                self.log_test("Delete File", False, f"Exception: {str(e)}")
+    
+    def test_ai_endpoints(self):
+        """Test AI-related endpoints"""
+        print("=== AI ENDPOINTS TESTS ===")
+        
+        if not self.auth_token:
+            self.log_test("AI Endpoints", False, "No auth token available")
+            return
+        
+        headers = {"Authorization": f"Bearer {self.auth_token}"}
+        
+        # Test get settings
+        try:
+            response = self.session.get(f"{API_URL}/settings", headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                self.log_test("Get AI Settings", True, f"Providers: {list(data.get('providers', {}).keys())}")
+            else:
+                self.log_test("Get AI Settings", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("Get AI Settings", False, f"Exception: {str(e)}")
+        
+        # Test AI chat (should fail without API keys)
+        try:
+            chat_data = {
+                "provider": "openai",
+                "messages": [
+                    {"role": "user", "content": "Hello, can you help me with coding?"}
+                ]
+            }
+            
+            response = self.session.post(f"{API_URL}/ai/chat", json=chat_data, headers=headers)
+            
+            if response.status_code == 400:
+                self.log_test("AI Chat (No API Key)", True, "Expected failure - no API key configured")
+            elif response.status_code == 200:
+                data = response.json()
+                self.log_test("AI Chat", True, f"Response: {data.get('message', {}).get('content', '')[:50]}...")
+            else:
+                self.log_test("AI Chat", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("AI Chat", False, f"Exception: {str(e)}")
+    
+    def run_all_tests(self):
+        """Run all test suites"""
+        print(f"Starting comprehensive API tests for: {API_URL}")
+        print("=" * 60)
+        
+        self.test_health_check()
+        self.test_authentication_flow()
+        self.test_projects_flow()
+        self.test_code_execution()
+        self.test_file_management()
+        self.test_ai_endpoints()
+        
+        # Summary
+        print("=" * 60)
+        print("TEST SUMMARY")
+        print("=" * 60)
+        
+        passed = sum(1 for result in self.test_results if result['success'])
+        total = len(self.test_results)
+        
+        print(f"Total Tests: {total}")
+        print(f"Passed: {passed}")
+        print(f"Failed: {total - passed}")
+        print(f"Success Rate: {(passed/total)*100:.1f}%")
+        
+        if total - passed > 0:
+            print("\nFailed Tests:")
+            for result in self.test_results:
+                if not result['success']:
+                    print(f"  ❌ {result['test']}: {result['details']}")
+        
+        return passed == total
+
+if __name__ == "__main__":
+    print("Replit Clone Backend API Comprehensive Test Suite")
+    print(f"Testing backend at: {API_URL}")
+    print()
+    
+    tester = ReplitCloneAPITester()
+    success = tester.run_all_tests()
+    
+    sys.exit(0 if success else 1)

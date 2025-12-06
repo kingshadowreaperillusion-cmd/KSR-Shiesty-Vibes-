@@ -119,10 +119,16 @@ const Editor = () => {
     }
   };
 
-  const handleShare = () => {
-    const shareUrl = `${window.location.origin}/share/${projectId}`;
-    navigator.clipboard.writeText(shareUrl);
-    toast.success('Share link copied to clipboard!');
+  const handleShare = async () => {
+    try {
+      const result = await projectsAPI.share(projectId);
+      const shareUrl = `${window.location.origin}/share/${result.share_token}`;
+      navigator.clipboard.writeText(shareUrl);
+      toast.success('Share link copied to clipboard!');
+    } catch (error) {
+      console.error('Share error:', error);
+      toast.error('Failed to generate share link');
+    }
   };
 
   const getLanguageForMonaco = (lang) => {

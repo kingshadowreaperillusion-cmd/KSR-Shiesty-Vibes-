@@ -133,7 +133,16 @@ async def get_me(current_user: dict = Depends(get_current_user)):
 @api_router.get("/projects")
 async def get_projects(current_user: dict = Depends(get_current_user)):
     """Get all projects for current user"""
-    projects = await projects_collection.find({"user_id": current_user['id']}).to_list(1000)
+    projects_data = await projects_collection.find({"user_id": current_user['id']}).to_list(1000)
+    
+    # Convert to Project models to handle serialization properly
+    projects = []
+    for project_data in projects_data:
+        # Remove MongoDB's _id field if present
+        if '_id' in project_data:
+            del project_data['_id']
+        projects.append(Project(**project_data))
+    
     return {"projects": projects}
 
 

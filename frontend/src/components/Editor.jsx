@@ -176,9 +176,10 @@ const Editor = () => {
     }
   };
 
-  if (!project) {
+  if (loading || !project) {
     return (
       <div className="h-screen bg-slate-950 flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-400 mr-3" />
         <p className="text-white">Loading project...</p>
       </div>
     );

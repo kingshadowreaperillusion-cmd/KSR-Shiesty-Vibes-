@@ -82,6 +82,19 @@ const Dashboard = () => {
             <Code2 className="h-8 w-8 text-blue-400" />
             <h1 className="text-2xl font-bold text-white">Replit Clone</h1>
           </div>
+          <div className="flex items-center space-x-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/login';
+              }}
+              className="text-slate-300 hover:text-white"
+            >
+              Logout
+            </Button>
           <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
             <DialogTrigger asChild>
               <Button className="bg-blue-600 hover:bg-blue-700 text-white">

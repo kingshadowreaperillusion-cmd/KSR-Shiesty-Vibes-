@@ -11,8 +11,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Textarea } from './ui/textarea';
 import { projectsAPI } from '../services/api';
 import { toast } from 'sonner';
+import TeamDedication from './TeamDedication';
+import TeamBanner from './TeamBanner';
 
 const Dashboard = () => {
+  const [showTeam, setShowTeam] = useState(false);
   const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);

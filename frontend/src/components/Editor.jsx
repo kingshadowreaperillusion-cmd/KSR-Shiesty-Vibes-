@@ -4,7 +4,7 @@ import MonacoEditor from '@monaco-editor/react';
 import SplitPane from 'react-split-pane';
 import { mockLanguages } from '../mock';
 import { Button } from './ui/button';
-import { Play, Home, Share2, Settings, Terminal as TerminalIcon, Eye, Sparkles, Bot, Loader2, Save } from 'lucide-react';
+import { Play, Home, Share2, Settings, Terminal as TerminalIcon, Eye, Sparkles, Bot, Loader2, Save, Brain } from 'lucide-react';
 import FileTree from './FileTree';
 import Terminal from './Terminal';
 import Preview from './Preview';

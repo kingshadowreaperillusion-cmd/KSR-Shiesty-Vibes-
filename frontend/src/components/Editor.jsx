@@ -219,6 +219,15 @@ const Editor = () => {
           <Button
             variant="ghost"
             size="sm"
+            onClick={() => toggleRightPanel('leviathan')}
+            className={`text-slate-300 hover:text-white ${showLeviathan ? 'bg-slate-800' : ''}`}
+          >
+            <Brain className="h-4 w-4 mr-2" />
+            Leviathan AI
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => toggleRightPanel('agent')}
             className={`text-slate-300 hover:text-white ${showAgent ? 'bg-slate-800' : ''}`}
           >

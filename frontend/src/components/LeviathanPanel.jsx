@@ -31,6 +31,24 @@ const LeviathanPanel = ({ code, language }) => {
     }
   }, [apiToken, baseUrl]);
 
+  // Restore saved context on mount
+  useEffect(() => {
+    const restored = contextAutoSave.restore();
+    if (restored) {
+      setContext(restored.data);
+      setHasSavedContext(true);
+      toast.info('Restored your previous context');
+    }
+  }, []);
+
+  // Auto-save context as user types
+  useEffect(() => {
+    if (context) {
+      contextAutoSave.debouncedSave(context);
+      setHasSavedContext(true);
+    }
+  }, [context]);
+
   const handleSaveConfig = () => {
     if (!apiToken || !baseUrl) {
       toast.error('Please fill in both fields');

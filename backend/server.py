@@ -469,7 +469,7 @@ async def update_settings(
 
 @api_router.get("/")
 async def root():
-    return {"message": "Replit Clone API", "status": "running"}
+    return {"message": "KSR Shiesty Vibes IDE API", "status": "running"}
 
 
 @api_router.get("/health")

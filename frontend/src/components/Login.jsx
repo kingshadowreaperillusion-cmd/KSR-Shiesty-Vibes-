@@ -69,7 +69,7 @@ const Login = ({ onLogin }) => {
             {isLogin ? 'Welcome Back' : 'Create Account'}
           </CardTitle>
           <CardDescription className="text-center text-slate-400">
-            {isLogin ? 'Login to your Replit Clone account' : 'Start coding in seconds'}
+            {isLogin ? 'Login to KSR Shiesty Vibes IDE' : 'Start coding with AI power'}
           </CardDescription>
         </CardHeader>
         <CardContent>

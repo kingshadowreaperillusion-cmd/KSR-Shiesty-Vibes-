@@ -57,6 +57,15 @@ const LeviathanPanel = ({ code, language }) => {
       toast.error('Please fill in both fields');
       return;
     }
+    
+    // Validate URL format
+    try {
+      new URL(baseUrl);
+    } catch (e) {
+      toast.error('Please enter a valid URL (e.g., https://your-domain.com)');
+      return;
+    }
+    
     localStorage.setItem('leviathan_token', apiToken);
     localStorage.setItem('leviathan_url', baseUrl);
     setIsConfigured(true);

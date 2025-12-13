@@ -34,7 +34,7 @@ projects_collection = db.projects
 ai_settings_collection = db.ai_settings
 
 # Create the main app
-app = FastAPI(title="Replit Clone API")
+app = FastAPI(title="KSR Shiesty Vibes IDE API")
 
 # Create API router with /api prefix
 api_router = APIRouter(prefix="/api")

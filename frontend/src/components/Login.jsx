@@ -58,6 +58,9 @@ const Login = ({ onLogin }) => {
     }
   };
 
+  // Check if user was redirected due to expired session
+  const wasRedirected = !localStorage.getItem('token') && window.location.pathname !== '/login';
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 flex items-center justify-center p-4">
       <Card className="w-full max-w-md bg-slate-900 border-slate-700">
@@ -71,6 +74,13 @@ const Login = ({ onLogin }) => {
           <CardDescription className="text-center text-slate-400">
             {isLogin ? 'Login to KSR Shiesty Vibes IDE' : 'Start coding with AI power'}
           </CardDescription>
+          {wasRedirected && (
+            <div className="mt-2 p-3 bg-yellow-900/20 border border-yellow-700/30 rounded-lg">
+              <p className="text-xs text-yellow-400 text-center">
+                Your session expired. Please login again.
+              </p>
+            </div>
+          )}
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">

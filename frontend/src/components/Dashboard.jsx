@@ -243,7 +243,7 @@ const Dashboard = () => {
                     </p>
                     <div className="flex items-center text-xs text-slate-500">
                       <Clock className="h-3 w-3 mr-1" />
-                      Updated {formatDate(project.updatedAt)}
+                      Updated {formatDate(project.updated_at || project.updatedAt)}
                     </div>
                   </CardContent>
                 </Card>

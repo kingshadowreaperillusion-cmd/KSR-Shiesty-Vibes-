@@ -175,6 +175,11 @@ const Dashboard = () => {
 
       {/* Main Content */}
       <main className="container mx-auto px-6 py-8">
+        {/* Team Banner */}
+        <div className="mb-6">
+          <TeamBanner onClick={() => setShowTeam(true)} />
+        </div>
+
         {/* Search Bar */}
         <div className="mb-8">
           <div className="relative max-w-xl">

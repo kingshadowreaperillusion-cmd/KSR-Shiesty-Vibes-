@@ -80,7 +80,7 @@ const Dashboard = () => {
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <Code2 className="h-8 w-8 text-blue-400" />
-            <h1 className="text-2xl font-bold text-white">Replit Clone</h1>
+            <h1 className="text-2xl font-bold text-white">KSR Shiesty Vibes IDE</h1>
           </div>
           <div className="flex items-center space-x-3">
             <Button

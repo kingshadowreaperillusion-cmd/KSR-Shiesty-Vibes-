@@ -359,6 +359,9 @@ const Editor = () => {
           </SplitPane>
         </div>
       </div>
+
+      {/* Team Dedication Modal */}
+      <TeamDedication />
     </div>
   );
 };

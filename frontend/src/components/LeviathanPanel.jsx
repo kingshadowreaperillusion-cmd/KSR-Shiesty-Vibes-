@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import LeviathanClient, { LEVIATHAN_AGENTS } from '../services/leviathan';
+import { AutoSaveManager } from '../utils/autosave';
 
 const LeviathanPanel = ({ code, language }) => {
   const [apiToken, setApiToken] = useState(localStorage.getItem('leviathan_token') || '');
@@ -20,6 +21,8 @@ const LeviathanPanel = ({ code, language }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState('config');
+  const [contextAutoSave] = useState(() => new AutoSaveManager('leviathan_context'));
+  const [hasSavedContext, setHasSavedContext] = useState(false);
 
   useEffect(() => {
     if (apiToken && baseUrl) {

@@ -188,6 +188,11 @@ if __name__ == '__main__':
           <div className="flex items-center space-x-2">
             <Sparkles className="h-5 w-5 text-purple-400" />
             <h2 className="text-lg font-semibold text-white">AI Agent</h2>
+            {hasSavedDraft && (
+              <span className="text-xs bg-green-900/30 text-green-400 px-2 py-1 rounded">
+                Draft saved
+              </span>
+            )}
           </div>
           <Select value={selectedProvider} onValueChange={setSelectedProvider}>
             <SelectTrigger className="w-[180px] bg-slate-800 border-slate-700 text-white">

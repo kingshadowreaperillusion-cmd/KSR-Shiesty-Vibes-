@@ -195,7 +195,7 @@ const Editor = () => {
     );
   }
 
-  const showRightPanel = showAgent || showAI || showPreview;
+  const showRightPanel = showLeviathan || showAgent || showAI || showPreview;
 
   return (
     <div className="h-screen flex flex-col bg-slate-950">

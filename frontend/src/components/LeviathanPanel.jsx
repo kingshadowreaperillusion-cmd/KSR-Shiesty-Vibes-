@@ -25,11 +25,14 @@ const LeviathanPanel = ({ code, language }) => {
   const [hasSavedContext, setHasSavedContext] = useState(false);
 
   useEffect(() => {
-    if (apiToken && baseUrl) {
+    // Check if already configured from localStorage on mount
+    const savedToken = localStorage.getItem('leviathan_token');
+    const savedUrl = localStorage.getItem('leviathan_url');
+    if (savedToken && savedUrl) {
       setIsConfigured(true);
       setActiveTab('assist');
     }
-  }, [apiToken, baseUrl]);
+  }, []); // Only run on mount
 
   // Restore saved context on mount
   useEffect(() => {

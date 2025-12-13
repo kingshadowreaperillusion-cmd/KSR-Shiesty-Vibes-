@@ -145,13 +145,23 @@ const Login = ({ onLogin }) => {
               {isLoading ? 'Please wait...' : (isLogin ? 'Login' : 'Sign Up')}
             </Button>
           </form>
-          <div className="mt-6 text-center">
+          <div className="mt-6 text-center space-y-2">
             <button
               type="button"
               onClick={() => setIsLogin(!isLogin)}
-              className="text-sm text-blue-400 hover:text-blue-300 transition-colors"
+              className="text-sm text-blue-400 hover:text-blue-300 transition-colors block w-full"
             >
               {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Login'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.clear();
+                toast.success('Session cleared! You can now login fresh.');
+              }}
+              className="text-xs text-slate-500 hover:text-slate-400 transition-colors"
+            >
+              Having issues? Clear session
             </button>
           </div>
         </CardContent>

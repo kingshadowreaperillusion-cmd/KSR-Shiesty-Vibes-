@@ -82,6 +82,11 @@ const AgentPanel = ({ onApplyCode, currentCode, language }) => {
     setGeneratedCode(mockCode);
     setActiveTab('output');
     setIsGenerating(false);
+    
+    // Clear autosave after successful generation
+    autoSave.clear();
+    setHasSavedDraft(false);
+    
     toast.success('Code generated successfully!');
   };
 

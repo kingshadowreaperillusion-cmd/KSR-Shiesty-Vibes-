@@ -11,6 +11,7 @@ import Preview from './Preview';
 import AIAssistant from './AIAssistant';
 import AgentPanel from './AgentPanel';
 import LeviathanPanel from './LeviathanPanel';
+import TeamDedication from './TeamDedication';
 import { toast } from 'sonner';
 import { projectsAPI, filesAPI, executeAPI } from '../services/api';
 import debounce from 'lodash.debounce';

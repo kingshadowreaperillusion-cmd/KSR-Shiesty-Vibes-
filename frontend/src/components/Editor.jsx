@@ -27,6 +27,7 @@ const Editor = () => {
   const [showPreview, setShowPreview] = useState(false);
   const [showAI, setShowAI] = useState(false);
   const [showAgent, setShowAgent] = useState(false);
+  const [showLeviathan, setShowLeviathan] = useState(false);
   const [showTerminal, setShowTerminal] = useState(true);
   const [saving, setSaving] = useState(false);
 

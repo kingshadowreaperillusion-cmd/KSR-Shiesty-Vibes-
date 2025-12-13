@@ -163,16 +163,24 @@ const Editor = () => {
   };
 
   const toggleRightPanel = (panel) => {
-    if (panel === 'agent') {
+    if (panel === 'leviathan') {
+      setShowLeviathan(!showLeviathan);
+      setShowAgent(false);
+      setShowAI(false);
+      setShowPreview(false);
+    } else if (panel === 'agent') {
       setShowAgent(!showAgent);
+      setShowLeviathan(false);
       setShowAI(false);
       setShowPreview(false);
     } else if (panel === 'ai') {
       setShowAI(!showAI);
+      setShowLeviathan(false);
       setShowAgent(false);
       setShowPreview(false);
     } else if (panel === 'preview') {
       setShowPreview(!showPreview);
+      setShowLeviathan(false);
       setShowAgent(false);
       setShowAI(false);
     }

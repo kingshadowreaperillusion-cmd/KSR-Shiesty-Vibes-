@@ -331,9 +331,10 @@ const Editor = () => {
                   </div>
                 </div>
 
-                {/* Right Panel - Agent, AI Chat, or Preview */}
+                {/* Right Panel - Leviathan, Agent, AI Chat, or Preview */}
                 {showRightPanel && (
                   <div className="h-full border-l border-slate-800">
+                    {showLeviathan && <LeviathanPanel code={code} language={project.language} />}
                     {showAgent && (
                       <AgentPanel
                         onApplyCode={handleApplyCode}

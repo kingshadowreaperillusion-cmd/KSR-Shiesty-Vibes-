@@ -74,6 +74,11 @@ const LeviathanPanel = ({ code, language }) => {
       const client = new LeviathanClient(apiToken, baseUrl);
       const response = await client.assist(code, language, selectedTask, context);
       setResult(response);
+      
+      // Clear auto-saved context after successful submission
+      contextAutoSave.clear();
+      setHasSavedContext(false);
+      
       toast.success(`${LEVIATHAN_AGENTS[selectedTask].name} analysis complete!`);
     } catch (error) {
       console.error('Leviathan error:', error);

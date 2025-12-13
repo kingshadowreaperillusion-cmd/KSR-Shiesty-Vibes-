@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Sparkles, Send, Copy, Check, Loader2, Brain, Code } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Sparkles, Send, Copy, Check, Loader2, Brain, Code, RotateCcw } from 'lucide-react';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { mockAIProviders } from '../mock';
+import { AutoSaveManager } from '../utils/autosave';
 
 const AgentPanel = ({ onApplyCode, currentCode, language }) => {
   const [prompt, setPrompt] = useState('');
@@ -17,6 +18,36 @@ const AgentPanel = ({ onApplyCode, currentCode, language }) => {
   const [selectedProvider, setSelectedProvider] = useState('openai');
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState('input');
+  const [autoSave] = useState(() => new AutoSaveManager('ai_agent_prompt'));
+  const [hasSavedDraft, setHasSavedDraft] = useState(false);
+
+  // Restore saved prompt on mount
+  useEffect(() => {
+    const restored = autoSave.restore();
+    if (restored) {
+      setPrompt(restored.data);
+      setHasSavedDraft(true);
+      toast.info('Restored your previous prompt', {
+        duration: 3000,
+        action: {
+          label: 'Clear',
+          onClick: () => {
+            setPrompt('');
+            autoSave.clear();
+            setHasSavedDraft(false);
+          }
+        }
+      });
+    }
+  }, []);
+
+  // Auto-save prompt as user types
+  useEffect(() => {
+    if (prompt) {
+      autoSave.debouncedSave(prompt);
+      setHasSavedDraft(true);
+    }
+  }, [prompt]);
 
   const handleGenerate = async () => {
     if (!prompt.trim()) {

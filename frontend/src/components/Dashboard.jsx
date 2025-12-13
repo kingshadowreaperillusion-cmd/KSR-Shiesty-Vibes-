@@ -246,6 +246,9 @@ const Dashboard = () => {
           )}
         </div>
       </main>
+
+      {/* Team Dedication Modal */}
+      <TeamDedication />
     </div>
   );
 };

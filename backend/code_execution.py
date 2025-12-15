@@ -15,6 +15,11 @@ class CodeExecutor:
                 'command': ['node'],
                 'timeout': 30
             },
+            'typescript': {
+                'extension': '.ts',
+                'command': ['ts-node'],
+                'timeout': 30
+            },
             'python': {
                 'extension': '.py',
                 'command': ['python3'],
@@ -48,6 +53,49 @@ class CodeExecutor:
                 'command': ['./main'],
                 'timeout': 30,
                 'compile': ['rustc', '-o', 'main']
+            },
+            'ruby': {
+                'extension': '.rb',
+                'command': ['ruby'],
+                'timeout': 30
+            },
+            'php': {
+                'extension': '.php',
+                'command': ['php'],
+                'timeout': 30
+            },
+            'swift': {
+                'extension': '.swift',
+                'command': ['swift'],
+                'timeout': 30
+            },
+            'kotlin': {
+                'extension': '.kt',
+                'command': ['kotlin'],
+                'timeout': 30,
+                'compile': ['kotlinc', '-include-runtime', '-d', 'app.jar']
+            },
+            'r': {
+                'extension': '.r',
+                'command': ['Rscript'],
+                'timeout': 30
+            },
+            'bash': {
+                'extension': '.sh',
+                'command': ['bash'],
+                'timeout': 30
+            },
+            'sql': {
+                'extension': '.sql',
+                'command': ['psql', '-U', 'postgres', '-f'],
+                'timeout': 30,
+                'note': 'Requires PostgreSQL installed'
+            },
+            'postgresql': {
+                'extension': '.sql',
+                'command': ['psql', '-U', 'postgres', '-f'],
+                'timeout': 30,
+                'note': 'PostgreSQL specific'
             }
         }
     

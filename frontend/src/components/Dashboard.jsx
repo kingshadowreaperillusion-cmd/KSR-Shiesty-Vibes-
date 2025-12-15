@@ -138,12 +138,22 @@ const Dashboard = () => {
                     <SelectTrigger className="bg-slate-900 border-slate-700 text-white mt-2">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      {mockLanguages.map(lang => (
-                        <SelectItem key={lang.id} value={lang.id} className="text-white hover:bg-slate-700">
-                          {lang.icon} {lang.name}
-                        </SelectItem>
-                      ))}
+                    <SelectContent className="bg-slate-800 border-slate-700 max-h-[400px]">
+                      {/* Group by category */}
+                      {['Web', 'AI/Data', 'Systems', 'Enterprise', 'Mobile', 'Server', 'Scripting', 'Database'].map(category => {
+                        const categoryLangs = mockLanguages.filter(lang => lang.category === category);
+                        if (categoryLangs.length === 0) return null;
+                        return (
+                          <div key={category}>
+                            <div className="px-2 py-1 text-xs font-semibold text-slate-500 uppercase">{category}</div>
+                            {categoryLangs.map(lang => (
+                              <SelectItem key={lang.id} value={lang.id} className="text-white hover:bg-slate-700">
+                                {lang.icon} {lang.name}
+                              </SelectItem>
+                            ))}
+                          </div>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
                 </div>

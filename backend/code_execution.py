@@ -99,11 +99,52 @@ class CodeExecutor:
             }
         }
     
+    def check_runtime_available(self, language: str) -> Tuple[bool, str]:
+        """Check if the runtime for a language is available"""
+        runtime_checks = {
+            'typescript': 'ts-node',
+            'ruby': 'ruby',
+            'php': 'php',
+            'r': 'Rscript',
+            'swift': 'swift',
+            'kotlin': 'kotlin',
+            'sql': 'psql',
+            'postgresql': 'psql'
+        }
+        
+        if language not in runtime_checks:
+            return True, ""  # No check needed for these languages
+        
+        command = runtime_checks[language]
+        try:
+            result = subprocess.run(['which', command], capture_output=True, timeout=1)
+            if result.returncode == 0:
+                return True, ""
+            else:
+                install_msg = {
+                    'typescript': 'npm install -g typescript ts-node',
+                    'ruby': 'apt-get install ruby',
+                    'php': 'apt-get install php',
+                    'r': 'apt-get install r-base',
+                    'swift': 'Download from swift.org',
+                    'kotlin': 'Download from kotlinlang.org',
+                    'sql': 'apt-get install postgresql-client',
+                    'postgresql': 'apt-get install postgresql-client'
+                }
+                return False, f"{command} not found. Install with: {install_msg.get(language, 'package manager')}"
+        except Exception:
+            return False, f"Could not verify {command} installation"
+
     async def execute(self, language: str, code: str, stdin: str = None) -> Tuple[str, str, int, float]:
         """Execute code and return output, error, exit code, and execution time"""
         
         if language not in self.language_configs:
-            return "", f"Language '{language}' is not supported", 1, 0.0
+            return "", f"Language '{language}' is not supported. See /app/LANGUAGE_SUPPORT.md for all supported languages.", 1, 0.0
+        
+        # Check if runtime is available
+        available, error_msg = self.check_runtime_available(language)
+        if not available:
+            return "", f"Runtime not available: {error_msg}\\n\\nThis language is supported but needs to be installed. See /app/LANGUAGE_SUPPORT.md for installation instructions.", 1, 0.0
         
         config = self.language_configs[language]
         start_time = time.time()

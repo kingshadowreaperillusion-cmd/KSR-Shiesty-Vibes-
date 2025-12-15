@@ -70,14 +70,34 @@ export const mockProjects = [
 ];
 
 export const mockLanguages = [
-  { id: 'javascript', name: 'JavaScript', extension: '.js', icon: '📜' },
-  { id: 'python', name: 'Python', extension: '.py', icon: '🐍' },
-  { id: 'html', name: 'HTML/CSS/JS', extension: '.html', icon: '🌐' },
-  { id: 'java', name: 'Java', extension: '.java', icon: '☕' },
-  { id: 'cpp', name: 'C++', extension: '.cpp', icon: '⚡' },
-  { id: 'go', name: 'Go', extension: '.go', icon: '🔷' },
-  { id: 'rust', name: 'Rust', extension: '.rs', icon: '🦀' },
-  { id: 'c', name: 'C', extension: '.c', icon: '©️' }
+  // Core Web & App Development
+  { id: 'javascript', name: 'JavaScript', extension: '.js', icon: '📜', category: 'Web' },
+  { id: 'typescript', name: 'TypeScript', extension: '.ts', icon: '🔷', category: 'Web' },
+  { id: 'html', name: 'HTML/CSS/JS', extension: '.html', icon: '🌐', category: 'Web' },
+  
+  // AI & Data Science
+  { id: 'python', name: 'Python', extension: '.py', icon: '🐍', category: 'AI/Data' },
+  { id: 'r', name: 'R', extension: '.r', icon: '📊', category: 'AI/Data' },
+  
+  // Systems & Performance
+  { id: 'c', name: 'C', extension: '.c', icon: '©️', category: 'Systems' },
+  { id: 'cpp', name: 'C++', extension: '.cpp', icon: '⚡', category: 'Systems' },
+  { id: 'rust', name: 'Rust', extension: '.rs', icon: '🦀', category: 'Systems' },
+  { id: 'go', name: 'Go', extension: '.go', icon: '🔵', category: 'Systems' },
+  
+  // Enterprise & Mobile
+  { id: 'java', name: 'Java', extension: '.java', icon: '☕', category: 'Enterprise' },
+  { id: 'kotlin', name: 'Kotlin', extension: '.kt', icon: '🟣', category: 'Mobile' },
+  { id: 'swift', name: 'Swift', extension: '.swift', icon: '🍎', category: 'Mobile' },
+  
+  // Server & Scripting
+  { id: 'ruby', name: 'Ruby', extension: '.rb', icon: '💎', category: 'Server' },
+  { id: 'php', name: 'PHP', extension: '.php', icon: '🐘', category: 'Server' },
+  { id: 'bash', name: 'Bash/Shell', extension: '.sh', icon: '🖥️', category: 'Scripting' },
+  
+  // Database
+  { id: 'sql', name: 'SQL', extension: '.sql', icon: '🗄️', category: 'Database' },
+  { id: 'postgresql', name: 'PostgreSQL', extension: '.sql', icon: '🐘', category: 'Database' }
 ];
 
 export const mockAIProviders = [

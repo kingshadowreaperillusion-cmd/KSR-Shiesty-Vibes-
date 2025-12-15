@@ -153,6 +153,7 @@ const Editor = () => {
 
   const getFileLanguage = (fileName) => {
     if (fileName.endsWith('.js')) return 'javascript';
+    if (fileName.endsWith('.ts')) return 'typescript';
     if (fileName.endsWith('.py')) return 'python';
     if (fileName.endsWith('.html')) return 'html';
     if (fileName.endsWith('.css')) return 'css';
@@ -161,8 +162,17 @@ const Editor = () => {
     if (fileName.endsWith('.go')) return 'go';
     if (fileName.endsWith('.rs')) return 'rust';
     if (fileName.endsWith('.c')) return 'c';
+    if (fileName.endsWith('.rb')) return 'ruby';
+    if (fileName.endsWith('.php')) return 'php';
+    if (fileName.endsWith('.swift')) return 'swift';
+    if (fileName.endsWith('.kt')) return 'kotlin';
+    if (fileName.endsWith('.r')) return 'r';
+    if (fileName.endsWith('.sh')) return 'shell';
+    if (fileName.endsWith('.sql')) return 'sql';
     if (fileName.endsWith('.md')) return 'markdown';
     if (fileName.endsWith('.json')) return 'json';
+    if (fileName.endsWith('.xml')) return 'xml';
+    if (fileName.endsWith('.yaml') || fileName.endsWith('.yml')) return 'yaml';
     return 'plaintext';
   };
 

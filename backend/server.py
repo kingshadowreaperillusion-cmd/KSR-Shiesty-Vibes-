@@ -156,13 +156,22 @@ async def create_project(
     # Create default file based on language
     language_extensions = {
         'javascript': 'js',
+        'typescript': 'ts',
         'python': 'py',
         'html': 'html',
         'java': 'java',
         'cpp': 'cpp',
         'c': 'c',
         'go': 'go',
-        'rust': 'rs'
+        'rust': 'rs',
+        'ruby': 'rb',
+        'php': 'php',
+        'swift': 'swift',
+        'kotlin': 'kt',
+        'r': 'r',
+        'bash': 'sh',
+        'sql': 'sql',
+        'postgresql': 'sql'
     }
     
     ext = language_extensions.get(project_data.language, 'txt')

@@ -14,6 +14,7 @@ import LeviathanPanel from './LeviathanPanel';
 import TeamDedication from './TeamDedication';
 import DraftsManager from './DraftsManager';
 import GitHubSync from './GitHubSync';
+import HelpDialog from './HelpDialog';
 import { toast } from 'sonner';
 import { projectsAPI, filesAPI, executeAPI } from '../services/api';
 import debounce from 'lodash.debounce';

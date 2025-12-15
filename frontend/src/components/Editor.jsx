@@ -285,6 +285,7 @@ const Editor = () => {
             </div>
           )}
           <DraftsManager />
+          <GitHubSync project={project} />
           <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">
             <Settings className="h-4 w-4" />
           </Button>

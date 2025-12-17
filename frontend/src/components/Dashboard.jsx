@@ -266,6 +266,9 @@ const Dashboard = () => {
 
       {/* Team Dedication Modal */}
       <TeamDedication />
+      
+      {/* Command Button */}
+      <CommandButton />
     </div>
   );
 };

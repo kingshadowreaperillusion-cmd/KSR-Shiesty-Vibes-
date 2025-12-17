@@ -5,16 +5,27 @@ import Dashboard from './components/Dashboard';
 import Editor from './components/Editor';
 import Login from './components/Login';
 import { Toaster } from 'sonner';
+import { CommandProvider, useCommandHandler } from './components/CommandHandler';
+import CommandBox from './components/CommandBox';
 
-function App() {
+function AppContent() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showCommandBox, setShowCommandBox] = useState(false);
+  const { commandBoxOpen, closeCommandBox, handleCommand } = useCommandHandler();
 
   useEffect(() => {
     // Check if user is logged in
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       setUser(JSON.parse(storedUser));
+      
+      // Show command box on first login (optional)
+      const hasSeenCommandBox = localStorage.getItem('seen_command_box');
+      if (!hasSeenCommandBox) {
+        setTimeout(() => setShowCommandBox(true), 500);
+        localStorage.setItem('seen_command_box', 'true');
+      }
     }
     setLoading(false);
   }, []);

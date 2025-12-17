@@ -379,6 +379,9 @@ const Editor = () => {
 
       {/* Team Dedication Modal */}
       <TeamDedication />
+      
+      {/* Command Button */}
+      <CommandButton />
     </div>
   );
 };

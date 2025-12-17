@@ -13,6 +13,7 @@ import { projectsAPI } from '../services/api';
 import { toast } from 'sonner';
 import TeamDedication from './TeamDedication';
 import TeamBanner from './TeamBanner';
+import CommandButton from './CommandButton';
 
 const Dashboard = () => {
   const [showTeam, setShowTeam] = useState(false);

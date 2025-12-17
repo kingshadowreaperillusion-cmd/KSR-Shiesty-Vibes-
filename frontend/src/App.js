@@ -66,8 +66,29 @@ function AppContent() {
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </BrowserRouter>
+      
+      {/* Command Box */}
+      {user && (
+        <CommandBox
+          open={commandBoxOpen || showCommandBox}
+          onClose={() => {
+            closeCommandBox();
+            setShowCommandBox(false);
+          }}
+          onCommand={handleCommand}
+        />
+      )}
+      
       <Toaster position="top-right" theme="dark" />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <CommandProvider>
+      <AppContent />
+    </CommandProvider>
   );
 }
 

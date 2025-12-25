@@ -212,23 +212,43 @@ const Editor = () => {
 
   const showRightPanel = showLeviathan || showAgent || showAI || showPreview;
 
+  // Banner image URL
+  const bannerUrl = "https://customer-assets.emergentagent.com/job_shiesty-code/artifacts/w1j6xht1_file_00000000ca687230b5e2dbac21300dc9%20%281%29.png";
+
   return (
     <div className="h-screen flex flex-col bg-slate-950">
-      {/* Top Bar */}
-      <header className="h-14 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4">
-        <div className="flex items-center space-x-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="text-slate-300 hover:text-white">
-            <Home className="h-4 w-4 mr-2" />
-            Home
-          </Button>
-          <div className="h-6 w-px bg-slate-700" />
-          <div>
-            <h2 className="text-white font-semibold">{project.name}</h2>
-            <p className="text-xs text-slate-400">
-              {mockLanguages.find(l => l.id === project.language)?.name}
-            </p>
+      {/* Top Bar with Banner */}
+      <header className="bg-slate-900 border-b border-slate-800">
+        {/* Banner Section */}
+        <div className="relative h-16 overflow-hidden">
+          <img 
+            src={bannerUrl} 
+            alt="KSR Shiesty Vibes Banner" 
+            className="w-full h-full object-cover opacity-40"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-900 via-transparent to-slate-900" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-amber-400 bg-clip-text text-transparent drop-shadow-lg">
+              KSR SHIESTY VIBES IDE
+            </h1>
           </div>
         </div>
+        
+        {/* Navigation Bar */}
+        <div className="h-12 flex items-center justify-between px-4">
+          <div className="flex items-center space-x-4">
+            <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="text-slate-300 hover:text-white">
+              <Home className="h-4 w-4 mr-2" />
+              Home
+            </Button>
+            <div className="h-6 w-px bg-slate-700" />
+            <div>
+              <h2 className="text-white font-semibold">{project.name}</h2>
+              <p className="text-xs text-slate-400">
+                {mockLanguages.find(l => l.id === project.language)?.name}
+              </p>
+            </div>
+          </div>
 
         <div className="flex items-center space-x-2">
           <Button

@@ -14,6 +14,7 @@ const GitHubSync = ({ project, onSync }) => {
   const [repoUrl, setRepoUrl] = useState(localStorage.getItem(`github_repo_${project?.id}`) || '');
   const [isConfigured, setIsConfigured] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const [lastSync, setLastSync] = useState(localStorage.getItem(`last_sync_${project?.id}`) || null);
   const [activeTab, setActiveTab] = useState('setup');
 

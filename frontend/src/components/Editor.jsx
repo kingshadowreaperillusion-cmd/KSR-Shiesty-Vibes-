@@ -323,6 +323,7 @@ const Editor = () => {
             <Settings className="h-4 w-4" />
           </Button>
         </div>
+        </div>
       </header>
 
       {/* Main Content */}

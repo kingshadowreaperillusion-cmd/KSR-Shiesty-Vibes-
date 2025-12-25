@@ -377,6 +377,84 @@ class ReplitCloneAPITester:
         except Exception as e:
             self.log_test("AI Chat", False, f"Exception: {str(e)}")
     
+    def test_github_sync_endpoints(self):
+        """Test GitHub Sync API endpoints"""
+        print("=== GITHUB SYNC TESTS ===")
+        
+        if not self.auth_token:
+            self.log_test("GitHub Sync", False, "No auth token available")
+            return
+        
+        headers = {"Authorization": f"Bearer {self.auth_token}"}
+        
+        # Test GitHub token verification with invalid token
+        try:
+            verify_data = {
+                "token": "invalid_github_token_12345"
+            }
+            
+            response = self.session.post(f"{API_URL}/github/verify", json=verify_data, headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('valid') == False:
+                    self.log_test("GitHub Token Verification (Invalid)", True, f"Message: {data.get('message')}")
+                else:
+                    self.log_test("GitHub Token Verification (Invalid)", False, f"Expected valid=false, got: {data}")
+            else:
+                self.log_test("GitHub Token Verification (Invalid)", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("GitHub Token Verification (Invalid)", False, f"Exception: {str(e)}")
+        
+        # Test GitHub push with invalid token and repo
+        if self.project_id:
+            try:
+                push_data = {
+                    "project_id": self.project_id,
+                    "repo_url": "https://github.com/invalid/nonexistent-repo",
+                    "token": "invalid_github_token_12345",
+                    "commit_message": "Test push from KSR Shiesty Vibes IDE"
+                }
+                
+                response = self.session.post(f"{API_URL}/github/push", json=push_data, headers=headers)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    if data.get('success') == False and 'Invalid GitHub token' in data.get('message', ''):
+                        self.log_test("GitHub Push (Invalid Token)", True, f"Message: {data.get('message')}")
+                    else:
+                        self.log_test("GitHub Push (Invalid Token)", False, f"Expected success=false with token error, got: {data}")
+                else:
+                    self.log_test("GitHub Push (Invalid Token)", False, f"Status: {response.status_code}", response.text)
+            except Exception as e:
+                self.log_test("GitHub Push (Invalid Token)", False, f"Exception: {str(e)}")
+        else:
+            self.log_test("GitHub Push (Invalid Token)", False, "No project ID available")
+        
+        # Test GitHub pull with invalid token and repo
+        if self.project_id:
+            try:
+                pull_data = {
+                    "project_id": self.project_id,
+                    "repo_url": "https://github.com/invalid/nonexistent-repo",
+                    "token": "invalid_github_token_12345"
+                }
+                
+                response = self.session.post(f"{API_URL}/github/pull", json=pull_data, headers=headers)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    if data.get('success') == False and 'Invalid GitHub token' in data.get('message', ''):
+                        self.log_test("GitHub Pull (Invalid Token)", True, f"Message: {data.get('message')}")
+                    else:
+                        self.log_test("GitHub Pull (Invalid Token)", False, f"Expected success=false with token error, got: {data}")
+                else:
+                    self.log_test("GitHub Pull (Invalid Token)", False, f"Status: {response.status_code}", response.text)
+            except Exception as e:
+                self.log_test("GitHub Pull (Invalid Token)", False, f"Exception: {str(e)}")
+        else:
+            self.log_test("GitHub Pull (Invalid Token)", False, "No project ID available")
+    
     def run_all_tests(self):
         """Run all test suites"""
         print(f"Starting comprehensive API tests for: {API_URL}")

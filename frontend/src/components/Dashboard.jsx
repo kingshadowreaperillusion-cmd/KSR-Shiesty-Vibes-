@@ -84,14 +84,35 @@ const Dashboard = () => {
     }
   };
 
+  // Banner image URL
+  const bannerUrl = "https://customer-assets.emergentagent.com/job_shiesty-code/artifacts/w1j6xht1_file_00000000ca687230b5e2dbac21300dc9%20%281%29.png";
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800">
-      {/* Header */}
+      {/* Header with Banner */}
       <header className="border-b border-slate-700 bg-slate-900/50 backdrop-blur-sm sticky top-0 z-10">
-        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
+        {/* Banner Section */}
+        <div className="relative h-20 overflow-hidden">
+          <img 
+            src={bannerUrl} 
+            alt="KSR Shiesty Vibes Banner" 
+            className="w-full h-full object-cover opacity-50"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 via-slate-900/50 to-slate-900/90" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="flex items-center space-x-4">
+              <Code2 className="h-10 w-10 text-amber-400 drop-shadow-lg" />
+              <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-amber-400 bg-clip-text text-transparent drop-shadow-lg">
+                KSR SHIESTY VIBES IDE
+              </h1>
+            </div>
+          </div>
+        </div>
+        
+        {/* Navigation Bar */}
+        <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <Code2 className="h-8 w-8 text-blue-400" />
-            <h1 className="text-2xl font-bold text-white">KSR Shiesty Vibes IDE</h1>
+            <span className="text-sm text-slate-400">Your Elite AI Coding Environment</span>
           </div>
           <div className="flex items-center space-x-3">
             <Button

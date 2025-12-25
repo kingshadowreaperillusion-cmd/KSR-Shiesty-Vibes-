@@ -59,15 +59,16 @@ const Dashboard = () => {
     setCreating(true);
     try {
       const project = await projectsAPI.create(newProject);
-      setProjects([project, ...projects]);
+      toast.success('Project created successfully!');
       setIsCreateOpen(false);
       setNewProject({ name: '', language: 'javascript', description: '' });
-      toast.success('Project created successfully!');
-      navigate(`/editor/${project.id}`);
+      // Navigate after state updates
+      setTimeout(() => {
+        navigate(`/editor/${project.id}`);
+      }, 100);
     } catch (error) {
       console.error('Error creating project:', error);
       toast.error('Failed to create project');
-    } finally {
       setCreating(false);
     }
   };

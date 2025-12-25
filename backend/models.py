@@ -96,3 +96,25 @@ class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+
+# GitHub Sync Models
+class GitHubConfig(BaseModel):
+    repo_url: str
+    token: str
+
+class GitHubPushRequest(BaseModel):
+    project_id: str
+    repo_url: str
+    token: str
+    commit_message: Optional[str] = "Update from KSR Shiesty Vibes IDE"
+
+class GitHubPullRequest(BaseModel):
+    project_id: str
+    repo_url: str
+    token: str
+
+class GitHubSyncResponse(BaseModel):
+    success: bool
+    message: str
+    commit_sha: Optional[str] = None
+    synced_files: Optional[List[str]] = None

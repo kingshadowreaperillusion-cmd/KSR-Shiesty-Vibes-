@@ -476,6 +476,123 @@ async def update_settings(
     return {"success": True}
 
 
+# ============= GitHub Sync Endpoints =============
+
+@api_router.post("/github/push", response_model=GitHubSyncResponse)
+async def push_to_github(
+    request: GitHubPushRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """Push project files to GitHub repository"""
+    # Get the project
+    project = await projects_collection.find_one({
+        "id": request.project_id,
+        "user_id": current_user['id']
+    })
+    
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Create GitHub service with user's token
+    github = create_github_service(request.token)
+    
+    # Prepare files
+    files = [
+        {"name": f.get('name', 'untitled'), "content": f.get('content', '')}
+        for f in project.get('files', [])
+    ]
+    
+    # Push to GitHub
+    result = await github.push_project(
+        repo_url=request.repo_url,
+        project_name=project.get('name', 'Untitled Project'),
+        project_description=project.get('description', ''),
+        project_language=project.get('language', 'javascript'),
+        files=files,
+        commit_message=request.commit_message
+    )
+    
+    logger.info(f"GitHub push for project {request.project_id}: {result.get('success')}")
+    
+    return GitHubSyncResponse(
+        success=result.get('success', False),
+        message=result.get('message', 'Unknown error'),
+        commit_sha=result.get('commit_sha'),
+        synced_files=result.get('synced_files', [])
+    )
+
+
+@api_router.post("/github/pull")
+async def pull_from_github(
+    request: GitHubPullRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """Pull files from GitHub repository to update project"""
+    # Get the project
+    project = await projects_collection.find_one({
+        "id": request.project_id,
+        "user_id": current_user['id']
+    })
+    
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Create GitHub service
+    github = create_github_service(request.token)
+    
+    # Pull from GitHub
+    result = await github.pull_project(request.repo_url)
+    
+    if result.get('success') and result.get('files'):
+        # Convert pulled files to project file format
+        new_files = []
+        for f in result['files']:
+            new_files.append(File(
+                name=f.get('name', 'untitled'),
+                type=f.get('type', 'file'),
+                content=f.get('content', '')
+            ).dict())
+        
+        # Update project with new files
+        await projects_collection.update_one(
+            {"id": request.project_id},
+            {
+                "$set": {
+                    "files": new_files,
+                    "updated_at": datetime.utcnow()
+                }
+            }
+        )
+        
+        logger.info(f"GitHub pull for project {request.project_id}: {len(new_files)} files")
+    
+    return {
+        "success": result.get('success', False),
+        "message": result.get('message', 'Unknown error'),
+        "files_count": len(result.get('files', []))
+    }
+
+
+@api_router.post("/github/verify")
+async def verify_github_token(
+    token_data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Verify a GitHub personal access token"""
+    token = token_data.get('token', '')
+    
+    if not token:
+        return {"valid": False, "message": "No token provided"}
+    
+    github = create_github_service(token)
+    is_valid = await github.verify_token()
+    
+    return {
+        "valid": is_valid,
+        "message": "Token is valid" if is_valid else "Invalid token or insufficient permissions"
+    }
+
+
 # ============= Health Check =============
 
 @api_router.get("/")

@@ -104,9 +104,49 @@ const GitHubSync = ({ project, onSync }) => {
   };
 
   const handlePullFromGitHub = async () => {
-    toast.info('Pull from GitHub - Coming soon!', {
-      description: 'This feature will sync changes from GitHub to your project'
-    });
+    setSyncing(true);
+    
+    try {
+      // Get auth token
+      const authToken = localStorage.getItem('token');
+      if (!authToken) {
+        throw new Error('Not authenticated. Please log in again.');
+      }
+      
+      // Call backend API to pull from GitHub
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/github/pull`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: JSON.stringify({
+          project_id: project.id,
+          repo_url: repoUrl,
+          token: githubToken
+        })
+      });
+      
+      const result = await response.json();
+      
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || result.detail || 'Failed to pull from GitHub');
+      }
+      
+      toast.success('Files pulled from GitHub!', {
+        description: `${result.files_count || 0} files imported. Refresh to see changes.`
+      });
+      
+      if (onSync) onSync();
+      
+    } catch (error) {
+      console.error('GitHub pull error:', error);
+      toast.error('Failed to pull from GitHub', {
+        description: error.message
+      });
+    } finally {
+      setSyncing(false);
+    }
   };
 
   const formatSyncTime = (isoString) => {

@@ -56,32 +56,39 @@ const GitHubSync = ({ project, onSync }) => {
       
       const [, owner, repo] = match;
       
-      // Create a commit with all project files
-      const files = project.files.map(file => ({
-        path: file.name,
-        content: file.content || ''
-      }));
+      // Get auth token
+      const authToken = localStorage.getItem('token');
+      if (!authToken) {
+        throw new Error('Not authenticated. Please log in again.');
+      }
       
-      // Add README with project info
-      files.push({
-        path: 'README.md',
-        content: `# ${project.name}\n\n${project.description || 'Project created with KSR Shiesty Vibes IDE'}\n\n**Language:** ${project.language}\n**Last synced:** ${new Date().toISOString()}`
+      // Call backend API to push to GitHub
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/github/push`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: JSON.stringify({
+          project_id: project.id,
+          repo_url: repoUrl,
+          token: githubToken,
+          commit_message: `Update ${project.name} - ${new Date().toLocaleString()}`
+        })
       });
-
-      // In a real implementation, you would:
-      // 1. Use GitHub API to create/update files
-      // 2. Handle authentication with the token
-      // 3. Commit changes
       
-      // For now, simulate the process
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      const result = await response.json();
+      
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || result.detail || 'Failed to push to GitHub');
+      }
       
       const syncTime = new Date().toISOString();
       localStorage.setItem(`last_sync_${project.id}`, syncTime);
       setLastSync(syncTime);
       
       toast.success(`Project pushed to ${owner}/${repo}!`, {
-        description: 'All files have been backed up to GitHub'
+        description: `${result.synced_files?.length || 0} files backed up to GitHub`
       });
       
       if (onSync) onSync();

@@ -38,6 +38,8 @@ const GitHubSync = ({ project, onSync }) => {
       return;
     }
     
+    setVerifying(true);
+    
     // Verify token with backend
     try {
       const authToken = localStorage.getItem('token');
@@ -56,12 +58,15 @@ const GitHubSync = ({ project, onSync }) => {
         toast.error('Invalid GitHub token', {
           description: 'Please check your Personal Access Token has "repo" permissions'
         });
+        setVerifying(false);
         return;
       }
     } catch (error) {
       console.error('Token verification error:', error);
       // Continue anyway if verification fails (might be network issue)
     }
+    
+    setVerifying(false);
 
     localStorage.setItem('github_token', githubToken);
     localStorage.setItem(`github_repo_${project.id}`, repoUrl);

@@ -264,10 +264,20 @@ const GitHubSync = ({ project, onSync }) => {
 
                     <Button
                       onClick={handleSaveConfig}
+                      disabled={verifying}
                       className="w-full bg-green-600 hover:bg-green-700 text-white"
                     >
-                      <Settings className="h-4 w-4 mr-2" />
-                      Configure GitHub
+                      {verifying ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          Verifying...
+                        </>
+                      ) : (
+                        <>
+                          <Settings className="h-4 w-4 mr-2" />
+                          Configure GitHub
+                        </>
+                      )}
                     </Button>
                   </div>
                 </CardContent>

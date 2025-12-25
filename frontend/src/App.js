@@ -8,24 +8,63 @@ import { Toaster } from 'sonner';
 import { CommandProvider, useCommandHandler } from './components/CommandHandler';
 import CommandBox from './components/CommandBox';
 
+function AppRoutes({ user, onLogin, onLogout }) {
+  const [showCommandBox, setShowCommandBox] = useState(false);
+  const { commandBoxOpen, closeCommandBox, handleCommand } = useCommandHandler();
+
+  useEffect(() => {
+    // Show command box on first login (optional)
+    if (user) {
+      const hasSeenCommandBox = localStorage.getItem('seen_command_box');
+      if (!hasSeenCommandBox) {
+        setTimeout(() => setShowCommandBox(true), 500);
+        localStorage.setItem('seen_command_box', 'true');
+      }
+    }
+  }, [user]);
+
+  return (
+    <>
+      <Routes>
+        <Route
+          path="/login"
+          element={user ? <Navigate to="/" /> : <Login onLogin={onLogin} />}
+        />
+        <Route
+          path="/"
+          element={user ? <Dashboard user={user} onLogout={onLogout} /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/editor/:projectId"
+          element={user ? <Editor user={user} /> : <Navigate to="/login" />}
+        />
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+      
+      {/* Command Box */}
+      {user && (
+        <CommandBox
+          open={commandBoxOpen || showCommandBox}
+          onClose={() => {
+            closeCommandBox();
+            setShowCommandBox(false);
+          }}
+          onCommand={handleCommand}
+        />
+      )}
+    </>
+  );
+}
+
 function AppContent() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [showCommandBox, setShowCommandBox] = useState(false);
-  const { commandBoxOpen, closeCommandBox, handleCommand } = useCommandHandler();
 
   useEffect(() => {
     // Check if user is logged in
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       setUser(JSON.parse(storedUser));
-      
-      // Show command box on first login (optional)
-      const hasSeenCommandBox = localStorage.getItem('seen_command_box');
-      if (!hasSeenCommandBox) {
-        setTimeout(() => setShowCommandBox(true), 500);
-        localStorage.setItem('seen_command_box', 'true');
-      }
     }
     setLoading(false);
   }, []);
@@ -48,47 +87,20 @@ function AppContent() {
   }
 
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route
-            path="/login"
-            element={user ? <Navigate to="/" /> : <Login onLogin={handleLogin} />}
-          />
-          <Route
-            path="/"
-            element={user ? <Dashboard user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
-          />
-          <Route
-            path="/editor/:projectId"
-            element={user ? <Editor user={user} /> : <Navigate to="/login" />}
-          />
-          <Route path="*" element={<Navigate to="/" />} />
-        </Routes>
-      </BrowserRouter>
-      
-      {/* Command Box */}
-      {user && (
-        <CommandBox
-          open={commandBoxOpen || showCommandBox}
-          onClose={() => {
-            closeCommandBox();
-            setShowCommandBox(false);
-          }}
-          onCommand={handleCommand}
-        />
-      )}
-      
-      <Toaster position="top-right" theme="dark" />
-    </div>
+    <CommandProvider>
+      <AppRoutes user={user} onLogin={handleLogin} onLogout={handleLogout} />
+    </CommandProvider>
   );
 }
 
 function App() {
   return (
-    <CommandProvider>
-      <AppContent />
-    </CommandProvider>
+    <div className="App">
+      <BrowserRouter>
+        <AppContent />
+      </BrowserRouter>
+      <Toaster position="top-right" theme="dark" />
+    </div>
   );
 }
 

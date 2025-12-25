@@ -13,12 +13,14 @@ from models import (
     Project, ProjectCreate, ProjectUpdate,
     File, FileCreate, FileUpdate,
     CodeExecute, ExecutionResult,
-    AIChatRequest, AIMessage, AISettings
+    AIChatRequest, AIMessage, AISettings,
+    GitHubPushRequest, GitHubPullRequest, GitHubSyncResponse
 )
 from auth import (
     get_password_hash, verify_password, create_access_token, get_current_user
 )
 from code_execution import code_executor
+from github_service import create_github_service
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')

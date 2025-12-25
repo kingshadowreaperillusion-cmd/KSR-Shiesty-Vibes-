@@ -1,0 +1,188 @@
+<analysis>**original_problem_statement:** The user requested a pixel-perfect clone of Replit, which evolved into a custom IDE named KSR Shiesty Vibes.
+
+**PRODUCT REQUIREMENTS:**
+-   **Core IDE:** A web-based IDE with a file tree, multi-tab code editor (Monaco), terminal/console, and live preview window.
+-   **Backend:** FastAPI backend with MongoDB for data persistence.
+-   **Authentication:** JWT-based username and password authentication.
+-   **Project Management:** Users can create, save, and manage multi-file projects.
+-   **Code Execution:** Server-side execution for over 20 programming languages, including Python, JavaScript, Java, C++, Go, Rust, and AI/ML languages like PyTorch and TensorFlow.
+-   **AI Integration:**
+    -   An AI Assistant panel for general AI tasks.
+    -   Integration with a custom external AI orchestration service named Leviathan.
+    -   A startup command box for direct AI interaction.
+    -   A detailed plan to implement a custom AI Team with specific personas (Dooski\_ai, Drewski\_ai, etc.).
+-   **User Experience Features:**
+    -   Password visibility toggle on the login form.
+    -   Auto-save and restore of user prompts and code drafts in the AI panels to prevent data loss.
+    -   A team dedication banner and modal featuring a user-provided image.
+    -   Help dialog with access to user guides.
+-   **Version Control:** UI for syncing projects with GitHub (backend not yet implemented).
+-   **App Naming:** The application is to be named KSR Shiesty Vibes IDE.
+
+**User's preferred language**: English
+
+**what currently exists?**
+A comprehensive full-stack application that clones the core functionality of Replit, rebranded as KSR Shiesty Vibes IDE. The application includes a React frontend, FastAPI backend, and MongoDB database. Key features implemented include JWT authentication, project and file management, a multi-language Monaco-based code editor, and server-side code execution. It also features multiple AI integration points (a generic assistant panel, a panel for a custom Leviathan service, and a startup command box), prompt auto-saving, a team dedication banner, and UI for GitHub synchronization. Documentation files (USER\_GUIDE.md, QUICK\_START.md) have been created.
+
+**Last working item**:
+    - Last item agent was working: The agent executed the  to perform a health check for deployment readiness. The agent found three critical deployment blockers. The current task is to address these blockers.
+    - Status: BLOCKED
+    - Agent Testing Done: N
+    - Which testing method agent to use? After fixing the issues, the  should be run again to confirm the fixes.
+    - User Testing Done: N
+
+**All Pending/In progress Issue list**:
+  Issue 1: Critical Deployment Blockers (P0)
+  Issue 2: Recurring Authentication Failures (403 Forbidden) (P1)
+  
+  Issues Detail:
+  - Issue 1: 
+     - Attempted fixes: None. The agent has just received the report from the deployment agent.
+     - Next debug checklist:
+       1.  **JWT Secret:** Modify  and  to load the  from a secure environment variable instead of a hardcoded value. Ensure the supervisor/deployment environment provides this secret.
+       2.  **Leviathan Token:** Implement the  logic. This involves adding it to the backend  file and updating  and the corresponding backend endpoint to use this token for authenticating with the user's external service.
+       3.  **Backend URL:** Parameterize the  in  so it can be dynamically set during the build/deployment process to match the production environment, instead of being hardcoded.
+     - Why fix this issue and what will be achieved with the fix? These issues are critical blockers for deployment. Fixing them is essential to make the application secure, configurable, and deployable to a production environment.
+     - Status:  NOT STARTED
+     - Is recurring issue? N
+     - Should Test frontend/backend/both after fix? Both. The  should be used for verification.
+     - Blocked on other issue: No.
+  - Issue 2: 
+     - Attempted fixes:
+        - First fix: Added a Logout button. This was insufficient as users with invalid tokens were still stuck.
+        - Second fix: Implemented an API interceptor in  to automatically log out users on 401/403 errors. Also added a Clear Session button to the login page for manual override.
+     - Next debug checklist:
+       - Although client-side workarounds are in place, investigate the root cause.
+       - Check if the  is changing between backend restarts, which would invalidate all existing tokens. Fixing Issue 1 (properly managing the secret) might resolve this.
+       - Verify token expiration logic in .
+     - Why fix this issue and what will be achieved with the fix? This provides a poor user experience, forcing users to log in repeatedly. A stable authentication system is required for a production-ready application.
+     - Status:  IN PROGRESS
+     - Is recurring issue? Y
+     - Should Test frontend/backend/both after fix? Both.
+     - Blocked on other issue: Potentially blocked by Issue 1: Critical Deployment Blockers, as improper secret management could be the cause.
+
+**In progress Task List**:
+- None.
+
+**Upcoming and Future Tasks**
+Upcoming Tasks:
+-   **Implement AI Team Personalities (P0):** Begin Phase 2 of the . This involves creating the UI and logic for the custom-named AI agents (, , , etc.) and integrating them into the AI panels.
+-   **Implement GitHub Sync Backend (P1):** The frontend UI () exists, but it needs a corresponding backend API endpoint. This will require implementing GitHub OAuth for authentication and using the GitHub API to create/update repositories with the project files.
+
+Future Tasks:
+-   **Implement AI Team Phases 3 & 4:** Complete the remaining phases from the , which likely involve more advanced interactions and chaining between the AI personalities.
+
+**Completed work in this session**
+- List of all completed tasks with file and method name:
+  - Full-stack Replit clone architecture (React/FastAPI/MongoDB).
+  - JWT Authentication ().
+  - Project & File CRUD operations ().
+  - Server-side code execution for 20+ languages ().
+  - Integration with external Leviathan AI system ().
+  - App renaming to KSR Shiesty Vibes IDE across the codebase.
+  - Team dedication banner and modal from user image ().
+  - Auto-save and restore for AI prompts using  ().
+  - Startup command box for AI interaction ().
+  - Creation of user documentation (, ).
+  - Implemented Help Dialog ().
+  - Added UI for GitHub Sync ().
+  - **Bug Fix:** Resolved  runtime error by adding missing icon import.
+  - **Bug Fix:** Corrected  display by handling  vs  date fields from the API.
+  - **Bug Fix:** Prevented AI settings tab from auto-switching while typing.
+
+- Recently completed:
+  - Startup Command Box implementation (DONE)
+  - Expansion to support 20+ programming languages (DONE)
+  - Creation of AI Team Integration Plan document (DONE)
+
+**Earlier issues found/mentioned but not fixed**
+   - The critical deployment blockers identified in the Last working item are the primary unfixed issues.
+
+**Known issue recurrence from previous fork**
+  - Issue recurrence in previous fork: The 403 Forbidden error on API calls after logging in.
+  - Recurrence count: 2
+  - Status: IN PROGRESS
+  Note: This issue has occurred twice. The first fix was a manual logout button. The second, more robust fix was an automatic logout via an API interceptor. However, the root cause of why tokens are being invalidated so frequently has not been fully addressed and may be linked to the improper handling of the JWT secret.
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+-   **Frontend:** React, , , , , shadcn/ui.
+-   **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver).
+-   **Database:** MongoDB.
+-   **Authentication:** JSON Web Tokens (JWT) with  for password hashing.
+-   **State Management:** React state (, ) and  for persisting tokens and drafts.
+
+**key DB schema**
+  - **users**: 
+  - **projects**: 
+  - **files**: 
+
+**changes in tech stack**
+  - None.
+
+**All files of reference**
+-   : Main backend file containing all API routes.
+-   : Core of the authentication logic.
+-   : Central point for frontend-backend communication, contains the auth error interceptor.
+-   : The main IDE interface, orchestrating many other components.
+-   : User entry point, contains logic for auth and session clearing.
+-   : User's project listing page.
+-   : The user-approved plan for the next major feature.
+
+**Areas that need refactoring**:
+-   The authentication flow needs to be hardened to prevent the recurring 403 Forbidden issue. Properly managing the  as part of the deployment fixes might solve this.
+
+**key api endpoints**
+-   : Creates a new user.
+-   : Logs in a user and returns a JWT.
+-   : Get all projects for the authenticated user.
+-   : Create a new project.
+-   : Executes code sent from the frontend.
+-   : Get details of a single project.
+
+**Critical Info for New Agent**
+-   **Deployment is blocked.** Your first priority is to fix the three critical issues found by the : insecure JWT secret, missing Leviathan API token implementation, and hardcoded backend URL.
+-   **Authentication is fragile.** Be aware of the recurring 403 Forbidden error. Users are currently forced to re-login when this happens. Fixing the JWT secret handling is the most likely solution.
+-   The user has a clear, phased plan for a custom AI Team integration stored in . After fixing the deployment blockers, this is the next major feature to implement, starting with Phase 2.
+-   The GitHub Sync feature is frontend-only. The user will likely expect the backend to be implemented soon.
+
+**documents and test_reports created in this job**
+  - 
+  - 
+  - 
+  - 
+  - 
+
+**Last 10 User Messages and any pending HUMAN messages**
+-   Call Deployer Agent and Run Health Check to Check for Readiness for Deployment
+-   Forge the startup command box
+-   Can we set it up to start with a command input box for agent to respond to upon opening up a new instance of ksr shiesty vibes? And our agent Dooski_ai, our assistant Drewski_ai and King Drouie Vuitton for the architect. How could we include Drewfilmedit and Drew Shiesty they only work for King Shadow Reaper lets just plan dont start anything yet. I have 120 ai models and these names and likeness are for entertaining effect.
+-   Can we add support for more top programming languages for ai, ai coding, apps, ai apps, websites, servers databases postsegresql
+-   How to sync my project with GitHub to back up project ? Also can you do a full description of this app and features: how to get started and use for agents and assistants
+-   When I go to type in my leviathan os url it switches from settings to AI the slider
+-   Says invalid date on the first project page
+-   Says uncaught runtime error : brain is not defined
+-   I love it this app is gonna rock hard
+-   What about a restore session or restore previous txt input is that easily doable in case my app crashes after a huge prompt that might disappear
+
+**Project Health Check:**
+-   **Broken:** The project is not deployable due to critical security and configuration issues.
+
+**3rd Party Integrations**
+-   Monaco Editor (integrated)
+-   Leviathan (custom external AI service, UI integrated, backend auth pending)
+-   GitHub (planned, UI created, backend API needed)
+
+**Testing status**
+  - Testing agent used after significant changes: YES (Backend was tested successfully; frontend tests were problematic).
+  - Troubleshoot agent used after agent stuck in loop: N/A
+  - Test files created: []
+  - Known regressions: The authentication system is unreliable between sessions/environments.
+
+**Credentials to test flow:**
+New users can be created via the registration form on the login page.
+
+**What agent forgot to execute**
+The agent has not yet started fixing the three critical deployment blockers that were identified by the  in the last step. This is the immediate pending task.</analysis>

@@ -13,7 +13,20 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 # Security configurations
-SECRET_KEY = os.environ['JWT_SECRET']
+# JWT_SECRET should be set in production via environment variable
+# If not set, generate a secure random key (but warn in logs)
+_default_secret = os.environ.get('JWT_SECRET')
+if not _default_secret or _default_secret == 'super-secret-jwt-key-change-in-production-f8e9a7b6c5d4e3f2a1b0c9d8e7f6a5b4':
+    import secrets
+    import warnings
+    _default_secret = secrets.token_urlsafe(64)
+    warnings.warn(
+        "JWT_SECRET not properly configured! Using a randomly generated secret. "
+        "This will invalidate all tokens on server restart. "
+        "Set JWT_SECRET environment variable for production use.",
+        RuntimeWarning
+    )
+SECRET_KEY = _default_secret
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_DAYS = 7
 

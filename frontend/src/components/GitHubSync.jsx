@@ -24,7 +24,7 @@ const GitHubSync = ({ project, onSync }) => {
     }
   }, [githubToken, repoUrl]);
 
-  const handleSaveConfig = () => {
+  const handleSaveConfig = async () => {
     if (!githubToken || !repoUrl) {
       toast.error('Please fill in both fields');
       return;
@@ -35,6 +35,31 @@ const GitHubSync = ({ project, onSync }) => {
     if (!repoPattern.test(repoUrl.replace(/\.git$/, ''))) {
       toast.error('Invalid GitHub URL. Format: https://github.com/username/repo');
       return;
+    }
+    
+    // Verify token with backend
+    try {
+      const authToken = localStorage.getItem('token');
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/github/verify`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: JSON.stringify({ token: githubToken })
+      });
+      
+      const result = await response.json();
+      
+      if (!result.valid) {
+        toast.error('Invalid GitHub token', {
+          description: 'Please check your Personal Access Token has "repo" permissions'
+        });
+        return;
+      }
+    } catch (error) {
+      console.error('Token verification error:', error);
+      // Continue anyway if verification fails (might be network issue)
     }
 
     localStorage.setItem('github_token', githubToken);

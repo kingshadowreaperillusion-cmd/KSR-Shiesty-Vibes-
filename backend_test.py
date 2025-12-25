@@ -80,11 +80,15 @@ class ReplitCloneAPITester:
         """Test complete authentication flow"""
         print("=== AUTHENTICATION TESTS ===")
         
+        # Generate unique username for testing
+        import time
+        unique_username = f"testuser_{int(time.time())}"
+        
         # Test user registration
         try:
             register_data = {
-                "username": "testuser",
-                "password": "test123"
+                "username": unique_username,
+                "password": "Test123!"
             }
             
             response = self.session.post(f"{API_URL}/auth/register", json=register_data)
@@ -106,8 +110,8 @@ class ReplitCloneAPITester:
         # Test user login
         try:
             login_data = {
-                "username": "testuser",
-                "password": "test123"
+                "username": unique_username,
+                "password": "Test123!"
             }
             
             response = self.session.post(f"{API_URL}/auth/login", json=login_data)

@@ -91,18 +91,19 @@ const Dashboard = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800">
       {/* Header with Banner */}
       <header className="border-b border-slate-700 bg-slate-900/50 backdrop-blur-sm sticky top-0 z-10">
-        {/* Banner Section */}
-        <div className="relative h-20 overflow-hidden">
+        {/* Banner Section - Large and Prominent */}
+        <div className="relative h-32 overflow-hidden">
           <img 
             src={bannerUrl} 
             alt="KSR Shiesty Vibes Banner" 
-            className="w-full h-full object-cover opacity-50"
+            className="w-full h-full object-cover opacity-70"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 via-slate-900/50 to-slate-900/90" />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-900/60 via-transparent to-slate-900/60" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent" />
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="flex items-center space-x-4">
-              <Code2 className="h-10 w-10 text-amber-400 drop-shadow-lg" />
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-amber-400 bg-clip-text text-transparent drop-shadow-lg">
+              <Code2 className="h-12 w-12 text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]" />
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-amber-400 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
                 KSR SHIESTY VIBES IDE
               </h1>
             </div>

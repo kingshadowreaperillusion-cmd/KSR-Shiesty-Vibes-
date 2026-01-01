@@ -398,7 +398,119 @@ class ReplitCloneAPITester:
         except Exception as e:
             self.log_test("Get AI Settings", False, f"Exception: {str(e)}")
     
-    def test_github_sync_endpoints(self):
+    def test_templates_and_enhanced_features(self):
+        """Test templates and enhanced file management features"""
+        print("=== TEMPLATES & ENHANCED FEATURES TESTS ===")
+        
+        if not self.auth_token:
+            self.log_test("Templates & Enhanced Features", False, "No auth token available")
+            return
+        
+        headers = {"Authorization": f"Bearer {self.auth_token}"}
+        
+        # Test get templates
+        try:
+            response = self.session.get(f"{API_URL}/templates", headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                templates = data.get('templates', {})
+                if 'game' in templates and 'javascript' in templates:
+                    self.log_test("Get Templates", True, f"Found {len(templates)} templates: {list(templates.keys())}")
+                else:
+                    self.log_test("Get Templates", False, f"Missing expected templates, got: {list(templates.keys())}")
+            else:
+                self.log_test("Get Templates", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("Get Templates", False, f"Exception: {str(e)}")
+        
+        # Test create project from template (game)
+        game_project_id = None
+        try:
+            template_data = {
+                "template_id": "game",
+                "name": "KSR Game Project",
+                "description": "Game project created from template"
+            }
+            
+            response = self.session.post(f"{API_URL}/projects/from-template", json=template_data, headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success'):
+                    project = data.get('project', {})
+                    game_project_id = project.get('id')
+                    files_count = len(project.get('files', []))
+                    self.log_test("Create Project from Template (game)", True, f"Project ID: {game_project_id}, Files: {files_count}")
+                else:
+                    self.log_test("Create Project from Template (game)", False, f"Success=false: {data}")
+            else:
+                self.log_test("Create Project from Template (game)", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("Create Project from Template (game)", False, f"Exception: {str(e)}")
+        
+        # Test enhanced file management endpoints
+        if game_project_id:
+            # Test create file with enhanced endpoint
+            new_file_id = None
+            try:
+                file_data = {
+                    "name": "player.js",
+                    "type": "file",
+                    "content": "// Player class for KSR game\nclass Player {\n  constructor() {\n    this.x = 100;\n    this.y = 100;\n  }\n}"
+                }
+                
+                response = self.session.post(f"{API_URL}/projects/{game_project_id}/files/create", json=file_data, headers=headers)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    if data.get('success'):
+                        new_file = data.get('file', {})
+                        new_file_id = new_file.get('id')
+                        self.log_test("Enhanced Create File", True, f"File ID: {new_file_id}, Name: {new_file.get('name')}")
+                    else:
+                        self.log_test("Enhanced Create File", False, f"Success=false: {data}")
+                else:
+                    self.log_test("Enhanced Create File", False, f"Status: {response.status_code}", response.text)
+            except Exception as e:
+                self.log_test("Enhanced Create File", False, f"Exception: {str(e)}")
+            
+            # Test rename file
+            if new_file_id:
+                try:
+                    rename_data = {
+                        "name": "player_controller.js"
+                    }
+                    
+                    response = self.session.put(f"{API_URL}/projects/{game_project_id}/files/{new_file_id}/rename", json=rename_data, headers=headers)
+                    
+                    if response.status_code == 200:
+                        data = response.json()
+                        if data.get('success'):
+                            self.log_test("Rename File", True, f"Message: {data.get('message')}")
+                        else:
+                            self.log_test("Rename File", False, f"Success=false: {data}")
+                    else:
+                        self.log_test("Rename File", False, f"Status: {response.status_code}", response.text)
+                except Exception as e:
+                    self.log_test("Rename File", False, f"Exception: {str(e)}")
+                
+                # Test delete file with enhanced endpoint
+                try:
+                    response = self.session.delete(f"{API_URL}/projects/{game_project_id}/files/{new_file_id}/remove", headers=headers)
+                    
+                    if response.status_code == 200:
+                        data = response.json()
+                        if data.get('success'):
+                            self.log_test("Enhanced Delete File", True, f"Message: {data.get('message')}")
+                        else:
+                            self.log_test("Enhanced Delete File", False, f"Success=false: {data}")
+                    else:
+                        self.log_test("Enhanced Delete File", False, f"Status: {response.status_code}", response.text)
+                except Exception as e:
+                    self.log_test("Enhanced Delete File", False, f"Exception: {str(e)}")
+        
+        return game_project_id
         """Test GitHub Sync API endpoints"""
         print("=== GITHUB SYNC TESTS ===")
         

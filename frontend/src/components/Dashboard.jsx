@@ -317,6 +317,8 @@ const Dashboard = () => {
                   )}
                 </Button>
               </div>
+                </TabsContent>
+              </Tabs>
             </DialogContent>
           </Dialog>
           </div>

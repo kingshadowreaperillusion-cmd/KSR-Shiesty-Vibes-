@@ -202,14 +202,57 @@ const Dashboard = () => {
                 Create Project
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-slate-800 text-white border-slate-700">
+            <DialogContent className="bg-slate-800 text-white border-slate-700 max-w-2xl">
               <DialogHeader>
                 <DialogTitle>Create New Project</DialogTitle>
                 <DialogDescription className="text-slate-400">
-                  Start a new coding project with your preferred language
+                  Start from a template or create a custom project
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-4 mt-4">
+              
+              <Tabs defaultValue="templates" className="mt-4">
+                <TabsList className="grid w-full grid-cols-2 bg-slate-900">
+                  <TabsTrigger value="templates" className="data-[state=active]:bg-purple-600">
+                    <Sparkles className="h-4 w-4 mr-2" />
+                    Quick Start Templates
+                  </TabsTrigger>
+                  <TabsTrigger value="custom" className="data-[state=active]:bg-purple-600">
+                    <FileCode className="h-4 w-4 mr-2" />
+                    Custom Project
+                  </TabsTrigger>
+                </TabsList>
+                
+                {/* Templates Tab */}
+                <TabsContent value="templates" className="mt-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    {TEMPLATES.map((template) => (
+                      <button
+                        key={template.id}
+                        onClick={() => handleCreateFromTemplate(template.id)}
+                        disabled={creating}
+                        className={`p-4 rounded-lg border border-slate-700 hover:border-purple-500 bg-gradient-to-br ${template.color} bg-opacity-10 hover:bg-opacity-20 transition-all text-left`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl">{template.icon}</span>
+                          <div>
+                            <h3 className="font-semibold text-white">{template.name}</h3>
+                            <p className="text-xs text-slate-400">{template.description}</p>
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                  {creating && (
+                    <div className="flex items-center justify-center mt-4 text-purple-400">
+                      <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                      Creating project...
+                    </div>
+                  )}
+                </TabsContent>
+                
+                {/* Custom Tab */}
+                <TabsContent value="custom" className="mt-4">
+              <div className="space-y-4">
                 <div>
                   <Label htmlFor="projectName">Project Name</Label>
                   <Input

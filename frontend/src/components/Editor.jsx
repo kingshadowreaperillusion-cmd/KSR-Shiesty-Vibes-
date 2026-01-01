@@ -321,9 +321,7 @@ const Editor = () => {
           <DraftsManager />
           <GitHubSync project={project} />
           <HelpDialog />
-          <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">
-            <Settings className="h-4 w-4" />
-          </Button>
+          <SettingsPanel />
         </div>
         </div>
       </header>

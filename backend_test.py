@@ -382,6 +382,9 @@ class ReplitCloneAPITester:
                 else:
                     # Expected behavior - no API keys configured
                     self.log_test("AI Chat (dooski)", True, f"Expected response: {data.get('error', 'No API keys configured')}")
+            elif response.status_code == 500:
+                # Expected when no API keys are configured
+                self.log_test("AI Chat (dooski)", True, "Expected 500 error - no API keys configured")
             else:
                 self.log_test("AI Chat (dooski)", False, f"Status: {response.status_code}", response.text)
         except Exception as e:

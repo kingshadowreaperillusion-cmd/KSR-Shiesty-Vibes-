@@ -767,15 +767,6 @@ async def delete_file_enhanced(
     )
     
     return {"success": True, "message": "File deleted"}
-    if len(files) == 0:
-        raise HTTPException(status_code=400, detail="Cannot delete the last file in a project")
-    
-    await projects_collection.update_one(
-        {"id": project_id},
-        {"$set": {"files": files, "updated_at": datetime.utcnow()}}
-    )
-    
-    return {"success": True, "message": "File deleted"}
 
 
 # ============= Project Templates =============

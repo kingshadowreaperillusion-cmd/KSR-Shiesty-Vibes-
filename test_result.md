@@ -241,6 +241,66 @@ agent_communication:
           agent: "testing"
           comment: "Comprehensive frontend testing completed. All core functionality verified working: ✅ Login/Registration flow ✅ Dashboard rendering ✅ AI Command Box with all 4 agents (/dooski, /drewski, /king, /shadow) ✅ Ctrl+K keyboard shortcut ✅ Project creation dialog. Minor: Project creation doesn't redirect to editor (stays on dashboard) but project is created successfully in backend."
 
+  - task: "AI Chat Endpoint (/api/ai/chat)"
+    implemented: true
+    working: false
+    file: "/app/backend/server.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "AI Chat endpoint failing with 422 error due to duplicate route definitions in server.py. Two /api/ai/chat endpoints exist (lines 416 and 617) with different parameter requirements. The first endpoint expects 'provider' and 'messages' fields, while the second expects 'ai_type' and 'message'. FastAPI is matching the first route causing validation errors. Backend code issue requiring main agent fix."
+
+  - task: "AI Personalities Endpoint (/api/ai/personalities)"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "AI Personalities endpoint working perfectly. Returns all 4 KSR Shiesty Vibes AI personalities: dooski (Agent), drewski (Assistant), king (Architect), emperor (Supreme Orchestrator). Proper JSON structure with name, icon, and role for each personality."
+
+  - task: "Templates Endpoint (/api/templates)"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "Templates endpoint working correctly. Returns 5 project templates: javascript, python, html, react, and game. Each template includes name and file count. Template structure is well-organized and ready for project creation."
+
+  - task: "Create Project from Template (/api/projects/from-template)"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "Create project from template endpoint working perfectly. Successfully tested with 'game' template creating project with 2 files (game.html and game.js). Template files properly initialized with unique IDs, timestamps, and KSR Shiesty Vibes branding. Project creation returns complete project object."
+
+  - task: "Enhanced File Management Endpoints"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "Enhanced file management endpoints working correctly. ✅ /api/projects/{id}/files/create creates files with proper metadata ✅ /api/projects/{id}/files/{file_id}/rename successfully renames files ✅ /api/projects/{id}/files/{file_id}/remove deletes files with validation (prevents deleting last file). All endpoints return proper success responses and handle errors appropriately."
+
   - task: "Frontend Login and Registration System"
     implemented: true
     working: true

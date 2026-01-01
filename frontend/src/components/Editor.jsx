@@ -336,7 +336,8 @@ const Editor = () => {
             files={project.files}
             activeFile={activeFile}
             onFileSelect={handleFileSelect}
-            projectName={project.name}
+            projectId={projectId}
+            onFilesChange={loadProject}
           />
         </div>
 

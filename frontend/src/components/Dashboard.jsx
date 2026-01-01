@@ -114,6 +114,32 @@ const Dashboard = () => {
     }
   };
 
+  const handleCreateFromTemplate = async (templateId) => {
+    const template = TEMPLATES.find(t => t.id === templateId);
+    if (!template) return;
+    
+    setCreating(true);
+    try {
+      const result = await createFromTemplate(
+        templateId, 
+        `${template.name} Project`,
+        `Created from ${template.name} template`
+      );
+      if (result.success) {
+        toast.success(`${template.name} project created!`);
+        setIsCreateOpen(false);
+        setTimeout(() => {
+          navigate(`/editor/${result.project.id}`);
+        }, 100);
+      }
+    } catch (error) {
+      console.error('Error creating from template:', error);
+      toast.error('Failed to create project from template');
+    } finally {
+      setCreating(false);
+    }
+  };
+
   const formatDate = (dateString) => {
     if (!dateString) return 'Unknown';
     try {

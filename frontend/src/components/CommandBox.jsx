@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent } from './ui/dialog';
 import { Card } from './ui/card';
-import { Zap, Sparkles, Crown, Moon, User, Command } from 'lucide-react';
+import { Zap, Sparkles, Crown, Skull, User, Command } from 'lucide-react';
 import { toast } from 'sonner';
 
 const AI_TEAM = {
@@ -11,6 +11,7 @@ const AI_TEAM = {
     color: 'from-blue-500 to-cyan-500',
     role: 'Agent',
     tagline: 'Fast code implementation',
+    description: 'Gets things done. Action-oriented.',
     emoji: <Zap className="h-5 w-5" />
   },
   drewski: {
@@ -19,23 +20,26 @@ const AI_TEAM = {
     color: 'from-green-500 to-emerald-500',
     role: 'Assistant',
     tagline: 'Learning & explanations',
+    description: 'Patient educator. Clear explanations.',
     emoji: <Sparkles className="h-5 w-5" />
   },
   king: {
-    name: 'King Drouie Vuitton',
+    name: 'King Shadow Reaper',
     icon: '👑',
     color: 'from-purple-500 to-pink-500',
     role: 'Architect',
-    tagline: 'Architecture & planning',
+    tagline: 'Architecture & strategic planning',
+    description: 'Strategic mastermind. Big picture focus.',
     emoji: <Crown className="h-5 w-5" />
   },
-  shadow: {
-    name: 'King Shadow Reaper',
-    icon: '🌑',
-    color: 'from-slate-700 to-slate-900',
-    role: 'Orchestrator',
-    tagline: 'Elite specialists team',
-    emoji: <Moon className="h-5 w-5" />
+  emperor: {
+    name: 'Emperor Reaperus Prime',
+    icon: '💀',
+    color: 'from-red-900 to-slate-900',
+    role: 'Supreme Orchestrator',
+    tagline: 'Commands all specialists',
+    description: 'Supreme authority. Ultimate coordination.',
+    emoji: <Skull className="h-5 w-5" />
   }
 };
 
@@ -43,7 +47,7 @@ const EXAMPLE_COMMANDS = [
   'Create a React component with TypeScript',
   '/drewski explain async/await',
   '/king design a microservices architecture',
-  '/shadow solve security + performance issues',
+  '/emperor solve security + performance issues',
   'Build a login form with validation',
   '/dooski fix this bug'
 ];

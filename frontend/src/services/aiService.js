@@ -71,12 +71,12 @@ export const SPECIALISTS = {
  */
 export const sendAIMessage = async (aiType, message, codeContext = null, language = 'javascript') => {
   try {
-    const response = await api.post('/ai/chat', {
+    const response = await axios.post(`${API}/ai/chat`, {
       ai_type: aiType,
       message: message,
       code_context: codeContext,
       language: language
-    });
+    }, { headers: getAuthHeaders() });
     return response.data;
   } catch (error) {
     console.error('AI chat error:', error);
@@ -89,7 +89,7 @@ export const sendAIMessage = async (aiType, message, codeContext = null, languag
  */
 export const getAIPersonalities = async () => {
   try {
-    const response = await api.get('/ai/personalities');
+    const response = await axios.get(`${API}/ai/personalities`, { headers: getAuthHeaders() });
     return response.data;
   } catch (error) {
     console.error('Failed to fetch AI personalities:', error);
@@ -102,7 +102,7 @@ export const getAIPersonalities = async () => {
  */
 export const getTemplates = async () => {
   try {
-    const response = await api.get('/templates');
+    const response = await axios.get(`${API}/templates`, { headers: getAuthHeaders() });
     return response.data;
   } catch (error) {
     console.error('Failed to fetch templates:', error);
@@ -115,11 +115,11 @@ export const getTemplates = async () => {
  */
 export const createFromTemplate = async (templateId, name, description = '') => {
   try {
-    const response = await api.post('/projects/from-template', {
+    const response = await axios.post(`${API}/projects/from-template`, {
       template_id: templateId,
       name: name,
       description: description
-    });
+    }, { headers: getAuthHeaders() });
     return response.data;
   } catch (error) {
     console.error('Failed to create from template:', error);
@@ -132,23 +132,23 @@ export const createFromTemplate = async (templateId, name, description = '') => 
  */
 export const filesAPI = {
   create: async (projectId, fileName, content = '') => {
-    const response = await api.post(`/projects/${projectId}/files/create`, {
+    const response = await axios.post(`${API}/projects/${projectId}/files/create`, {
       name: fileName,
       type: 'file',
       content: content
-    });
+    }, { headers: getAuthHeaders() });
     return response.data;
   },
   
   rename: async (projectId, fileId, newName) => {
-    const response = await api.put(`/projects/${projectId}/files/${fileId}/rename`, {
+    const response = await axios.put(`${API}/projects/${projectId}/files/${fileId}/rename`, {
       name: newName
-    });
+    }, { headers: getAuthHeaders() });
     return response.data;
   },
   
   delete: async (projectId, fileId) => {
-    const response = await api.delete(`/projects/${projectId}/files/${fileId}/remove`);
+    const response = await axios.delete(`${API}/projects/${projectId}/files/${fileId}/remove`, { headers: getAuthHeaders() });
     return response.data;
   }
 };

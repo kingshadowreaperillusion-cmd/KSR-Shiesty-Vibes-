@@ -1,0 +1,155 @@
+/**
+ * AI Service for KSR Shiesty Vibes IDE
+ * Connects to the AI Team backend endpoints
+ */
+
+import api from './api';
+
+// AI Team personalities
+export const AI_TEAM = {
+  dooski: {
+    name: 'Dooski_ai',
+    icon: '🤖',
+    role: 'Agent',
+    color: 'from-blue-500 to-cyan-500',
+    tagline: 'Fast code implementation',
+    description: 'Gets things done. Action-oriented.'
+  },
+  drewski: {
+    name: 'Drewski_ai',
+    icon: '🎓',
+    role: 'Assistant',
+    color: 'from-green-500 to-emerald-500',
+    tagline: 'Learning & explanations',
+    description: 'Patient educator. Clear explanations.'
+  },
+  king: {
+    name: 'King Shadow Reaper',
+    icon: '👑',
+    role: 'Architect',
+    color: 'from-purple-500 to-pink-500',
+    tagline: 'Architecture & strategic planning',
+    description: 'Strategic mastermind. Big picture focus.'
+  },
+  emperor: {
+    name: 'Emperor Reaperus Prime',
+    icon: '💀',
+    role: 'Supreme Orchestrator',
+    color: 'from-red-900 to-slate-900',
+    tagline: 'Commands all specialists',
+    description: 'Supreme authority. Ultimate coordination.'
+  }
+};
+
+// Specialist team under Emperor
+export const SPECIALISTS = {
+  drewfilmedit: {
+    name: 'Drewfilmedit',
+    icon: '🎬',
+    role: 'Visual & Media Expert',
+    specialty: 'UI/UX, CSS, animations'
+  },
+  drewshibesty: {
+    name: 'Drew Shiesty',
+    icon: '🛡️',
+    role: 'Security & Performance',
+    specialty: 'Security audits, optimization'
+  }
+};
+
+/**
+ * Send a message to an AI team member
+ */
+export const sendAIMessage = async (aiType, message, codeContext = null, language = 'javascript') => {
+  try {
+    const response = await api.post('/ai/chat', {
+      ai_type: aiType,
+      message: message,
+      code_context: codeContext,
+      language: language
+    });
+    return response.data;
+  } catch (error) {
+    console.error('AI chat error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Get AI personalities from backend
+ */
+export const getAIPersonalities = async () => {
+  try {
+    const response = await api.get('/ai/personalities');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch AI personalities:', error);
+    return { success: false, personalities: AI_TEAM };
+  }
+};
+
+/**
+ * Get project templates
+ */
+export const getTemplates = async () => {
+  try {
+    const response = await api.get('/templates');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch templates:', error);
+    return { success: false, templates: {} };
+  }
+};
+
+/**
+ * Create project from template
+ */
+export const createFromTemplate = async (templateId, name, description = '') => {
+  try {
+    const response = await api.post('/projects/from-template', {
+      template_id: templateId,
+      name: name,
+      description: description
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Failed to create from template:', error);
+    throw error;
+  }
+};
+
+/**
+ * File management functions
+ */
+export const filesAPI = {
+  create: async (projectId, fileName, content = '') => {
+    const response = await api.post(`/projects/${projectId}/files`, {
+      name: fileName,
+      type: 'file',
+      content: content
+    });
+    return response.data;
+  },
+  
+  rename: async (projectId, fileId, newName) => {
+    const response = await api.put(`/projects/${projectId}/files/${fileId}/rename`, {
+      name: newName
+    });
+    return response.data;
+  },
+  
+  delete: async (projectId, fileId) => {
+    const response = await api.delete(`/projects/${projectId}/files/${fileId}`);
+    return response.data;
+  }
+};
+
+export default {
+  sendAIMessage,
+  getAIPersonalities,
+  getTemplates,
+  createFromTemplate,
+  filesAPI,
+  AI_TEAM,
+  SPECIALISTS
+};

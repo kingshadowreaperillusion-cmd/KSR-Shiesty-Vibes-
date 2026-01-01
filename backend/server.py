@@ -413,32 +413,6 @@ async def execute_code(
 
 # ============= AI Assistant Endpoints =============
 
-@api_router.post("/ai/chat")
-async def ai_chat(
-    request: AIChatRequest,
-    current_user: dict = Depends(get_current_user)
-):
-    """Chat with AI assistant (requires API keys in settings)"""
-    # Get user's AI settings
-    settings = await ai_settings_collection.find_one({"user_id": current_user['id']})
-    
-    if not settings or request.provider not in settings.get('providers', {}):
-        raise HTTPException(
-            status_code=400,
-            detail=f"API key for {request.provider} not configured. Please add it in Settings."
-        )
-    
-    # Here you would integrate with actual AI providers
-    # For now, return a mock response
-    return {
-        "message": {
-            "role": "assistant",
-            "content": "This is a mock response. Real AI integration requires API keys configured in Settings. The backend is ready to proxy requests to: OpenAI, Claude, Gemini, Meta AI, and Grok."
-        },
-        "provider": request.provider
-    }
-
-
 @api_router.get("/settings")
 async def get_settings(current_user: dict = Depends(get_current_user)):
     """Get user settings"""

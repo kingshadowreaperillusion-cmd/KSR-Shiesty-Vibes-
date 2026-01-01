@@ -82,7 +82,8 @@ class ReplitCloneAPITester:
         
         # Generate unique username for testing
         import time
-        unique_username = f"testuser_{int(time.time())}"
+        import random
+        unique_username = f"ksruser_{int(time.time())}_{random.randint(1000, 9999)}"
         
         # Test user registration
         try:
@@ -97,7 +98,7 @@ class ReplitCloneAPITester:
                 data = response.json()
                 self.auth_token = data.get('access_token')
                 self.user_id = data.get('user', {}).get('id')
-                self.log_test("User Registration", True, f"User ID: {self.user_id}")
+                self.log_test("User Registration", True, f"User ID: {self.user_id}, Username: {unique_username}")
             else:
                 # Try login if user already exists
                 if response.status_code == 400:

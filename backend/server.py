@@ -594,6 +594,288 @@ async def verify_github_token(
     }
 
 
+# ============= AI Team Endpoints =============
+
+@api_router.get("/ai/personalities")
+async def get_personalities():
+    """Get all AI team personalities"""
+    personalities = get_ai_personalities()
+    return {
+        "success": True,
+        "personalities": {
+            key: {
+                "name": p["name"],
+                "icon": p["icon"],
+                "role": p["role"]
+            }
+            for key, p in personalities.items()
+        }
+    }
+
+
+@api_router.post("/ai/chat")
+async def ai_chat(
+    request: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Send a message to an AI team member
+    
+    Request body:
+    - ai_type: 'dooski' | 'drewski' | 'king' | 'emperor'
+    - message: The user's request
+    - code_context: Optional current code
+    - language: Programming language (default: javascript)
+    - session_id: Optional session ID for conversation continuity
+    """
+    ai_type = request.get('ai_type', 'dooski')
+    message = request.get('message', '')
+    code_context = request.get('code_context')
+    language = request.get('language', 'javascript')
+    session_id = request.get('session_id', f"{current_user['id']}_{ai_type}")
+    
+    if not message:
+        raise HTTPException(status_code=400, detail="Message is required")
+    
+    response = await get_ai_response(
+        ai_type=ai_type,
+        user_message=message,
+        code_context=code_context,
+        language=language,
+        session_id=session_id
+    )
+    
+    if "error" in response and not response.get("success"):
+        raise HTTPException(status_code=500, detail=response["error"])
+    
+    # Log AI usage
+    logger.info(f"AI chat: user={current_user['id']}, ai={ai_type}, tokens={response.get('tokens_used', 0)}")
+    
+    return response
+
+
+# ============= File Management Endpoints =============
+
+@api_router.post("/projects/{project_id}/files")
+async def create_file(
+    project_id: str,
+    file_data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a new file in a project"""
+    # Get the project
+    project = await projects_collection.find_one({
+        "id": project_id,
+        "user_id": current_user['id']
+    })
+    
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Create new file
+    new_file = {
+        "id": str(uuid.uuid4()),
+        "name": file_data.get('name', 'untitled.js'),
+        "type": file_data.get('type', 'file'),
+        "content": file_data.get('content', ''),
+        "created_at": datetime.utcnow().isoformat(),
+        "updated_at": datetime.utcnow().isoformat()
+    }
+    
+    # Add to project files
+    files = project.get('files', [])
+    files.append(new_file)
+    
+    await projects_collection.update_one(
+        {"id": project_id},
+        {"$set": {"files": files, "updated_at": datetime.utcnow()}}
+    )
+    
+    return {"success": True, "file": new_file}
+
+
+@api_router.put("/projects/{project_id}/files/{file_id}/rename")
+async def rename_file(
+    project_id: str,
+    file_id: str,
+    rename_data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Rename a file in a project"""
+    project = await projects_collection.find_one({
+        "id": project_id,
+        "user_id": current_user['id']
+    })
+    
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    new_name = rename_data.get('name')
+    if not new_name:
+        raise HTTPException(status_code=400, detail="New name is required")
+    
+    files = project.get('files', [])
+    file_found = False
+    
+    for f in files:
+        if f.get('id') == file_id:
+            f['name'] = new_name
+            f['updated_at'] = datetime.utcnow().isoformat()
+            file_found = True
+            break
+    
+    if not file_found:
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    await projects_collection.update_one(
+        {"id": project_id},
+        {"$set": {"files": files, "updated_at": datetime.utcnow()}}
+    )
+    
+    return {"success": True, "message": f"File renamed to {new_name}"}
+
+
+@api_router.delete("/projects/{project_id}/files/{file_id}")
+async def delete_file(
+    project_id: str,
+    file_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Delete a file from a project"""
+    project = await projects_collection.find_one({
+        "id": project_id,
+        "user_id": current_user['id']
+    })
+    
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    files = project.get('files', [])
+    original_count = len(files)
+    files = [f for f in files if f.get('id') != file_id]
+    
+    if len(files) == original_count:
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    # Ensure at least one file exists
+    if len(files) == 0:
+        raise HTTPException(status_code=400, detail="Cannot delete the last file in a project")
+    
+    await projects_collection.update_one(
+        {"id": project_id},
+        {"$set": {"files": files, "updated_at": datetime.utcnow()}}
+    )
+    
+    return {"success": True, "message": "File deleted"}
+
+
+# ============= Project Templates =============
+
+PROJECT_TEMPLATES = {
+    "javascript": {
+        "name": "JavaScript Starter",
+        "files": [
+            {"name": "main.js", "type": "file", "content": "// Welcome to KSR Shiesty Vibes IDE!\n// Start coding here\n\nconsole.log('Hello, World!');\n"},
+            {"name": "utils.js", "type": "file", "content": "// Utility functions\n\nfunction add(a, b) {\n  return a + b;\n}\n\nmodule.exports = { add };\n"}
+        ]
+    },
+    "python": {
+        "name": "Python Starter",
+        "files": [
+            {"name": "main.py", "type": "file", "content": "# Welcome to KSR Shiesty Vibes IDE!\n# Start coding here\n\ndef main():\n    print('Hello, World!')\n\nif __name__ == '__main__':\n    main()\n"},
+            {"name": "utils.py", "type": "file", "content": "# Utility functions\n\ndef add(a, b):\n    return a + b\n"}
+        ]
+    },
+    "html": {
+        "name": "HTML/CSS/JS Starter",
+        "files": [
+            {"name": "index.html", "type": "file", "content": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>KSR Shiesty Vibes</title>\n    <link rel=\"stylesheet\" href=\"styles.css\">\n</head>\n<body>\n    <div class=\"container\">\n        <h1>🔥 KSR Shiesty Vibes IDE</h1>\n        <p>Welcome to your project!</p>\n    </div>\n    <script src=\"script.js\"></script>\n</body>\n</html>"},
+            {"name": "styles.css", "type": "file", "content": "* {\n    margin: 0;\n    padding: 0;\n    box-sizing: border-box;\n}\n\nbody {\n    font-family: Arial, sans-serif;\n    background: linear-gradient(135deg, #1a1a2e, #16213e);\n    min-height: 100vh;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    color: white;\n}\n\n.container {\n    text-align: center;\n    padding: 2rem;\n}\n\nh1 {\n    font-size: 2.5rem;\n    margin-bottom: 1rem;\n}\n"},
+            {"name": "script.js", "type": "file", "content": "// JavaScript for your project\n\ndocument.addEventListener('DOMContentLoaded', () => {\n    console.log('KSR Shiesty Vibes loaded!');\n});\n"}
+        ]
+    },
+    "react": {
+        "name": "React Starter",
+        "files": [
+            {"name": "App.jsx", "type": "file", "content": "import React, { useState } from 'react';\n\nfunction App() {\n  const [count, setCount] = useState(0);\n\n  return (\n    <div className=\"app\">\n      <h1>🔥 KSR Shiesty Vibes</h1>\n      <p>Count: {count}</p>\n      <button onClick={() => setCount(count + 1)}>\n        Increment\n      </button>\n    </div>\n  );\n}\n\nexport default App;\n"},
+            {"name": "index.js", "type": "file", "content": "import React from 'react';\nimport ReactDOM from 'react-dom';\nimport App from './App';\n\nReactDOM.render(<App />, document.getElementById('root'));\n"}
+        ]
+    },
+    "game": {
+        "name": "Game Starter (Canvas)",
+        "files": [
+            {"name": "game.html", "type": "file", "content": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>KSR Game</title>\n    <style>\n        body { margin: 0; background: #000; display: flex; justify-content: center; align-items: center; height: 100vh; }\n        canvas { border: 2px solid #333; }\n    </style>\n</head>\n<body>\n    <canvas id=\"game\" width=\"800\" height=\"600\"></canvas>\n    <script src=\"game.js\"></script>\n</body>\n</html>"},
+            {"name": "game.js", "type": "file", "content": "// KSR Shiesty Vibes Game Engine\nconst canvas = document.getElementById('game');\nconst ctx = canvas.getContext('2d');\n\n// Game state\nlet player = { x: 400, y: 300, size: 20, speed: 5 };\nlet keys = {};\n\n// Input handling\ndocument.addEventListener('keydown', (e) => keys[e.key] = true);\ndocument.addEventListener('keyup', (e) => keys[e.key] = false);\n\n// Game loop\nfunction gameLoop() {\n    // Update\n    if (keys['ArrowUp'] || keys['w']) player.y -= player.speed;\n    if (keys['ArrowDown'] || keys['s']) player.y += player.speed;\n    if (keys['ArrowLeft'] || keys['a']) player.x -= player.speed;\n    if (keys['ArrowRight'] || keys['d']) player.x += player.speed;\n\n    // Render\n    ctx.fillStyle = '#1a1a2e';\n    ctx.fillRect(0, 0, canvas.width, canvas.height);\n    \n    ctx.fillStyle = '#ff6b6b';\n    ctx.fillRect(player.x - player.size/2, player.y - player.size/2, player.size, player.size);\n    \n    ctx.fillStyle = '#fff';\n    ctx.font = '20px Arial';\n    ctx.fillText('🔥 KSR Shiesty Vibes - Use WASD to move', 10, 30);\n\n    requestAnimationFrame(gameLoop);\n}\n\ngameLoop();\n"}
+        ]
+    }
+}
+
+@api_router.get("/templates")
+async def get_templates():
+    """Get available project templates"""
+    return {
+        "success": True,
+        "templates": {
+            key: {"name": t["name"], "file_count": len(t["files"])}
+            for key, t in PROJECT_TEMPLATES.items()
+        }
+    }
+
+
+@api_router.post("/projects/from-template")
+async def create_project_from_template(
+    request: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a new project from a template"""
+    template_id = request.get('template_id', 'javascript')
+    project_name = request.get('name', 'New Project')
+    description = request.get('description', '')
+    
+    template = PROJECT_TEMPLATES.get(template_id)
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+    
+    # Create files with IDs
+    files = []
+    for f in template["files"]:
+        files.append({
+            "id": str(uuid.uuid4()),
+            "name": f["name"],
+            "type": f["type"],
+            "content": f["content"],
+            "created_at": datetime.utcnow().isoformat(),
+            "updated_at": datetime.utcnow().isoformat()
+        })
+    
+    # Determine language from template
+    language_map = {
+        "javascript": "javascript",
+        "python": "python", 
+        "html": "html",
+        "react": "javascript",
+        "game": "html"
+    }
+    
+    project = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user['id'],
+        "name": project_name,
+        "language": language_map.get(template_id, "javascript"),
+        "description": description or f"Created from {template['name']} template",
+        "files": files,
+        "created_at": datetime.utcnow(),
+        "updated_at": datetime.utcnow()
+    }
+    
+    await projects_collection.insert_one(project)
+    
+    # Remove MongoDB _id
+    project.pop('_id', None)
+    
+    return {"success": True, "project": project}
+
+
 # ============= Health Check =============
 
 @api_router.get("/")

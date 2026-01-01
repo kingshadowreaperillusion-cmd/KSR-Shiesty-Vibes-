@@ -599,6 +599,7 @@ class ReplitCloneAPITester:
         self.test_code_execution()
         self.test_file_management()
         self.test_ai_endpoints()
+        self.test_templates_and_enhanced_features()
         self.test_github_sync_endpoints()
         
         # Summary

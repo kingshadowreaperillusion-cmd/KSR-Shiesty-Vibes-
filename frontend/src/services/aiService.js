@@ -123,7 +123,7 @@ export const createFromTemplate = async (templateId, name, description = '') => 
  */
 export const filesAPI = {
   create: async (projectId, fileName, content = '') => {
-    const response = await api.post(`/projects/${projectId}/files`, {
+    const response = await api.post(`/projects/${projectId}/files/create`, {
       name: fileName,
       type: 'file',
       content: content
@@ -139,7 +139,7 @@ export const filesAPI = {
   },
   
   delete: async (projectId, fileId) => {
-    const response = await api.delete(`/projects/${projectId}/files/${fileId}`);
+    const response = await api.delete(`/projects/${projectId}/files/${fileId}/remove`);
     return response.data;
   }
 };

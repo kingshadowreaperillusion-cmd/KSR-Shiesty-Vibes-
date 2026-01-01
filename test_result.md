@@ -179,7 +179,8 @@ metadata:
 
 test_plan:
   current_focus: []
-  stuck_tasks: []
+  stuck_tasks: 
+    - "AI Chat Endpoint (/api/ai/chat)"
   test_all: false
   test_priority: "high_first"
 

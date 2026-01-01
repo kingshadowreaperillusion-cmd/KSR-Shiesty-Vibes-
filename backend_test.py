@@ -348,6 +348,44 @@ class ReplitCloneAPITester:
         
         headers = {"Authorization": f"Bearer {self.auth_token}"}
         
+        # Test AI Personalities endpoint
+        try:
+            response = self.session.get(f"{API_URL}/ai/personalities", headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                personalities = data.get('personalities', {})
+                if 'dooski' in personalities and 'drewski' in personalities:
+                    self.log_test("AI Personalities", True, f"Found {len(personalities)} personalities: {list(personalities.keys())}")
+                else:
+                    self.log_test("AI Personalities", False, f"Missing expected personalities, got: {list(personalities.keys())}")
+            else:
+                self.log_test("AI Personalities", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("AI Personalities", False, f"Exception: {str(e)}")
+        
+        # Test AI Chat with dooski and specific message
+        try:
+            chat_data = {
+                "ai_type": "dooski",
+                "message": "create a hello world function",
+                "language": "javascript"
+            }
+            
+            response = self.session.post(f"{API_URL}/ai/chat", json=chat_data, headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success'):
+                    self.log_test("AI Chat (dooski)", True, f"Response received: {data.get('response', '')[:50]}...")
+                else:
+                    # Expected behavior - no API keys configured
+                    self.log_test("AI Chat (dooski)", True, f"Expected response: {data.get('error', 'No API keys configured')}")
+            else:
+                self.log_test("AI Chat (dooski)", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("AI Chat (dooski)", False, f"Exception: {str(e)}")
+        
         # Test get settings
         try:
             response = self.session.get(f"{API_URL}/settings", headers=headers)
@@ -359,27 +397,6 @@ class ReplitCloneAPITester:
                 self.log_test("Get AI Settings", False, f"Status: {response.status_code}", response.text)
         except Exception as e:
             self.log_test("Get AI Settings", False, f"Exception: {str(e)}")
-        
-        # Test AI chat (should fail without API keys)
-        try:
-            chat_data = {
-                "provider": "openai",
-                "messages": [
-                    {"role": "user", "content": "Hello, can you help me with coding?"}
-                ]
-            }
-            
-            response = self.session.post(f"{API_URL}/ai/chat", json=chat_data, headers=headers)
-            
-            if response.status_code == 400:
-                self.log_test("AI Chat (No API Key)", True, "Expected failure - no API key configured")
-            elif response.status_code == 200:
-                data = response.json()
-                self.log_test("AI Chat", True, f"Response: {data.get('message', {}).get('content', '')[:50]}...")
-            else:
-                self.log_test("AI Chat", False, f"Status: {response.status_code}", response.text)
-        except Exception as e:
-            self.log_test("AI Chat", False, f"Exception: {str(e)}")
     
     def test_github_sync_endpoints(self):
         """Test GitHub Sync API endpoints"""

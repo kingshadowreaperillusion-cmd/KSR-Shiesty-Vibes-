@@ -654,15 +654,15 @@ async def ai_chat(
     return response
 
 
-# ============= File Management Endpoints =============
+# ============= Enhanced File Management Endpoints =============
 
-@api_router.post("/projects/{project_id}/files")
-async def create_file(
+@api_router.post("/projects/{project_id}/files/create")
+async def create_file_enhanced(
     project_id: str,
     file_data: dict,
     current_user: dict = Depends(get_current_user)
 ):
-    """Create a new file in a project"""
+    """Create a new file in a project with enhanced response"""
     # Get the project
     project = await projects_collection.find_one({
         "id": project_id,
@@ -735,13 +735,13 @@ async def rename_file(
     return {"success": True, "message": f"File renamed to {new_name}"}
 
 
-@api_router.delete("/projects/{project_id}/files/{file_id}")
-async def delete_file(
+@api_router.delete("/projects/{project_id}/files/{file_id}/remove")
+async def delete_file_enhanced(
     project_id: str,
     file_id: str,
     current_user: dict = Depends(get_current_user)
 ):
-    """Delete a file from a project"""
+    """Delete a file from a project with validation"""
     project = await projects_collection.find_one({
         "id": project_id,
         "user_id": current_user['id']
@@ -758,6 +758,15 @@ async def delete_file(
         raise HTTPException(status_code=404, detail="File not found")
     
     # Ensure at least one file exists
+    if len(files) == 0:
+        raise HTTPException(status_code=400, detail="Cannot delete the last file in a project")
+    
+    await projects_collection.update_one(
+        {"id": project_id},
+        {"$set": {"files": files, "updated_at": datetime.utcnow()}}
+    )
+    
+    return {"success": True, "message": "File deleted"}
     if len(files) == 0:
         raise HTTPException(status_code=400, detail="Cannot delete the last file in a project")
     

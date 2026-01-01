@@ -21,6 +21,7 @@ from auth import (
 )
 from code_execution import code_executor
 from github_service import create_github_service
+from ai_service import get_ai_response, get_ai_personalities
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')

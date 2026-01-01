@@ -3,17 +3,58 @@ import { useNavigate } from 'react-router-dom';
 import { mockLanguages } from '../mock';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Plus, Code2, Clock, Search, Loader2 } from 'lucide-react';
+import { Plus, Code2, Clock, Search, Loader2, Gamepad2, Globe, FileCode, Sparkles } from 'lucide-react';
 import { Input } from './ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { projectsAPI } from '../services/api';
+import { createFromTemplate } from '../services/aiService';
 import { toast } from 'sonner';
 import TeamDedication from './TeamDedication';
 import TeamBanner from './TeamBanner';
 import CommandButton from './CommandButton';
+
+// Project Templates
+const TEMPLATES = [
+  {
+    id: 'javascript',
+    name: 'JavaScript',
+    icon: '📜',
+    description: 'Basic JavaScript project',
+    color: 'from-yellow-500 to-amber-500'
+  },
+  {
+    id: 'python',
+    name: 'Python',
+    icon: '🐍',
+    description: 'Python starter project',
+    color: 'from-blue-500 to-cyan-500'
+  },
+  {
+    id: 'html',
+    name: 'HTML/CSS/JS',
+    icon: '🌐',
+    description: 'Web page with styling',
+    color: 'from-orange-500 to-red-500'
+  },
+  {
+    id: 'react',
+    name: 'React',
+    icon: '⚛️',
+    description: 'React component starter',
+    color: 'from-cyan-500 to-blue-500'
+  },
+  {
+    id: 'game',
+    name: 'Game Canvas',
+    icon: '🎮',
+    description: 'HTML5 Canvas game',
+    color: 'from-purple-500 to-pink-500'
+  }
+];
 
 const Dashboard = () => {
   const [showTeam, setShowTeam] = useState(false);

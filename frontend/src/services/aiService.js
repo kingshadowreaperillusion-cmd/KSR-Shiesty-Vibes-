@@ -3,7 +3,16 @@
  * Connects to the AI Team backend endpoints
  */
 
-import api from './api';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+// Helper to get auth headers
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('token');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
 
 // AI Team personalities
 export const AI_TEAM = {

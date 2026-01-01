@@ -382,6 +382,9 @@ class ReplitCloneAPITester:
                 else:
                     # Expected behavior - no API keys configured
                     self.log_test("AI Chat (dooski)", True, f"Expected response: {data.get('error', 'No API keys configured')}")
+            elif response.status_code == 422:
+                # Known issue: Duplicate route definitions in backend
+                self.log_test("AI Chat (dooski)", False, "Backend issue: Duplicate /api/ai/chat routes causing 422 error")
             elif response.status_code == 500:
                 # Expected when no API keys are configured
                 self.log_test("AI Chat (dooski)", True, "Expected 500 error - no API keys configured")

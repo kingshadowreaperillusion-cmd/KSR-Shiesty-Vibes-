@@ -106,10 +106,19 @@ export const executeAPI = {
   }
 };
 
-// AI API
+// AI API - Using new AI Team endpoints
 export const aiAPI = {
-  chat: async (provider, messages, code = null, language = null) => {
-    const response = await axios.post(`${API}/ai/chat`, { provider, messages, code, language });
+  chat: async (aiType, message, codeContext = null, language = 'javascript') => {
+    const response = await axios.post(`${API}/ai/chat`, { 
+      ai_type: aiType, 
+      message: message, 
+      code_context: codeContext, 
+      language: language 
+    });
+    return response.data;
+  },
+  getPersonalities: async () => {
+    const response = await axios.get(`${API}/ai/personalities`);
     return response.data;
   }
 };

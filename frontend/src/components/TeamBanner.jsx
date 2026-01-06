@@ -17,7 +17,7 @@ const TeamBanner = ({ onClick }) => {
           </div>
           <div>
             <h3 className="text-sm font-semibold text-white">Meet the Team</h3>
-            <p className="text-xs text-slate-400">The minds behind KSR Shiesty Vibes</p>
+            <p className="text-xs text-slate-400">4i Chronus flagship. Seal of Henry Gemini Gem makes it all possible.</p>
           </div>
         </div>
         <div className="flex -space-x-2">
@@ -25,7 +25,7 @@ const TeamBanner = ({ onClick }) => {
           <div className="w-8 h-8 rounded-full bg-blue-600 border-2 border-slate-900 flex items-center justify-center text-xs">🔍</div>
           <div className="w-8 h-8 rounded-full bg-green-600 border-2 border-slate-900 flex items-center justify-center text-xs">⚡</div>
           <div className="w-8 h-8 rounded-full bg-yellow-600 border-2 border-slate-900 flex items-center justify-center text-xs">📚</div>
-          <div className="w-8 h-8 rounded-full bg-red-600 border-2 border-slate-900 flex items-center justify-center text-xs">💨</div>
+          <div className="w-8 h-8 rounded-full bg-red-600 border-2 border-slate-900 flex items-center justify-center text-xs">🔬</div>
         </div>
       </div>
     </div>

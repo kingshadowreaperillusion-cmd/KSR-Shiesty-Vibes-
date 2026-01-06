@@ -329,32 +329,66 @@ const Editor = () => {
 
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
-        {/* File Tree */}
-        <div className="w-64 bg-slate-900 border-r border-slate-800 overflow-y-auto">
-          <FileTree
-            files={project.files}
-            activeFile={activeFile}
-            onFileSelect={handleFileSelect}
-            projectId={projectId}
-            onFilesChange={loadProject}
-          />
+        {/* Collapsible File Tree Sidebar */}
+        <div 
+          className={`${sidebarCollapsed ? 'w-12' : 'w-64'} bg-slate-900 border-r border-slate-800 flex flex-col transition-all duration-300`}
+        >
+          {/* Collapse Toggle */}
+          <button
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            className="h-10 flex items-center justify-center border-b border-slate-800 hover:bg-slate-800 transition-colors"
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {sidebarCollapsed ? (
+              <span className="text-slate-400">▶</span>
+            ) : (
+              <span className="text-slate-400">◀</span>
+            )}
+          </button>
+          
+          {/* File Tree Content */}
+          <div className={`flex-1 overflow-x-auto overflow-y-auto ${sidebarCollapsed ? 'hidden' : ''}`}>
+            <FileTree
+              files={project.files}
+              activeFile={activeFile}
+              onFileSelect={handleFileSelect}
+              projectId={projectId}
+              onFilesChange={loadProject}
+            />
+          </div>
+          
+          {/* Collapsed Icons */}
+          {sidebarCollapsed && (
+            <div className="flex-1 flex flex-col items-center py-2 space-y-2">
+              {project.files.slice(0, 8).map((file, i) => (
+                <button
+                  key={file.id || i}
+                  onClick={() => handleFileSelect(file)}
+                  className={`w-8 h-8 rounded flex items-center justify-center text-xs hover:bg-slate-800 ${activeFile?.id === file.id ? 'bg-slate-800 text-blue-400' : 'text-slate-400'}`}
+                  title={file.name}
+                >
+                  {file.name.slice(0, 2).toUpperCase()}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Editor and Output */}
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col overflow-hidden">
           <SplitPane split="horizontal" minSize={200} defaultSize="60%">
             {/* Code Editor Area */}
-            <div className="flex h-full">
+            <div className="flex h-full overflow-hidden">
               <SplitPane split="vertical" minSize={300} defaultSize={showRightPanel ? '50%' : '100%'}>
-                <div className="h-full flex flex-col">
+                <div className="h-full flex flex-col overflow-hidden">
                   {/* File Tab */}
                   {activeFile && (
-                    <div className="h-10 bg-slate-900 border-b border-slate-800 flex items-center px-4">
+                    <div className="h-10 bg-slate-900 border-b border-slate-800 flex items-center px-4 flex-shrink-0">
                       <span className="text-sm text-slate-300">{activeFile.name}</span>
                     </div>
                   )}
-                  {/* Monaco Editor */}
-                  <div className="flex-1">
+                  {/* Monaco Editor with scrolling */}
+                  <div className="flex-1 overflow-hidden">
                     <MonacoEditor
                       height="100%"
                       language={getFileLanguage(activeFile?.name || '')}
@@ -363,6 +397,14 @@ const Editor = () => {
                       theme="vs-dark"
                       options={{
                         fontSize: 14,
+                        scrollBeyondLastLine: true,
+                        wordWrap: 'on',
+                        scrollbar: {
+                          vertical: 'auto',
+                          horizontal: 'auto',
+                          verticalScrollbarSize: 10,
+                          horizontalScrollbarSize: 10
+                        },
                         minimap: { enabled: true },
                         scrollBeyondLastLine: false,
                         wordWrap: 'on',

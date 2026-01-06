@@ -19,7 +19,7 @@ const TeamDedication = () => {
             <Users className="h-6 w-6 text-white" />
           </Button>
         </DialogTrigger>
-        <DialogContent className="max-w-5xl bg-slate-900 border-slate-700 p-0 overflow-hidden">
+        <DialogContent className="max-w-5xl bg-slate-900 border-slate-700 p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
           <div className="relative">
             {/* Close button */}
             <button
@@ -43,7 +43,7 @@ const TeamDedication = () => {
                   The KSR Shiesty Vibes Team
                 </h2>
                 <p className="text-slate-200 text-lg drop-shadow-md">
-                  Powered by the legendary AI Court System
+                  4i Chronus Flagship • Seal of Henry Gemini Gem
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <span className="px-3 py-1 bg-purple-600/80 rounded-full text-sm text-white backdrop-blur-sm">
@@ -59,7 +59,7 @@ const TeamDedication = () => {
                     📚 Merlin
                   </span>
                   <span className="px-3 py-1 bg-red-600/80 rounded-full text-sm text-white backdrop-blur-sm">
-                    💨 Quicksilver
+                    🔬 Nikolon von Grokstein
                   </span>
                 </div>
               </div>
@@ -71,11 +71,10 @@ const TeamDedication = () => {
                 <h3 className="text-xl font-semibold text-white mb-3">Dedication</h3>
                 <p className="text-slate-300 leading-relaxed">
                   This IDE is dedicated to the incredible team behind KSR Shiesty Vibes. 
-                  Through the power of the Leviathan AI Court System, these legendary agents 
+                  Through the power of the 4i Chronus flagship system, these legendary agents 
                   work together to bring you the most advanced code assistance platform. 
                   Each agent specializes in their domain - from code review to optimization, 
-                  from debugging to explanation - all orchestrated through the mystical 
-                  4j Chronus system.
+                  from debugging to explanation - all made possible by the Seal of Henry Gemini Gem.
                 </p>
                 <div className="mt-4 pt-4 border-t border-slate-700">
                   <p className="text-sm text-slate-400 italic">

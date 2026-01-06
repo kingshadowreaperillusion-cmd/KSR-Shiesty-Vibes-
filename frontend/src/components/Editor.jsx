@@ -36,6 +36,7 @@ const Editor = () => {
   const [showLeviathan, setShowLeviathan] = useState(false);
   const [showTerminal, setShowTerminal] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   useEffect(() => {
     loadProject();

@@ -36,6 +36,8 @@ const Editor = () => {
   const [showTerminal, setShowTerminal] = useState(true);
   const [saving, setSaving] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [consoleCollapsed, setConsoleCollapsed] = useState(false);
+  const [consoleHeight, setConsoleHeight] = useState(200);
 
   useEffect(() => {
     loadProject();

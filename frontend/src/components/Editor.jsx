@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import MonacoEditor from '@monaco-editor/react';
-import SplitPane from 'react-split-pane';
 import { mockLanguages } from '../mock';
 import { Button } from './ui/button';
-import { Play, Home, Share2, Terminal as TerminalIcon, Eye, Sparkles, Bot, Loader2, Save, Brain } from 'lucide-react';
+import { Play, Home, Share2, Terminal as TerminalIcon, Eye, Sparkles, Bot, Loader2, Save, Brain, PanelLeftClose, PanelLeftOpen, ChevronDown, ChevronUp, Folder } from 'lucide-react';
 import FileTree from './FileTree';
 import Terminal from './Terminal';
 import Preview from './Preview';

@@ -15,10 +15,10 @@ This guide will help you deploy your application permanently using free-tier fri
 3.  Connect your GitHub repository.
 4.  Set the following:
     *   **Name**: `ksr-shiesty-backend`
-    *   **Root Directory**: `backend` (Note: If Render fails to find requirements.txt, try leaving this blank and using `pip install -r backend/requirements.txt` as the build command)
+    *   **Root Directory**: (Leave this blank)
     *   **Runtime**: `Python 3`
     *   **Build Command**: `pip install -r requirements.txt`
-    *   **Start Command**: `uvicorn server:app --host 0.0.0.0 --port $PORT`
+    *   **Start Command**: `PYTHONPATH=backend uvicorn backend.server:app --host 0.0.0.0 --port $PORT`
 5.  Add **Environment Variables**:
     *   `MONGO_URL`: Your MongoDB Atlas connection string.
     *   `DB_NAME`: `ksr_ide`

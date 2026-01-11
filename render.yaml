@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: ksr-shiesty-backend
+    env: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: MONGO_URL
+        sync: false
+      - key: DB_NAME
+        value: ksr_ide
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: web
+    name: ksr-shiesty-frontend
+    env: static
+    buildCommand: cd frontend && yarn install && yarn build
+    staticPublishPath: frontend/build
+    envVars:
+      - key: REACT_APP_BACKEND_URL
+        fromService:
+          name: ksr-shiesty-backend
+          type: web
+          property: host

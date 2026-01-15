@@ -18,11 +18,12 @@ This guide will help you deploy your application permanently using free-tier fri
     *   **Root Directory**: (Leave this blank)
     *   **Runtime**: `Python 3`
     *   **Build Command**: `pip install -r requirements.txt`
-    *   **Start Command**: `PYTHONPATH=backend uvicorn server:app --host 0.0.0.0 --port $PORT`
+    *   **Start Command**: `PYTHONPATH=backend gunicorn server:app --workers 4 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:$PORT`
 5.  Add **Environment Variables**:
     *   `MONGO_URL`: Your MongoDB Atlas connection string.
     *   `DB_NAME`: `ksr_ide`
     *   `JWT_SECRET`: A long random string (e.g., `your-secret-key-123`).
+    *   `ALLOWED_ORIGINS`: Your Vercel frontend URL (e.g., `https://ksr-shiesty-frontend.vercel.app`). Use `*` to allow all during setup.
 6.  Copy the generated URL (e.g., `https://ksr-shiesty-backend.onrender.com`).
 
 ## 3. Frontend: Vercel (Free Tier)

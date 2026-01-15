@@ -43,10 +43,12 @@ app = FastAPI(title="KSR Shiesty Vibes IDE API")
 api_router = APIRouter(prefix="/api")
 
 # CORS middleware
+# In production, we restrict this to the Vercel frontend URL
+allowed_origins = os.environ.get("ALLOWED_ORIGINS", "*").split(",")
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -859,7 +861,21 @@ async def root():
 
 @api_router.get("/health")
 async def health():
-    return {"status": "healthy"}
+    """Robust health check endpoint"""
+    try:
+        # Check MongoDB connection
+        await client.admin.command('ping')
+        db_status = "connected"
+    except Exception as e:
+        logger.error(f"Health check failed: {str(e)}")
+        db_status = f"disconnected: {str(e)}"
+    
+    return {
+        "status": "healthy" if db_status == "connected" else "degraded",
+        "database": db_status,
+        "timestamp": datetime.utcnow().isoformat(),
+        "version": "1.1.0"
+    }
 
 
 # Include the router in the main app

@@ -852,7 +852,25 @@ async def create_project_from_template(
     return {"success": True, "project": project}
 
 
-# ============= Health Check =============
+# ============= Health Check & Keep-Alive =============
+
+# Store for external URLs to ping
+KEEP_ALIVE_URLS = []
+keep_alive_task = None
+
+async def keep_alive_worker():
+    """Background task to ping external URLs every 14 minutes"""
+    while True:
+        await asyncio.sleep(14 * 60)  # Wait 14 minutes
+        if KEEP_ALIVE_URLS:
+            async with httpx.AsyncClient() as client:
+                for url in KEEP_ALIVE_URLS:
+                    try:
+                        response = await client.get(url, timeout=30)
+                        logger.info(f"Keep-alive ping to {url}: {response.status_code}")
+                    except Exception as e:
+                        logger.error(f"Keep-alive ping failed for {url}: {e}")
+
 
 @api_router.get("/")
 async def root():
@@ -861,15 +879,68 @@ async def root():
 
 @api_router.get("/health")
 async def health():
-    return {"status": "healthy"}
+    return {"status": "healthy", "timestamp": datetime.utcnow().isoformat()}
+
+
+@api_router.get("/ping")
+async def ping():
+    """Simple ping endpoint for keep-alive checks"""
+    return {"pong": True, "time": datetime.utcnow().isoformat()}
+
+
+@api_router.post("/keep-alive/register")
+async def register_keep_alive(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Register a URL to be pinged every 14 minutes"""
+    url = data.get('url')
+    if not url:
+        raise HTTPException(status_code=400, detail="URL is required")
+    
+    if url not in KEEP_ALIVE_URLS:
+        KEEP_ALIVE_URLS.append(url)
+        logger.info(f"Registered keep-alive URL: {url}")
+    
+    return {"success": True, "message": f"URL registered for keep-alive", "urls": KEEP_ALIVE_URLS}
+
+
+@api_router.get("/keep-alive/status")
+async def keep_alive_status(current_user: dict = Depends(get_current_user)):
+    """Get registered keep-alive URLs"""
+    return {"urls": KEEP_ALIVE_URLS, "interval_minutes": 14}
+
+
+@api_router.delete("/keep-alive/unregister")
+async def unregister_keep_alive(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Remove a URL from keep-alive list"""
+    url = data.get('url')
+    if url in KEEP_ALIVE_URLS:
+        KEEP_ALIVE_URLS.remove(url)
+        return {"success": True, "message": "URL removed"}
+    return {"success": False, "message": "URL not found"}
 
 
 # Include the router in the main app
 app.include_router(api_router)
 
 
+@app.on_event("startup")
+async def startup_event():
+    """Start background tasks on server startup"""
+    global keep_alive_task
+    keep_alive_task = asyncio.create_task(keep_alive_worker())
+    logger.info("🚀 Keep-alive worker started")
+
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
+    global keep_alive_task
+    if keep_alive_task:
+        keep_alive_task.cancel()
     client.close()
 
 

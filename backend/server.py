@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from dotenv import load_dotenv
@@ -7,6 +7,8 @@ import os
 import logging
 from datetime import datetime, timedelta
 import uuid
+import asyncio
+import httpx
 
 from models import (
     User, UserCreate, UserLogin, UserResponse, Token,

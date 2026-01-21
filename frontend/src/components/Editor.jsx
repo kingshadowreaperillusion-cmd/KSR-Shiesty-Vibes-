@@ -332,18 +332,22 @@ const Editor = () => {
       <div className="flex-1 flex overflow-hidden">
         {/* Collapsible File Tree Sidebar */}
         <div 
-          className={`${sidebarCollapsed ? 'w-12' : 'w-64'} bg-slate-900 border-r border-slate-800 flex flex-col transition-all duration-300`}
+          className={`${sidebarCollapsed ? 'w-12' : 'w-64'} bg-slate-900 border-r border-slate-800 flex flex-col transition-all duration-300 flex-shrink-0`}
         >
           {/* Collapse Toggle */}
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="h-10 flex items-center justify-center border-b border-slate-800 hover:bg-slate-800 transition-colors"
+            className="h-10 flex items-center justify-center border-b border-slate-800 hover:bg-slate-800 transition-colors gap-2"
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {sidebarCollapsed ? (
-              <span className="text-slate-400">▶</span>
+              <PanelLeftOpen className="h-4 w-4 text-slate-400" />
             ) : (
-              <span className="text-slate-400">◀</span>
+              <>
+                <Folder className="h-4 w-4 text-slate-400" />
+                <span className="text-xs text-slate-400 flex-1 text-left">Files</span>
+                <PanelLeftClose className="h-4 w-4 text-slate-400" />
+              </>
             )}
           </button>
           
@@ -360,15 +364,15 @@ const Editor = () => {
           
           {/* Collapsed Icons */}
           {sidebarCollapsed && (
-            <div className="flex-1 flex flex-col items-center py-2 space-y-2">
-              {project.files.slice(0, 8).map((file, i) => (
+            <div className="flex-1 flex flex-col items-center py-2 space-y-2 overflow-y-auto">
+              {project.files.slice(0, 10).map((file, i) => (
                 <button
                   key={file.id || i}
                   onClick={() => handleFileSelect(file)}
-                  className={`w-8 h-8 rounded flex items-center justify-center text-xs hover:bg-slate-800 ${activeFile?.id === file.id ? 'bg-slate-800 text-blue-400' : 'text-slate-400'}`}
+                  className={`w-8 h-8 rounded flex items-center justify-center text-xs hover:bg-slate-800 transition-colors ${activeFile?.id === file.id ? 'bg-slate-800 text-blue-400' : 'text-slate-400'}`}
                   title={file.name}
                 >
-                  {file.name.slice(0, 2).toUpperCase()}
+                  {file.name.split('.')[0].slice(0, 2).toUpperCase()}
                 </button>
               ))}
             </div>
@@ -377,69 +381,102 @@ const Editor = () => {
 
         {/* Editor and Output */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <SplitPane split="horizontal" minSize={200} defaultSize="60%">
-            {/* Code Editor Area */}
-            <div className="flex h-full overflow-hidden">
-              <SplitPane split="vertical" minSize={300} defaultSize={showRightPanel ? '50%' : '100%'}>
-                <div className="h-full flex flex-col overflow-hidden">
-                  {/* File Tab */}
-                  {activeFile && (
-                    <div className="h-10 bg-slate-900 border-b border-slate-800 flex items-center px-4 flex-shrink-0">
-                      <span className="text-sm text-slate-300">{activeFile.name}</span>
-                    </div>
-                  )}
-                  {/* Monaco Editor with scrolling */}
-                  <div className="flex-1 overflow-hidden">
-                    <MonacoEditor
-                      height="100%"
-                      language={getFileLanguage(activeFile?.name || '')}
-                      value={code}
-                      onChange={handleCodeChange}
-                      theme="vs-dark"
-                      options={{
-                        fontSize: 14,
-                        scrollBeyondLastLine: true,
-                        wordWrap: 'on',
-                        scrollbar: {
-                          vertical: 'auto',
-                          horizontal: 'auto',
-                          verticalScrollbarSize: 10,
-                          horizontalScrollbarSize: 10
-                        },
-                        minimap: { enabled: true },
-                        scrollBeyondLastLine: false,
-                        wordWrap: 'on',
-                        automaticLayout: true
-                      }}
-                    />
-                  </div>
+          {/* Code Editor Area */}
+          <div className="flex flex-1 overflow-hidden">
+            {/* Main Editor */}
+            <div className={`${showRightPanel ? 'w-1/2' : 'w-full'} flex flex-col overflow-hidden`}>
+              {/* File Tab */}
+              {activeFile && (
+                <div className="h-10 bg-slate-900 border-b border-slate-800 flex items-center px-4 flex-shrink-0">
+                  <span className="text-sm text-slate-300">{activeFile.name}</span>
                 </div>
-
-                {/* Right Panel - Leviathan, Agent, AI Chat, or Preview */}
-                {showRightPanel && (
-                  <div className="h-full border-l border-slate-800">
-                    {showLeviathan && <LeviathanPanel code={code} language={project.language} />}
-                    {showAgent && (
-                      <AgentPanel
-                        onApplyCode={handleApplyCode}
-                        currentCode={code}
-                        language={project.language}
-                      />
-                    )}
-                    {showAI && <AIAssistant code={code} language={project.language} />}
-                    {showPreview && <Preview project={project} />}
-                  </div>
-                )}
-              </SplitPane>
+              )}
+              {/* Monaco Editor with X/Y scrolling */}
+              <div className="flex-1 overflow-hidden">
+                <MonacoEditor
+                  height="100%"
+                  language={getFileLanguage(activeFile?.name || '')}
+                  value={code}
+                  onChange={handleCodeChange}
+                  theme="vs-dark"
+                  options={{
+                    fontSize: 14,
+                    minimap: { enabled: true },
+                    scrollBeyondLastLine: true,
+                    wordWrap: 'off',
+                    automaticLayout: true,
+                    scrollbar: {
+                      vertical: 'visible',
+                      horizontal: 'visible',
+                      verticalScrollbarSize: 12,
+                      horizontalScrollbarSize: 12,
+                      useShadows: true
+                    }
+                  }}
+                />
+              </div>
             </div>
 
-            {/* Terminal/Output */}
-            {showTerminal && (
-              <div className="h-full">
-                <Terminal output={output} isRunning={isRunning} />
+            {/* Right Panel - Leviathan, Agent, AI Chat, or Preview */}
+            {showRightPanel && (
+              <div className="w-1/2 border-l border-slate-800 overflow-hidden">
+                {showLeviathan && <LeviathanPanel code={code} language={project.language} />}
+                {showAgent && (
+                  <AgentPanel
+                    onApplyCode={handleApplyCode}
+                    currentCode={code}
+                    language={project.language}
+                  />
+                )}
+                {showAI && <AIAssistant code={code} language={project.language} />}
+                {showPreview && <Preview project={project} />}
               </div>
             )}
-          </SplitPane>
+          </div>
+
+          {/* Collapsible Console */}
+          <div className={`${consoleCollapsed ? 'h-10' : 'h-48'} border-t border-slate-800 bg-slate-950 flex flex-col transition-all duration-300 flex-shrink-0`}>
+            {/* Console Header with Collapse Toggle */}
+            <button
+              onClick={() => setConsoleCollapsed(!consoleCollapsed)}
+              className="h-10 flex items-center justify-between px-4 hover:bg-slate-900 transition-colors flex-shrink-0"
+            >
+              <div className="flex items-center gap-2">
+                <TerminalIcon className="h-4 w-4 text-slate-400" />
+                <span className="text-sm text-slate-300">Console</span>
+                {isRunning && (
+                  <div className="flex items-center gap-1">
+                    <div className="h-2 w-2 bg-blue-400 rounded-full animate-pulse" />
+                    <span className="text-xs text-blue-400">Running...</span>
+                  </div>
+                )}
+              </div>
+              {consoleCollapsed ? (
+                <ChevronUp className="h-4 w-4 text-slate-400" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-slate-400" />
+              )}
+            </button>
+            
+            {/* Console Content */}
+            {!consoleCollapsed && (
+              <div className="flex-1 overflow-auto p-4 font-mono text-sm">
+                {isRunning ? (
+                  <div className="flex items-center gap-2 text-blue-400">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Executing code...</span>
+                  </div>
+                ) : output ? (
+                  <pre className="text-green-400 whitespace-pre-wrap">{output}</pre>
+                ) : (
+                  <div className="text-slate-500 flex items-center gap-2">
+                    <TerminalIcon className="h-4 w-4" />
+                    <span>Click "Run" to execute your code</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

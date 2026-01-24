@@ -207,6 +207,10 @@ const Editor = () => {
     }
   };
 
+  const toggleAITeam = () => {
+    setShowAITeam(!showAITeam);
+  };
+
   if (loading || !project) {
     return (
       <div className="h-screen bg-slate-950 flex items-center justify-center">

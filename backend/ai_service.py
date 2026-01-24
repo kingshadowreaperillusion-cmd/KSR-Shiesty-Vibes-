@@ -2,11 +2,13 @@
 AI Service for KSR Shiesty Vibes IDE
 Provides AI-powered code generation, explanations, and architecture planning
 Using the AI Team personalities: Dooski, Drewski, King Shadow Reaper, Emperor Reaperus Prime
+
+Phase 3 & 4: Model Pool Management & Intelligence Layer integrated
 """
 
 import os
 import logging
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 from uuid import uuid4
 from dotenv import load_dotenv
 
@@ -17,6 +19,20 @@ logger = logging.getLogger(__name__)
 
 # Get API key
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
+
+# Import advanced AI team features
+from ai_team_advanced import (
+    MODEL_POOLS,
+    SPECIALIST_POOLS,
+    memory_store,
+    classify_task,
+    get_complexity_score,
+    get_routing_decision,
+    build_enhanced_prompt,
+    get_specialist_section,
+    get_ai_team_config,
+    get_session_summary
+)
 
 # AI Team Personalities
 AI_PERSONALITIES = {

@@ -160,25 +160,61 @@ async def get_ai_response(
     user_message: str,
     code_context: Optional[str] = None,
     language: str = "javascript",
-    session_id: Optional[str] = None
+    session_id: Optional[str] = None,
+    user_id: Optional[str] = None
 ) -> Dict[str, Any]:
     """
     Get AI response from the specified AI personality
     
+    Phase 3 & 4 Features:
+    - Smart routing based on task complexity
+    - Model pool management with fallbacks
+    - Context memory for conversation continuity
+    - User preference learning
+    - Analytics tracking
+    
     Args:
-        ai_type: One of 'dooski', 'drewski', 'king', 'emperor'
+        ai_type: One of 'dooski', 'drewski', 'king', 'emperor', or 'auto' for smart routing
         user_message: The user's request
         code_context: Optional current code for context
         language: Programming language
         session_id: Session ID for conversation continuity
+        user_id: User ID for preferences and analytics
         
     Returns:
         Dict with response, tokens used, and metadata
     """
     
+    user_id = user_id or "anonymous"
+    session_id = session_id or str(uuid4())
+    
+    # Phase 3: Smart Routing
+    if ai_type == "auto" or ai_type not in AI_PERSONALITIES:
+        routing = get_routing_decision(user_id, user_message, code_context, ai_type if ai_type in AI_PERSONALITIES else None)
+        ai_type = routing["agent"]
+        specialists = routing.get("specialists", [])
+        task_type = routing["task_type"]
+        complexity = routing["complexity"]
+    else:
+        task_type = classify_task(user_message)
+        complexity = get_complexity_score(user_message, code_context)
+        specialists = []
+    
+    # Phase 4: Get conversation context
+    conversation_history = memory_store.get_conversation_context(user_id, session_id)
+    user_preferences = memory_store.get_user_preferences(user_id)
+    
+    # Store user message in memory
+    memory_store.add_conversation(user_id, session_id, {
+        "role": "user",
+        "content": user_message
+    })
+    
     if not EMERGENT_LLM_KEY:
         logger.warning("EMERGENT_LLM_KEY not set, using mock response")
-        return _get_mock_response(ai_type, user_message, language)
+        response = _get_mock_response(ai_type, user_message, language, specialists)
+        memory_store.record_request(user_id, ai_type, task_type, True, 0)
+        return response
     
     personality = AI_PERSONALITIES.get(ai_type)
     if not personality:
@@ -187,22 +223,46 @@ async def get_ai_response(
     try:
         from emergentintegrations.llm.chat import LlmChat, UserMessage
         
-        # Build the full prompt with context
-        full_prompt = f"Language: {language}\n\n"
-        if code_context:
-            full_prompt += f"Current Code:\n```{language}\n{code_context}\n```\n\n"
-        full_prompt += f"User Request: {user_message}"
+        # Phase 3: Build enhanced prompt with context
+        full_prompt = build_enhanced_prompt(
+            ai_type=ai_type,
+            user_message=user_message,
+            code_context=code_context,
+            language=language,
+            conversation_history=conversation_history,
+            user_preferences=user_preferences,
+            specialists=specialists
+        )
         
-        # Create chat instance
+        # Get model configuration from pool
+        model_config = MODEL_POOLS.get(ai_type, MODEL_POOLS["dooski"])
+        primary_model = model_config["primary"]
+        
+        # Create chat instance with model from pool
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
-            session_id=session_id or str(uuid4()),
+            session_id=session_id,
             system_message=personality["system_message"]
-        ).with_model("openai", "gpt-4o")
+        ).with_model(primary_model["provider"], primary_model["model"])
         
         # Send message
         message = UserMessage(text=full_prompt)
-        response = await chat.send_message(message)
+        response_text = await chat.send_message(message)
+        
+        # For Emperor with specialists, enhance the response
+        if ai_type == "emperor" and specialists:
+            response_text = _enhance_emperor_response(response_text, specialists, language)
+        
+        # Phase 4: Record analytics
+        tokens_used = len(response_text.split()) * 2
+        memory_store.record_request(user_id, ai_type, task_type, True, tokens_used)
+        
+        # Store assistant response in memory
+        memory_store.add_conversation(user_id, session_id, {
+            "role": "assistant",
+            "agent": ai_type,
+            "content": response_text[:500]  # Store truncated for memory
+        })
         
         return {
             "success": True,
@@ -210,17 +270,98 @@ async def get_ai_response(
             "name": personality["name"],
             "icon": personality["icon"],
             "role": personality["role"],
-            "response": response,
-            "model": "gpt-4o",
-            "tokens_used": len(response.split()) * 2  # Rough estimate
+            "response": response_text,
+            "model": f"{primary_model['provider']}/{primary_model['model']}",
+            "tokens_used": tokens_used,
+            "task_type": task_type,
+            "complexity": complexity,
+            "specialists_deployed": specialists
         }
         
     except Exception as e:
         logger.exception(f"AI request failed for {ai_type}")
-        # Fallback to mock response
-        mock = _get_mock_response(ai_type, user_message, language)
+        # Record failed request
+        memory_store.record_request(user_id, ai_type, task_type, False, 0)
+        
+        # Try fallback models (Phase 3)
+        fallback_response = await _try_fallback_models(
+            ai_type, personality, user_message, code_context, language, session_id
+        )
+        if fallback_response:
+            return fallback_response
+        
+        # Final fallback to mock response
+        mock = _get_mock_response(ai_type, user_message, language, specialists)
         mock["error_fallback"] = str(e)
         return mock
+
+
+async def _try_fallback_models(
+    ai_type: str,
+    personality: Dict,
+    user_message: str,
+    code_context: Optional[str],
+    language: str,
+    session_id: str
+) -> Optional[Dict]:
+    """Try fallback models if primary fails (Phase 3)"""
+    
+    model_config = MODEL_POOLS.get(ai_type, MODEL_POOLS["dooski"])
+    fallback_models = model_config.get("fallback", [])
+    
+    for fallback in fallback_models:
+        try:
+            from emergentintegrations.llm.chat import LlmChat, UserMessage
+            
+            full_prompt = f"Language: {language}\n\n"
+            if code_context:
+                full_prompt += f"Current Code:\n```{language}\n{code_context}\n```\n\n"
+            full_prompt += f"User Request: {user_message}"
+            
+            chat = LlmChat(
+                api_key=EMERGENT_LLM_KEY,
+                session_id=session_id,
+                system_message=personality["system_message"]
+            ).with_model(fallback["provider"], fallback["model"])
+            
+            message = UserMessage(text=full_prompt)
+            response_text = await chat.send_message(message)
+            
+            logger.info(f"Fallback successful with {fallback['provider']}/{fallback['model']}")
+            
+            return {
+                "success": True,
+                "ai": ai_type,
+                "name": personality["name"],
+                "icon": personality["icon"],
+                "role": personality["role"],
+                "response": response_text,
+                "model": f"{fallback['provider']}/{fallback['model']} (fallback)",
+                "tokens_used": len(response_text.split()) * 2,
+                "used_fallback": True
+            }
+            
+        except Exception as e:
+            logger.warning(f"Fallback {fallback} also failed: {e}")
+            continue
+    
+    return None
+
+
+def _enhance_emperor_response(response: str, specialists: List[str], language: str) -> str:
+    """Enhance Emperor's response with specialist sections"""
+    
+    enhanced = response
+    
+    # Add specialist sections if not already present
+    specialist_markers = ["Drewfilmedit", "Drew Shiesty", "King Shadow Reaper", "Dooski_ai"]
+    
+    if not any(marker in response for marker in specialist_markers):
+        enhanced += "\n\n---\n\n## Specialist Team Reports\n"
+        for spec in specialists:
+            enhanced += "\n" + get_specialist_section(spec, "", language)
+    
+    return enhanced
 
 
 def _get_mock_response(ai_type: str, user_message: str, language: str) -> Dict[str, Any]:

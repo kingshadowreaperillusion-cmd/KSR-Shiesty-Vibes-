@@ -1,5 +1,6 @@
 /**
  * AI Service for KSR Shiesty Vibes IDE
+ * Phase 3 & 4: Model Pool Management & Intelligence Layer
  * Connects to the AI Team backend endpoints
  */
 
@@ -22,7 +23,8 @@ export const AI_TEAM = {
     role: 'Agent',
     color: 'from-blue-500 to-cyan-500',
     tagline: 'Fast code implementation',
-    description: 'Gets things done. Action-oriented.'
+    description: 'Gets things done. Action-oriented.',
+    specialization: ['code_generation', 'bug_fixing', 'optimization']
   },
   drewski: {
     name: 'Drewski_ai',
@@ -30,7 +32,8 @@ export const AI_TEAM = {
     role: 'Assistant',
     color: 'from-green-500 to-emerald-500',
     tagline: 'Learning & explanations',
-    description: 'Patient educator. Clear explanations.'
+    description: 'Patient educator. Clear explanations.',
+    specialization: ['explanation', 'teaching', 'documentation']
   },
   king: {
     name: 'King Shadow Reaper',
@@ -38,7 +41,8 @@ export const AI_TEAM = {
     role: 'Architect',
     color: 'from-purple-500 to-pink-500',
     tagline: 'Architecture & strategic planning',
-    description: 'Strategic mastermind. Big picture focus.'
+    description: 'Strategic mastermind. Big picture focus.',
+    specialization: ['architecture', 'design', 'planning', 'strategy']
   },
   emperor: {
     name: 'Emperor Reaperus Prime',
@@ -46,7 +50,17 @@ export const AI_TEAM = {
     role: 'Supreme Orchestrator',
     color: 'from-red-900 to-slate-900',
     tagline: 'Commands all specialists',
-    description: 'Supreme authority. Ultimate coordination.'
+    description: 'Supreme authority. Ultimate coordination.',
+    specialization: ['orchestration', 'complex_problems', 'multi_disciplinary']
+  },
+  auto: {
+    name: 'Smart Routing',
+    icon: '🧠',
+    role: 'Auto-Select',
+    color: 'from-amber-500 to-orange-500',
+    tagline: 'AI picks the best agent',
+    description: 'Analyzes your request and routes to the best agent.',
+    specialization: ['all']
   }
 };
 
@@ -68,19 +82,104 @@ export const SPECIALISTS = {
 
 /**
  * Send a message to an AI team member
+ * Phase 3: Supports 'auto' for smart routing
+ * Phase 4: Includes session tracking and user context
  */
-export const sendAIMessage = async (aiType, message, codeContext = null, language = 'javascript') => {
+export const sendAIMessage = async (aiType, message, codeContext = null, language = 'javascript', sessionId = null) => {
   try {
     const response = await axios.post(`${API}/ai/chat`, {
       ai_type: aiType,
       message: message,
       code_context: codeContext,
-      language: language
+      language: language,
+      session_id: sessionId
     }, { headers: getAuthHeaders() });
     return response.data;
   } catch (error) {
     console.error('AI chat error:', error);
     throw error;
+  }
+};
+
+/**
+ * Phase 3: Get smart routing suggestion
+ */
+export const getSmartRouting = async (message, codeContext = null) => {
+  try {
+    const response = await axios.post(`${API}/ai/smart-route`, {
+      ai_type: 'auto',
+      message: message,
+      code_context: codeContext
+    }, { headers: getAuthHeaders() });
+    return response.data;
+  } catch (error) {
+    console.error('Smart routing error:', error);
+    return null;
+  }
+};
+
+/**
+ * Phase 3: Get AI team configuration (model pools, specialists)
+ */
+export const getTeamConfig = async () => {
+  try {
+    const response = await axios.get(`${API}/ai/team-config`, { headers: getAuthHeaders() });
+    return response.data;
+  } catch (error) {
+    console.error('Team config error:', error);
+    return null;
+  }
+};
+
+/**
+ * Phase 4: Get user's AI usage analytics
+ */
+export const getUserAnalytics = async () => {
+  try {
+    const response = await axios.get(`${API}/ai/user-analytics`, { headers: getAuthHeaders() });
+    return response.data;
+  } catch (error) {
+    console.error('User analytics error:', error);
+    return null;
+  }
+};
+
+/**
+ * Phase 4: Update user preferences
+ */
+export const updateUserPreferences = async (preferences) => {
+  try {
+    const response = await axios.post(`${API}/ai/preferences`, preferences, { headers: getAuthHeaders() });
+    return response.data;
+  } catch (error) {
+    console.error('Update preferences error:', error);
+    return null;
+  }
+};
+
+/**
+ * Phase 4: Get user preferences
+ */
+export const getUserPreferences = async () => {
+  try {
+    const response = await axios.get(`${API}/ai/preferences`, { headers: getAuthHeaders() });
+    return response.data;
+  } catch (error) {
+    console.error('Get preferences error:', error);
+    return null;
+  }
+};
+
+/**
+ * Phase 4: Get agent performance statistics
+ */
+export const getAgentStats = async () => {
+  try {
+    const response = await axios.get(`${API}/ai/agent-stats`, { headers: getAuthHeaders() });
+    return response.data;
+  } catch (error) {
+    console.error('Agent stats error:', error);
+    return null;
   }
 };
 
@@ -155,6 +254,12 @@ export const filesAPI = {
 
 export default {
   sendAIMessage,
+  getSmartRouting,
+  getTeamConfig,
+  getUserAnalytics,
+  updateUserPreferences,
+  getUserPreferences,
+  getAgentStats,
   getAIPersonalities,
   getTemplates,
   createFromTemplate,

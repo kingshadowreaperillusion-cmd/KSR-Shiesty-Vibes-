@@ -39,6 +39,8 @@ const Editor = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [consoleCollapsed, setConsoleCollapsed] = useState(false);
   const [consoleHeight, setConsoleHeight] = useState(200);
+  const [showAITeam, setShowAITeam] = useState(true); // AI Team panel on by default
+  const [aiPanelCollapsed, setAiPanelCollapsed] = useState(false);
 
   useEffect(() => {
     loadProject();

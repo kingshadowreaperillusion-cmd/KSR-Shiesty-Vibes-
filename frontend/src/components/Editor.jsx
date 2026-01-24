@@ -265,6 +265,15 @@ const Editor = () => {
           <Button
             variant="ghost"
             size="sm"
+            onClick={toggleAITeam}
+            className={`text-slate-300 hover:text-white ${showAITeam ? 'bg-purple-900/50 text-purple-300' : ''}`}
+          >
+            <Users className="h-4 w-4 mr-2" />
+            AI Team
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => toggleRightPanel('leviathan')}
             className={`text-slate-300 hover:text-white ${showLeviathan ? 'bg-slate-800' : ''}`}
           >

@@ -400,7 +400,7 @@ const Editor = () => {
           {/* Code Editor Area */}
           <div className="flex flex-1 overflow-hidden">
             {/* Main Editor */}
-            <div className={`${showRightPanel ? 'w-1/2' : 'w-full'} flex flex-col overflow-hidden`}>
+            <div className={`${showRightPanel ? 'flex-1' : 'flex-1'} flex flex-col overflow-hidden`}>
               {/* File Tab */}
               {activeFile && (
                 <div className="h-10 bg-slate-900 border-b border-slate-800 flex items-center px-4 flex-shrink-0">
@@ -433,9 +433,9 @@ const Editor = () => {
               </div>
             </div>
 
-            {/* Right Panel - Leviathan, Agent, AI Chat, or Preview */}
+            {/* Center Panel - Leviathan, Agent, AI Chat, or Preview */}
             {showRightPanel && (
-              <div className="w-1/2 border-l border-slate-800 overflow-hidden">
+              <div className="w-[400px] border-l border-slate-800 overflow-hidden flex-shrink-0">
                 {showLeviathan && <LeviathanPanel code={code} language={project.language} />}
                 {showAgent && (
                   <AgentPanel
@@ -494,6 +494,79 @@ const Editor = () => {
             )}
           </div>
         </div>
+
+        {/* AI Team Panel - Dedicated Right Sidebar */}
+        {showAITeam && (
+          <div className={`${aiPanelCollapsed ? 'w-12' : 'w-[380px]'} flex-shrink-0 transition-all duration-300 flex flex-col`}>
+            {/* Collapse Toggle */}
+            <button
+              onClick={() => setAiPanelCollapsed(!aiPanelCollapsed)}
+              className="h-10 flex items-center justify-center border-b border-slate-800 bg-slate-900 hover:bg-slate-800 transition-colors gap-2"
+              title={aiPanelCollapsed ? 'Expand AI Panel' : 'Collapse AI Panel'}
+            >
+              {aiPanelCollapsed ? (
+                <PanelRightOpen className="h-4 w-4 text-purple-400" />
+              ) : (
+                <>
+                  <Users className="h-4 w-4 text-purple-400" />
+                  <span className="text-xs text-purple-400 flex-1 text-left">AI Team</span>
+                  <PanelRightClose className="h-4 w-4 text-purple-400" />
+                </>
+              )}
+            </button>
+            
+            {/* AI Team Panel Content */}
+            {!aiPanelCollapsed && (
+              <div className="flex-1 overflow-hidden">
+                <AITeamPanel
+                  onApplyCode={handleApplyCode}
+                  onCreateFile={(name, content) => {
+                    // File creation is handled within AITeamPanel
+                  }}
+                  currentCode={code}
+                  language={project.language}
+                  projectId={projectId}
+                  activeFileName={activeFile?.name}
+                  onFilesChange={loadProject}
+                />
+              </div>
+            )}
+            
+            {/* Collapsed State */}
+            {aiPanelCollapsed && (
+              <div className="flex-1 bg-slate-900 flex flex-col items-center py-4 space-y-3">
+                <button
+                  onClick={() => setAiPanelCollapsed(false)}
+                  className="w-8 h-8 rounded bg-purple-600/20 flex items-center justify-center text-purple-400 hover:bg-purple-600/30"
+                  title="Dooski - Code Expert"
+                >
+                  🤖
+                </button>
+                <button
+                  onClick={() => setAiPanelCollapsed(false)}
+                  className="w-8 h-8 rounded bg-green-600/20 flex items-center justify-center text-green-400 hover:bg-green-600/30"
+                  title="Drewski - Assistant"
+                >
+                  🎓
+                </button>
+                <button
+                  onClick={() => setAiPanelCollapsed(false)}
+                  className="w-8 h-8 rounded bg-amber-600/20 flex items-center justify-center text-amber-400 hover:bg-amber-600/30"
+                  title="King Shadow Reaper - Architect"
+                >
+                  👑
+                </button>
+                <button
+                  onClick={() => setAiPanelCollapsed(false)}
+                  className="w-8 h-8 rounded bg-red-600/20 flex items-center justify-center text-red-400 hover:bg-red-600/30"
+                  title="Emperor Reaperus Prime - Supreme Orchestrator"
+                >
+                  💀
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Team Dedication Modal */}

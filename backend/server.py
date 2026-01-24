@@ -572,6 +572,14 @@ async def verify_github_token(
 
 # ============= AI Team Endpoints =============
 
+class AIChatRequest(BaseModel):
+    ai_type: str = "dooski"
+    message: str
+    code_context: Optional[str] = None
+    language: str = "javascript"
+    session_id: Optional[str] = None
+
+
 @api_router.get("/ai/personalities")
 async def get_personalities():
     """Get all AI team personalities"""
@@ -591,41 +599,50 @@ async def get_personalities():
 
 @api_router.post("/ai/chat")
 async def ai_chat(
-    request: dict,
+    request: AIChatRequest,
     current_user: dict = Depends(get_current_user)
 ):
     """
     Send a message to an AI team member
     
+    Phase 3 & 4 Enhanced:
+    - Smart routing with 'auto' ai_type
+    - Model pool management with fallbacks
+    - Context memory for conversation continuity
+    - User preference integration
+    - Analytics tracking
+    
     Request body:
-    - ai_type: 'dooski' | 'drewski' | 'king' | 'emperor'
+    - ai_type: 'dooski' | 'drewski' | 'king' | 'emperor' | 'auto' (smart routing)
     - message: The user's request
     - code_context: Optional current code
     - language: Programming language (default: javascript)
     - session_id: Optional session ID for conversation continuity
     """
-    ai_type = request.get('ai_type', 'dooski')
-    message = request.get('message', '')
-    code_context = request.get('code_context')
-    language = request.get('language', 'javascript')
-    session_id = request.get('session_id', f"{current_user['id']}_{ai_type}")
-    
-    if not message:
+    if not request.message:
         raise HTTPException(status_code=400, detail="Message is required")
     
+    session_id = request.session_id or f"{current_user['id']}_{request.ai_type}"
+    
     response = await get_ai_response(
-        ai_type=ai_type,
-        user_message=message,
-        code_context=code_context,
-        language=language,
-        session_id=session_id
+        ai_type=request.ai_type,
+        user_message=request.message,
+        code_context=request.code_context,
+        language=request.language,
+        session_id=session_id,
+        user_id=current_user['id']  # Phase 4: Pass user_id for analytics
     )
     
     if "error" in response and not response.get("success"):
         raise HTTPException(status_code=500, detail=response["error"])
     
-    # Log AI usage
-    logger.info(f"AI chat: user={current_user['id']}, ai={ai_type}, tokens={response.get('tokens_used', 0)}")
+    # Log AI usage with Phase 4 details
+    logger.info(
+        f"AI chat: user={current_user['id']}, ai={response.get('ai')}, "
+        f"task={response.get('task_type', 'unknown')}, "
+        f"complexity={response.get('complexity', 0)}, "
+        f"tokens={response.get('tokens_used', 0)}"
+    )
     
     return response
 

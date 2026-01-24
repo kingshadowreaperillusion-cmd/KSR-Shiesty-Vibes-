@@ -364,10 +364,11 @@ def _enhance_emperor_response(response: str, specialists: List[str], language: s
     return enhanced
 
 
-def _get_mock_response(ai_type: str, user_message: str, language: str) -> Dict[str, Any]:
+def _get_mock_response(ai_type: str, user_message: str, language: str, specialists: List[str] = None) -> Dict[str, Any]:
     """Generate mock response when AI is unavailable"""
     
     personality = AI_PERSONALITIES.get(ai_type, AI_PERSONALITIES["dooski"])
+    specialists = specialists or []
     
     mock_responses = {
         "dooski": f"""🤖 **Dooski_ai - Code Implementation**
@@ -463,35 +464,7 @@ This requires the full might of my empire.
 ## Mission: {user_message}
 
 ### Specialist Team Deployed
-
-#### 👑 King Shadow Reaper (Architecture)
-✅ System architecture defined
-✅ Component boundaries established
-✅ Data flow mapped
-
-#### 🎬 Drewfilmedit (Visual Design)
-✅ UI/UX wireframes created
-✅ CSS animations defined
-✅ Responsive design implemented
-
-#### 🛡️ Drew Shiesty (Security)
-✅ Security audit passed
-✅ XSS/CSRF protection added
-✅ Input validation implemented
-
-#### 🤖 Dooski_ai (Implementation)
-```{language}
-// Core implementation
-function solution() {{
-    // Secure, optimized code
-    return {{ success: true }};
-}}
-```
-
-#### 🎓 Drewski_ai (Documentation)
-✅ API documentation complete
-✅ User guide written
-✅ Code comments added
+{_generate_specialist_sections(specialists, language)}
 
 ### Final Status: **MISSION ACCOMPLISHED** ⚔️
 
@@ -507,8 +480,54 @@ The Empire has delivered. All specialists performed flawlessly. 💀"""
         "response": mock_responses.get(ai_type, mock_responses["dooski"]),
         "model": "mock",
         "tokens_used": 0,
-        "is_mock": True
+        "is_mock": True,
+        "specialists_deployed": specialists
     }
+
+
+def _generate_specialist_sections(specialists: List[str], language: str) -> str:
+    """Generate specialist sections for Emperor response"""
+    
+    if not specialists:
+        specialists = ["king", "drewfilmedit", "drewshibesty", "dooski"]
+    
+    sections = []
+    
+    for spec in specialists:
+        section = get_specialist_section(spec, "", language)
+        if section:
+            sections.append(section)
+    
+    # Add default sections if no specialists
+    if not sections:
+        sections = [
+            """#### 👑 King Shadow Reaper (Architecture)
+✅ System architecture defined
+✅ Component boundaries established
+✅ Data flow mapped""",
+            """#### 🎬 Drewfilmedit (Visual Design)
+✅ UI/UX wireframes created
+✅ CSS animations defined
+✅ Responsive design implemented""",
+            """#### 🛡️ Drew Shiesty (Security)
+✅ Security audit passed
+✅ XSS/CSRF protection added
+✅ Input validation implemented""",
+            f"""#### 🤖 Dooski_ai (Implementation)
+```{language}
+// Core implementation
+function solution() {{
+    // Secure, optimized code
+    return {{ success: true }};
+}}
+```""",
+            """#### 🎓 Drewski_ai (Documentation)
+✅ API documentation complete
+✅ User guide written
+✅ Code comments added"""
+        ]
+    
+    return "\n\n".join(sections)
 
 
 # Export personalities for use elsewhere

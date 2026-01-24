@@ -434,6 +434,13 @@ const Dashboard = () => {
       
       {/* Command Button */}
       <CommandButton />
+
+      {/* API Connection Modal - Shows after login */}
+      <APIConnectionModal
+        isOpen={showAPIModal}
+        onClose={() => setShowAPIModal(false)}
+        onSkip={() => setShowAPIModal(false)}
+      />
     </div>
   );
 };

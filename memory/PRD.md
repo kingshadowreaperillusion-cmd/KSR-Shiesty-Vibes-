@@ -72,10 +72,12 @@ Connect your own AI service (Leviathan OS) right after login:
 │   └── github_service.py
 ├── frontend/src/
 │   ├── components/
-│   │   ├── Editor.jsx       # Main editor view
-│   │   ├── AITeamPanel.jsx  # NEW: Dedicated AI workspace
-│   │   ├── Dashboard.jsx    # Project management
-│   │   └── FileTree.jsx     # File operations
+│   │   ├── Editor.jsx           # Main editor view
+│   │   ├── AITeamPanel.jsx      # NEW: Dedicated AI workspace
+│   │   ├── APIConnectionModal.jsx # NEW: Personal API setup
+│   │   ├── Dashboard.jsx        # Project management (updated)
+│   │   ├── LeviathanPanel.jsx   # Leviathan AI integration
+│   │   └── FileTree.jsx         # File operations
 │   └── services/
 │       ├── api.js
 │       └── aiService.js
@@ -92,6 +94,7 @@ Connect your own AI service (Leviathan OS) right after login:
 - [x] Keep-alive mechanism
 - [x] Collapsible sidebar and console
 - [x] **AI Team Panel** - Dedicated chat workspace with code preview
+- [x] **Personal API Connection** - Connect Leviathan OS after login
 
 ## Backlog / Future Tasks
 - [ ] End-to-end GitHub sync testing with real token

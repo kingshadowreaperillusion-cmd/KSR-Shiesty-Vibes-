@@ -65,11 +65,28 @@ const Dashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [showAPIModal, setShowAPIModal] = useState(false);
   const [newProject, setNewProject] = useState({
     name: '',
     language: 'javascript',
     description: ''
   });
+
+  // Check if we should show API connection modal on first visit
+  useEffect(() => {
+    const hasSkipped = localStorage.getItem('api_setup_skipped');
+    const hasConnected = localStorage.getItem('leviathan_token');
+    const hasSeenModal = sessionStorage.getItem('api_modal_shown');
+    
+    // Show modal if user hasn't skipped, hasn't connected, and hasn't seen it this session
+    if (!hasSkipped && !hasConnected && !hasSeenModal) {
+      // Small delay to let the dashboard render first
+      setTimeout(() => {
+        setShowAPIModal(true);
+        sessionStorage.setItem('api_modal_shown', 'true');
+      }, 500);
+    }
+  }, []);
 
   useEffect(() => {
     loadProjects();

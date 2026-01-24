@@ -201,6 +201,18 @@ const Dashboard = () => {
             <span className="text-sm text-slate-400">Your Elite AI Coding Environment</span>
           </div>
           <div className="flex items-center space-x-3">
+            {/* API Connection Button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowAPIModal(true)}
+              className={`text-slate-300 hover:text-white ${
+                localStorage.getItem('leviathan_token') ? 'text-green-400' : ''
+              }`}
+            >
+              <Brain className="h-4 w-4 mr-2" />
+              {localStorage.getItem('leviathan_token') ? 'API Connected' : 'Connect API'}
+            </Button>
             <Button
               variant="ghost"
               size="sm"

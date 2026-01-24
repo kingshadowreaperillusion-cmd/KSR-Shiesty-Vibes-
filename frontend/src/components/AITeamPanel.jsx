@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Send, Copy, Check, Loader2, Code, Bot, Crown, Skull, GraduationCap,
   FileCode, ChevronDown, Plus, FileEdit, Sparkles, Terminal, Play,
-  CheckCircle2, Circle, XCircle, RefreshCw
+  CheckCircle2, Circle, XCircle, RefreshCw, Brain, BarChart3, Settings
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
@@ -10,7 +10,7 @@ import { ScrollArea } from './ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { toast } from 'sonner';
-import { sendAIMessage, AI_TEAM } from '../services/aiService';
+import { sendAIMessage, getSmartRouting, getUserAnalytics, AI_TEAM, SPECIALISTS } from '../services/aiService';
 import { filesAPI as aiFilesAPI } from '../services/aiService';
 
 // File type options for projects
@@ -32,7 +32,8 @@ const AGENT_ICONS = {
   dooski: <Bot className="h-4 w-4" />,
   drewski: <GraduationCap className="h-4 w-4" />,
   king: <Crown className="h-4 w-4" />,
-  emperor: <Skull className="h-4 w-4" />
+  emperor: <Skull className="h-4 w-4" />,
+  auto: <Brain className="h-4 w-4" />
 };
 
 const AITeamPanel = ({ 
@@ -45,7 +46,7 @@ const AITeamPanel = ({
   onFilesChange 
 }) => {
   // State
-  const [selectedAgent, setSelectedAgent] = useState('dooski');
+  const [selectedAgent, setSelectedAgent] = useState('auto'); // Default to smart routing
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -56,6 +57,10 @@ const AITeamPanel = ({
   const [fileTypeMode, setFileTypeMode] = useState('agent'); // 'user' or 'agent'
   const [selectedFileType, setSelectedFileType] = useState('javascript');
   const [pendingFileAction, setPendingFileAction] = useState(null);
+  const [sessionId] = useState(() => `session_${Date.now()}`);
+  const [showStats, setShowStats] = useState(false);
+  const [userStats, setUserStats] = useState(null);
+  const [lastRouting, setLastRouting] = useState(null);
   
   const chatEndRef = useRef(null);
   const workLogEndRef = useRef(null);

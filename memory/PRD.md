@@ -31,7 +31,15 @@ Features:
 - Quick action buttons (Explain, Fix bugs, Optimize)
 - Collapsible panel
 
-### 4. Authentication
+### 4. Personal API Connection (NEW - Jan 24, 2026)
+Connect your own AI service (Leviathan OS) right after login:
+- Modal appears on first login (can skip)
+- "Connect API" button always available in Dashboard header
+- Supports custom API Base URL and Token
+- Benefits listed: custom models, private analysis, advanced orchestration
+- Can configure later from Editor's "Leviathan AI" panel
+
+### 5. Authentication
 - JWT-based username/password auth
 - Password reset functionality
 - 7-day token expiration

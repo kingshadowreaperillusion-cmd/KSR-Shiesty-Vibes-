@@ -116,7 +116,31 @@ const AITeamPanel = ({
     setIsProcessing(true);
     setGeneratedCode('');
 
-    const agent = getAgentInfo(selectedAgent);
+    // Phase 3: Smart routing - determine which agent to use
+    let actualAgent = selectedAgent;
+    let routingInfo = null;
+    
+    if (selectedAgent === 'auto') {
+      addWorkLog('🧠 Smart routing analyzing request...', 'working');
+      try {
+        routingInfo = await getSmartRouting(inputMessage, currentCode);
+        if (routingInfo?.success) {
+          actualAgent = routingInfo.suggested_agent;
+          setLastRouting(routingInfo);
+          addWorkLog(`Routed to ${AI_TEAM[actualAgent]?.name || actualAgent}`, 'info', 
+            `Task: ${routingInfo.task_type}, Complexity: ${routingInfo.complexity}/10`);
+          
+          if (routingInfo.specialists?.length > 0) {
+            addWorkLog(`Specialists: ${routingInfo.specialists.join(', ')}`, 'info');
+          }
+        }
+      } catch (e) {
+        console.warn('Smart routing failed, using dooski:', e);
+        actualAgent = 'dooski';
+      }
+    }
+
+    const agent = getAgentInfo(actualAgent);
     
     // Add to work log
     const logId = addWorkLog(`${agent.name} analyzing request...`, 'working');
@@ -131,7 +155,7 @@ const AITeamPanel = ({
       ];
 
       for (const step of thinkingSteps) {
-        await new Promise(r => setTimeout(r, 500));
+        await new Promise(r => setTimeout(r, 400));
         updateWorkLog(logId, 'working', step);
       }
 
@@ -140,12 +164,13 @@ const AITeamPanel = ({
         ? FILE_TYPES.find(f => f.id === selectedFileType)?.name 
         : 'auto-detect';
 
-      // Call AI service
+      // Phase 4: Call AI service with session ID for context memory
       const response = await sendAIMessage(
-        selectedAgent,
+        actualAgent,
         `${inputMessage}\n\nFile type context: ${fileContext}\nCurrent file: ${activeFileName || 'none'}`,
         currentCode,
-        codeLanguage
+        codeLanguage,
+        sessionId  // Pass session ID for conversation continuity
       );
 
       if (response.success) {
@@ -167,15 +192,24 @@ const AITeamPanel = ({
           }
         }
 
+        // Phase 3: Show specialists if Emperor was used
+        if (response.specialists_deployed?.length > 0) {
+          addWorkLog(`Specialists deployed: ${response.specialists_deployed.join(', ')}`, 'info');
+        }
+
         // Add AI response to chat
         const aiMessage = {
           id: Date.now() + 1,
           role: 'assistant',
-          agent: selectedAgent,
+          agent: actualAgent,
           content: response.response,
           timestamp: new Date().toLocaleTimeString(),
           model: response.model,
-          tokens: response.tokens_used
+          tokens: response.tokens_used,
+          taskType: response.task_type,
+          complexity: response.complexity,
+          specialists: response.specialists_deployed,
+          wasAutoRouted: selectedAgent === 'auto'
         };
 
         setMessages(prev => [...prev, aiMessage]);

@@ -467,6 +467,13 @@ const AITeamPanel = ({
               <div className="text-4xl mb-2">{getAgentInfo(selectedAgent).icon}</div>
               <h3 className="text-white font-medium">{getAgentInfo(selectedAgent).name}</h3>
               <p className="text-xs text-slate-400 mt-1">{getAgentInfo(selectedAgent).tagline}</p>
+              {selectedAgent === 'auto' && (
+                <div className="mt-3 p-2 bg-amber-900/20 border border-amber-800/50 rounded-lg">
+                  <p className="text-xs text-amber-400">
+                    🧠 Smart Routing Active - I'll analyze your request and pick the best agent!
+                  </p>
+                </div>
+              )}
               <p className="text-xs text-slate-500 mt-3 max-w-xs mx-auto">
                 Ask me anything about coding, architecture, or let me help you build something!
               </p>
@@ -487,16 +494,54 @@ const AITeamPanel = ({
                   }`}
                 >
                   {msg.role === 'assistant' && (
-                    <div className="flex items-center gap-1 mb-1 text-xs text-slate-400">
-                      {getAgentInfo(msg.agent).icon}
-                      <span>{getAgentInfo(msg.agent).name}</span>
-                      {msg.model && (
-                        <span className="text-slate-500">• {msg.model}</span>
+                    <div className="flex flex-col gap-1 mb-1">
+                      <div className="flex items-center gap-1 text-xs text-slate-400">
+                        {getAgentInfo(msg.agent).icon}
+                        <span>{getAgentInfo(msg.agent).name}</span>
+                        {msg.wasAutoRouted && (
+                          <span className="text-amber-400 text-[10px]">(auto-routed)</span>
+                        )}
+                        {msg.model && (
+                          <span className="text-slate-500">• {msg.model}</span>
+                        )}
+                      </div>
+                      {/* Phase 3: Show task info */}
+                      {(msg.taskType || msg.complexity) && (
+                        <div className="flex items-center gap-2 text-[10px]">
+                          {msg.taskType && (
+                            <span className="px-1.5 py-0.5 bg-slate-700 rounded text-slate-300">
+                              {msg.taskType.replace('_', ' ')}
+                            </span>
+                          )}
+                          {msg.complexity && (
+                            <span className={`px-1.5 py-0.5 rounded ${
+                              msg.complexity >= 7 ? 'bg-red-900/50 text-red-300' :
+                              msg.complexity >= 4 ? 'bg-amber-900/50 text-amber-300' :
+                              'bg-green-900/50 text-green-300'
+                            }`}>
+                              complexity: {msg.complexity}/10
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      {/* Phase 3: Show specialists */}
+                      {msg.specialists?.length > 0 && (
+                        <div className="flex items-center gap-1 text-[10px] text-purple-400">
+                          <span>Specialists:</span>
+                          {msg.specialists.map((s, i) => (
+                            <span key={i} className="px-1 bg-purple-900/30 rounded">
+                              {SPECIALISTS[s]?.icon || '🤖'} {SPECIALISTS[s]?.name || s}
+                            </span>
+                          ))}
+                        </div>
                       )}
                     </div>
                   )}
                   <div className="text-sm whitespace-pre-wrap">{msg.content}</div>
-                  <div className="text-[10px] text-slate-500 mt-1">{msg.timestamp}</div>
+                  <div className="text-[10px] text-slate-500 mt-1 flex items-center gap-2">
+                    {msg.timestamp}
+                    {msg.tokens > 0 && <span>• {msg.tokens} tokens</span>}
+                  </div>
                 </div>
               </div>
             ))
@@ -506,7 +551,7 @@ const AITeamPanel = ({
               <div className="bg-slate-800 rounded-lg p-3 flex items-center gap-2">
                 <Loader2 className="h-4 w-4 animate-spin text-purple-400" />
                 <span className="text-sm text-slate-300">
-                  {getAgentInfo(selectedAgent).name} is thinking...
+                  {selectedAgent === 'auto' ? '🧠 Analyzing & routing...' : `${getAgentInfo(selectedAgent).name} is thinking...`}
                 </span>
               </div>
             </div>

@@ -572,14 +572,6 @@ async def verify_github_token(
 
 # ============= AI Team Endpoints =============
 
-class AIChatRequest(BaseModel):
-    ai_type: str = "dooski"
-    message: str
-    code_context: Optional[str] = None
-    language: str = "javascript"
-    session_id: Optional[str] = None
-
-
 @api_router.get("/ai/personalities")
 async def get_personalities():
     """Get all AI team personalities"""
@@ -599,7 +591,7 @@ async def get_personalities():
 
 @api_router.post("/ai/chat")
 async def ai_chat(
-    request: AIChatRequest,
+    request: AITeamChatRequest,
     current_user: dict = Depends(get_current_user)
 ):
     """

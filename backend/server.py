@@ -949,7 +949,7 @@ from ai_team_advanced import (
 
 @api_router.post("/ai/smart-route")
 async def smart_route_request(
-    request: AIChatRequest,
+    request: AITeamChatRequest,
     current_user: dict = Depends(get_current_user)
 ):
     """

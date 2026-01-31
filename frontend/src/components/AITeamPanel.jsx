@@ -346,40 +346,86 @@ const AITeamPanel = ({
             <Sparkles className="h-4 w-4 text-purple-400" />
             AI Team Workspace
           </h2>
-          <Select value={selectedAgent} onValueChange={setSelectedAgent}>
-            <SelectTrigger className="w-[160px] h-8 text-xs bg-slate-800 border-slate-700">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-800 border-slate-700">
-              {Object.entries(AI_TEAM).map(([id, agent]) => (
-                <SelectItem key={id} value={id} className="text-white hover:bg-slate-700">
-                  <span className="flex items-center gap-2">
-                    {agent.icon} {agent.name}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={async () => {
+                setShowStats(!showStats);
+                if (!userStats) {
+                  const stats = await getUserAnalytics();
+                  if (stats?.success) {
+                    setUserStats(stats);
+                  }
+                }
+              }}
+              className="h-7 px-2 text-xs text-slate-400 hover:text-white"
+              title="View AI Usage Stats"
+            >
+              <BarChart3 className="h-3 w-3" />
+            </Button>
+            <Select value={selectedAgent} onValueChange={setSelectedAgent}>
+              <SelectTrigger className="w-[150px] h-7 text-xs bg-slate-800 border-slate-700">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-700">
+                {Object.entries(AI_TEAM).map(([id, agent]) => (
+                  <SelectItem key={id} value={id} className="text-white hover:bg-slate-700">
+                    <span className="flex items-center gap-2">
+                      {agent.icon} {agent.name}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         
-        {/* Agent Tabs */}
-        <div className="flex gap-1">
+        {/* Agent Tabs - including Auto */}
+        <div className="flex gap-1 flex-wrap">
           {Object.entries(AI_TEAM).map(([id, agent]) => (
             <button
               key={id}
               onClick={() => setSelectedAgent(id)}
               className={`px-2 py-1 text-xs rounded transition-colors flex items-center gap-1 ${
                 selectedAgent === id 
-                  ? 'bg-purple-600 text-white' 
+                  ? id === 'auto' 
+                    ? 'bg-amber-600 text-white' 
+                    : 'bg-purple-600 text-white' 
                   : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
               }`}
               title={agent.tagline}
             >
               {agent.icon}
-              <span className="hidden sm:inline">{agent.name.split(' ')[0]}</span>
+              <span className="hidden sm:inline">{id === 'auto' ? 'Auto' : agent.name.split(' ')[0]}</span>
             </button>
           ))}
         </div>
+
+        {/* Stats Panel (collapsible) */}
+        {showStats && userStats && (
+          <div className="mt-3 p-2 bg-slate-800/50 rounded-lg border border-slate-700">
+            <div className="text-xs text-slate-300 font-medium mb-2 flex items-center gap-1">
+              <BarChart3 className="h-3 w-3" />
+              Your AI Usage
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-[10px]">
+              <div className="bg-slate-900/50 p-2 rounded">
+                <div className="text-slate-400">Total Requests</div>
+                <div className="text-white font-medium">{userStats.analytics?.total_requests || 0}</div>
+              </div>
+              <div className="bg-slate-900/50 p-2 rounded">
+                <div className="text-slate-400">Success Rate</div>
+                <div className="text-green-400 font-medium">{Math.round(userStats.analytics?.success_rate || 0)}%</div>
+              </div>
+            </div>
+            {userStats.recommendations?.length > 0 && (
+              <div className="mt-2 p-2 bg-purple-900/20 rounded text-[10px] text-purple-300">
+                💡 {userStats.recommendations[0].message}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Code Preview Section (Top) */}

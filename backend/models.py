@@ -97,6 +97,14 @@ class Token(BaseModel):
     token_type: str = "bearer"
     user: UserResponse
 
+# Phase 3 & 4: AI Team Chat Request
+class AITeamChatRequest(BaseModel):
+    ai_type: str = "dooski"  # dooski, drewski, king, emperor, or 'auto' for smart routing
+    message: str
+    code_context: Optional[str] = None
+    language: str = "javascript"
+    session_id: Optional[str] = None
+
 # GitHub Sync Models
 class GitHubConfig(BaseModel):
     repo_url: str

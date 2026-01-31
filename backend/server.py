@@ -1278,6 +1278,233 @@ async def automated_code_review(
     }
 
 
+# ============= Live Collaboration System =============
+
+from collaboration import (
+    create_session, create_invite_link, join_session_with_invite,
+    invite_ai_collaborator, kick_participant, get_session, end_session,
+    get_available_ai_collaborators, get_layout_config, ACTIVE_SESSIONS
+)
+
+
+@api_router.post("/collab/session/create")
+async def create_collab_session(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a new collaboration session"""
+    project_id = data.get('project_id')
+    if not project_id:
+        raise HTTPException(status_code=400, detail="Project ID required")
+    
+    result = create_session(current_user['id'], project_id)
+    return result
+
+
+@api_router.post("/collab/invite/create")
+async def create_collab_invite(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create an invite link for a session"""
+    session_id = data.get('session_id')
+    expires_hours = data.get('expires_in_hours', 24)
+    
+    result = create_invite_link(session_id, current_user['id'], expires_hours)
+    if 'error' in result:
+        raise HTTPException(status_code=400, detail=result['error'])
+    return result
+
+
+@api_router.post("/collab/join/{invite_code}")
+async def join_collab_session(
+    invite_code: str,
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Join a session with invite code"""
+    user_info = {
+        "id": current_user['id'],
+        "name": current_user.get('username', 'Guest'),
+        "type": "human"
+    }
+    result = join_session_with_invite(invite_code, user_info)
+    if 'error' in result:
+        raise HTTPException(status_code=400, detail=result['error'])
+    return result
+
+
+@api_router.post("/collab/invite-ai")
+async def invite_ai_to_session(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Invite an AI collaborator to a session"""
+    session_id = data.get('session_id')
+    ai_name = data.get('ai_name')
+    
+    result = invite_ai_collaborator(session_id, current_user['id'], ai_name)
+    if 'error' in result:
+        raise HTTPException(status_code=400, detail=result['error'])
+    return result
+
+
+@api_router.post("/collab/kick")
+async def kick_from_session(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Kick a participant from the session"""
+    session_id = data.get('session_id')
+    participant_id = data.get('participant_id')
+    
+    result = kick_participant(session_id, current_user['id'], participant_id)
+    if 'error' in result:
+        raise HTTPException(status_code=400, detail=result['error'])
+    return result
+
+
+@api_router.get("/collab/session/{session_id}")
+async def get_collab_session(
+    session_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get session info"""
+    result = get_session(session_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return result
+
+
+@api_router.post("/collab/session/{session_id}/control")
+async def control_session(
+    session_id: str,
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Control session (pause, speed, sync)"""
+    session = ACTIVE_SESSIONS.get(session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    action = data.get('action')
+    
+    if action == 'pause':
+        participant_id = data.get('participant_id')
+        result = session.toggle_pause(participant_id)
+    elif action == 'sync':
+        participant_id = data.get('participant_id')
+        result = session.toggle_sync(participant_id)
+    elif action == 'speed':
+        speed = data.get('speed', 1.0)
+        result = session.set_speed(speed)
+    else:
+        raise HTTPException(status_code=400, detail="Invalid action")
+    
+    return {"success": True, **result, "session": session.to_dict()}
+
+
+@api_router.delete("/collab/session/{session_id}")
+async def end_collab_session(
+    session_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """End a collaboration session"""
+    result = end_session(session_id, current_user['id'])
+    if 'error' in result:
+        raise HTTPException(status_code=400, detail=result['error'])
+    return result
+
+
+@api_router.get("/collab/ai-collaborators")
+async def list_ai_collaborators():
+    """Get available AI collaborators"""
+    return get_available_ai_collaborators()
+
+
+@api_router.get("/collab/layouts")
+async def list_layouts():
+    """Get available layout configurations"""
+    from collaboration import LAYOUT_CONFIGS
+    return {"success": True, "layouts": LAYOUT_CONFIGS}
+
+
+# ============= OmniUI - Customizable UI System =============
+
+from omniui import (
+    get_available_themes, get_theme, get_user_ui_config,
+    save_user_ui_config, apply_theme, generate_ui_from_description,
+    get_first_time_setup_prompts
+)
+
+
+@api_router.get("/omniui/themes")
+async def list_themes():
+    """Get available UI themes"""
+    return get_available_themes()
+
+
+@api_router.get("/omniui/theme/{theme_name}")
+async def get_theme_config(theme_name: str):
+    """Get full theme configuration"""
+    result = get_theme(theme_name)
+    if 'error' in result:
+        raise HTTPException(status_code=404, detail=result['error'])
+    return result
+
+
+@api_router.get("/omniui/config")
+async def get_my_ui_config(current_user: dict = Depends(get_current_user)):
+    """Get current user's UI configuration"""
+    return get_user_ui_config(current_user['id'])
+
+
+@api_router.post("/omniui/config")
+async def save_my_ui_config(
+    config: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Save user's UI configuration"""
+    return save_user_ui_config(current_user['id'], config)
+
+
+@api_router.post("/omniui/apply-theme")
+async def apply_ui_theme(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Apply a theme with optional customizations"""
+    theme_name = data.get('theme')
+    customizations = data.get('customizations')
+    
+    if not theme_name:
+        raise HTTPException(status_code=400, detail="Theme name required")
+    
+    result = apply_theme(current_user['id'], theme_name, customizations)
+    if 'error' in result:
+        raise HTTPException(status_code=400, detail=result['error'])
+    return result
+
+
+@api_router.post("/omniui/generate")
+async def generate_ui_config(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Generate UI config from natural language description"""
+    description = data.get('description', '')
+    if not description:
+        raise HTTPException(status_code=400, detail="Description required")
+    
+    return generate_ui_from_description(description)
+
+
+@api_router.get("/omniui/setup-wizard")
+async def get_setup_wizard():
+    """Get first-time setup wizard prompts"""
+    return get_first_time_setup_prompts()
+
+
 # Include the router in the main app
 app.include_router(api_router)
 

@@ -85,7 +85,7 @@ Connect your own AI service (Leviathan OS) right after login:
     └── PRD.md
 ```
 
-## Completed Features (Jan 24, 2026)
+## Completed Features (Jan 31, 2026)
 - [x] Full IDE with Monaco editor
 - [x] JWT authentication
 - [x] Project templates
@@ -95,6 +95,8 @@ Connect your own AI service (Leviathan OS) right after login:
 - [x] Collapsible sidebar and console
 - [x] **AI Team Panel** - Dedicated chat workspace with code preview
 - [x] **Personal API Connection** - Connect Leviathan OS after login
+- [x] **Phase 3: Model Pool Management** - Smart routing, fallbacks, multi-model support
+- [x] **Phase 4: Intelligence Layer** - Context memory, user preferences, analytics
 
 ## Backlog / Future Tasks
 - [ ] End-to-end GitHub sync testing with real token

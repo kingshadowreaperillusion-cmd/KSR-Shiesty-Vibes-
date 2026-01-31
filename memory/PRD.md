@@ -1,7 +1,7 @@
 # KSR Shiesty Vibes IDE - Product Requirements Document
 
 ## Overview
-A feature-rich, web-based IDE named "KSR Shiesty Vibes IDE" - a Replit-style coding environment with integrated AI assistants.
+A feature-rich, web-based IDE named "KSR Shiesty Vibes IDE" - a Replit-style coding environment with integrated AI assistants powered by GPT-4o.
 
 ## Core Features
 
@@ -10,15 +10,16 @@ A feature-rich, web-based IDE named "KSR Shiesty Vibes IDE" - a Replit-style cod
 - **File Tree** with create, rename, delete operations
 - **Live Preview** for HTML/CSS/JS projects
 - **Terminal/Console** with code execution output
-- **Project Templates** (React, Python, Game Canvas, etc.)
+- **Project Templates** (React, Python, Game Canvas, HTML5, Node.js)
+- **Collapsible sidebar and console** for flexible workspace
 
 ### 2. AI Team Integration (GPT-4o Powered)
-- **Dooski_ai** - Code Expert (fast implementation)
-- **Drewski_ai** - Assistant (explanations & learning)
-- **King Shadow Reaper** - Architect (strategic planning)
-- **Emperor Reaperus Prime** - Supreme Orchestrator (coordinates all)
+- **Dooski_ai** 🤖 - Code Expert (fast implementation)
+- **Drewski_ai** 🎓 - Assistant (explanations & learning)
+- **King Shadow Reaper** 👑 - Architect (strategic planning)
+- **Emperor Reaperus Prime** 💀 - Supreme Orchestrator (coordinates all)
 
-### 3. AI Team Panel (NEW - Jan 24, 2026)
+### 3. AI Team Panel
 Dedicated right sidebar panel with 3-stacked layout:
 - **TOP**: Live Code Preview + Activity Log
 - **MIDDLE**: Chat history with AI agents
@@ -26,29 +27,55 @@ Dedicated right sidebar panel with 3-stacked layout:
 
 Features:
 - Dropdown + Tab-based agent selection
+- Smart Routing "Auto" mode (🧠)
 - "AI Recommends" or "I Choose" file type modes
 - Apply code to editor / Create new file actions
 - Quick action buttons (Explain, Fix bugs, Optimize)
-- Collapsible panel
+- Collapsible panel with quick-access icons
 
-### 4. Personal API Connection (NEW - Jan 24, 2026)
+### 4. Personal API Connection
 Connect your own AI service (Leviathan OS) right after login:
 - Modal appears on first login (can skip)
 - "Connect API" button always available in Dashboard header
 - Supports custom API Base URL and Token
-- Benefits listed: custom models, private analysis, advanced orchestration
-- Can configure later from Editor's "Leviathan AI" panel
 
-### 5. Authentication
+### 5. Phase 3: Model Pool Management
+- **Smart Routing** - AI analyzes requests and picks best agent
+- **Model Pools** - Each agent has primary + fallback models
+- **Task Classification** - bug_fixing, code_generation, architecture, etc.
+- **Complexity Scoring** - Routes complex tasks to Emperor automatically
+- **Fallback Strategies** - Automatic retry with secondary models
+
+### 6. Phase 4: Intelligence Layer
+- **Context Memory** - Maintains conversation history per session
+- **User Preferences** - Verbosity, expertise level, preferred agent
+- **Analytics Tracking** - Requests, success rates, common tasks
+- **Personalized Recommendations** - Suggests agents based on usage
+
+### 7. Phase 5: Multi-Agent Orchestration ⚡ NEW
+- **Orchestration Patterns**:
+  - **Full Feature** - Build complete features (King → Dooski → Drewfilmedit → Drew Shiesty)
+  - **Code Review** - Comprehensive review (Drew Shiesty → King → Drewski)
+  - **Bug Hunt** - Find and fix bugs (Dooski → Drew Shiesty)
+  - **Refactor** - Clean and optimize (King → Dooski → Drew Shiesty)
+  - **UI Overhaul** - Complete redesign (King → Drewfilmedit → Dooski)
+- **Specialists**:
+  - **Drewfilmedit** 🎬 - Visual & Media Expert (UI/UX, CSS, animations)
+  - **Drew Shiesty** 🛡️ - Security & Performance (audits, optimization)
+- **Automated Code Review** - Real-time analysis with all specialists
+- **Chain Execution** - Step-by-step multi-agent task completion
+
+### 8. Authentication
 - JWT-based username/password auth
 - Password reset functionality
 - 7-day token expiration
 
-### 5. GitHub Sync
+### 9. GitHub Sync
 - Backend API for pushing files to GitHub
 - Token verification and repository management
+- Ready for e2e testing with real Personal Access Token
 
-### 6. Keep-Alive Mechanism
+### 10. Keep-Alive Mechanism
 - Backend self-ping every 14 minutes
 - Prevents service spin-down on Render
 
@@ -66,49 +93,99 @@ Connect your own AI service (Leviathan OS) right after login:
 ```
 /app
 ├── backend/
-│   ├── server.py            # Main FastAPI app (1140 lines)
+│   ├── server.py            # Main FastAPI app (1200+ lines)
 │   ├── ai_service.py        # LLM integration with Phase 3 & 4
 │   ├── ai_team_advanced.py  # Model pools, routing, analytics
+│   ├── ai_orchestration.py  # Phase 5 orchestration engine
 │   ├── auth.py              # JWT authentication
 │   ├── github_service.py    # GitHub API integration
 │   ├── code_execution.py    # Multi-language code runner
 │   ├── keep_alive.py        # Background keep-alive
 │   ├── models.py            # Pydantic models
-│   └── routes/              # Route modules (for future refactoring)
+│   └── routes/              # Route modules
 │       ├── ai_routes.py
 │       └── github_routes.py
 ├── frontend/src/
 │   ├── components/
-│   │   ├── Editor.jsx           # Main editor (580 lines)
-│   │   ├── AITeamPanel.jsx      # AI workspace with Phase 3 & 4
+│   │   ├── Editor.jsx           # Main editor (600+ lines)
+│   │   ├── AITeamPanel.jsx      # AI workspace with Phase 3-5
+│   │   ├── OrchestrationPanel.jsx # Phase 5 orchestration UI
+│   │   ├── CodeReviewPanel.jsx  # Automated code review
 │   │   ├── APIConnectionModal.jsx # Personal API setup
 │   │   ├── Dashboard.jsx        # Project management
 │   │   ├── GitHubSync.jsx       # GitHub integration UI
 │   │   ├── LeviathanPanel.jsx   # Leviathan AI panel
+│   │   ├── CommandHandler.jsx   # AI command center (Ctrl+K)
 │   │   └── FileTree.jsx         # File operations
-│   └── services/
-│       ├── api.js
-│       └── aiService.js         # AI service with all Phase 3 & 4 APIs
+│   ├── services/
+│   │   ├── api.js              # Core API service
+│   │   └── aiService.js        # AI service with all Phase 3-5 APIs
+│   └── index.css               # Custom animations & styles
 └── memory/
     └── PRD.md
 ```
 
+## API Endpoints
+
+### Core
+- `GET /api/` - API root
+- `GET /api/health` - Health check
+- `GET /api/ping` - Keep-alive
+
+### Authentication
+- `POST /api/auth/register` - Register user
+- `POST /api/auth/login` - Login
+- `POST /api/auth/reset-password` - Reset password
+
+### Projects
+- `GET /api/projects` - List projects
+- `POST /api/projects` - Create project
+- `POST /api/projects/from-template` - Create from template
+- `GET /api/templates` - List templates
+
+### AI Team (Phase 1-4)
+- `GET /api/ai/personalities` - Get agents
+- `POST /api/ai/chat` - Chat with agent (supports 'auto' routing)
+- `POST /api/ai/smart-route` - Get routing suggestion
+- `GET /api/ai/team-config` - Model pool config
+- `GET /api/ai/preferences` - User preferences
+- `POST /api/ai/preferences` - Update preferences
+- `GET /api/ai/user-analytics` - Usage analytics
+- `GET /api/ai/agent-stats` - Agent performance
+
+### Phase 5: Orchestration
+- `GET /api/ai/orchestrate/patterns` - Available patterns
+- `POST /api/ai/orchestrate/detect` - Detect needed pattern
+- `POST /api/ai/orchestrate/start` - Start chain
+- `GET /api/ai/orchestrate/{id}/next` - Get next step
+- `POST /api/ai/orchestrate/{id}/complete` - Complete step
+- `GET /api/ai/orchestrate/{id}/summary` - Chain summary
+- `POST /api/ai/code-review` - Automated code review
+
+### GitHub
+- `POST /api/github/verify` - Verify token
+- `POST /api/github/push` - Push to repo
+- `POST /api/github/pull` - Pull from repo
+
 ## Completed Features (Jan 31, 2026)
 - [x] Full IDE with Monaco editor
-- [x] JWT authentication
-- [x] Project templates
-- [x] AI Team integration (GPT-4o)
+- [x] JWT authentication with password reset
+- [x] Project templates (5 types)
+- [x] AI Team integration (GPT-4o) - 4 main agents
+- [x] AI Team Panel with 3-stacked layout
+- [x] Personal API Connection modal
 - [x] GitHub sync backend
 - [x] Keep-alive mechanism
 - [x] Collapsible sidebar and console
-- [x] **AI Team Panel** - Dedicated chat workspace with code preview
-- [x] **Personal API Connection** - Connect Leviathan OS after login
-- [x] **Phase 3: Model Pool Management** - Smart routing, fallbacks, multi-model support
-- [x] **Phase 4: Intelligence Layer** - Context memory, user preferences, analytics
+- [x] **Phase 3: Model Pool Management** ✅
+- [x] **Phase 4: Intelligence Layer** ✅
+- [x] **Phase 5: Multi-Agent Orchestration** ✅
+- [x] **Automated Code Review** ✅
+- [x] **Custom CSS animations** ✅
 
-## Backlog / Future Tasks
-- [ ] End-to-end GitHub sync testing with real token
-- [ ] AI Team Phase 5+ (advanced multi-agent chaining)
-- [ ] Code refactoring (split large components)
-- [ ] Performance optimizations
-- [ ] Real-time collaboration features
+## Backlog / Future
+- [ ] Real-time collaboration (live cursors, presence)
+- [ ] AI Team Phase 6+ (advanced learning, fine-tuning)
+- [ ] Voice commands integration
+- [ ] Mobile responsive improvements
+- [ ] Plugin/extension system

@@ -100,6 +100,7 @@ Connect your own AI service (Leviathan OS) right after login:
 
 ## Backlog / Future Tasks
 - [ ] End-to-end GitHub sync testing with real token
-- [ ] AI Team Phases 3 & 4 (advanced capabilities)
+- [ ] AI Team Phase 5+ (advanced multi-agent chaining)
 - [ ] Code refactoring (split large components)
 - [ ] Performance optimizations
+- [ ] Real-time collaboration features

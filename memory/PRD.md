@@ -66,21 +66,29 @@ Connect your own AI service (Leviathan OS) right after login:
 ```
 /app
 ├── backend/
-│   ├── server.py        # Main FastAPI app
-│   ├── ai_service.py    # LLM integration
-│   ├── auth.py          # JWT authentication
-│   └── github_service.py
+│   ├── server.py            # Main FastAPI app (1140 lines)
+│   ├── ai_service.py        # LLM integration with Phase 3 & 4
+│   ├── ai_team_advanced.py  # Model pools, routing, analytics
+│   ├── auth.py              # JWT authentication
+│   ├── github_service.py    # GitHub API integration
+│   ├── code_execution.py    # Multi-language code runner
+│   ├── keep_alive.py        # Background keep-alive
+│   ├── models.py            # Pydantic models
+│   └── routes/              # Route modules (for future refactoring)
+│       ├── ai_routes.py
+│       └── github_routes.py
 ├── frontend/src/
 │   ├── components/
-│   │   ├── Editor.jsx           # Main editor view
-│   │   ├── AITeamPanel.jsx      # NEW: Dedicated AI workspace
-│   │   ├── APIConnectionModal.jsx # NEW: Personal API setup
-│   │   ├── Dashboard.jsx        # Project management (updated)
-│   │   ├── LeviathanPanel.jsx   # Leviathan AI integration
+│   │   ├── Editor.jsx           # Main editor (580 lines)
+│   │   ├── AITeamPanel.jsx      # AI workspace with Phase 3 & 4
+│   │   ├── APIConnectionModal.jsx # Personal API setup
+│   │   ├── Dashboard.jsx        # Project management
+│   │   ├── GitHubSync.jsx       # GitHub integration UI
+│   │   ├── LeviathanPanel.jsx   # Leviathan AI panel
 │   │   └── FileTree.jsx         # File operations
 │   └── services/
 │       ├── api.js
-│       └── aiService.js
+│       └── aiService.js         # AI service with all Phase 3 & 4 APIs
 └── memory/
     └── PRD.md
 ```

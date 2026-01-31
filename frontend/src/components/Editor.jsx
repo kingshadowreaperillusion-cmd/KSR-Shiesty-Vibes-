@@ -517,20 +517,40 @@ const Editor = () => {
               )}
             </button>
             
-            {/* AI Team Panel Content */}
+            {/* AI Team Panel Content with Phase 5 Features */}
             {!aiPanelCollapsed && (
-              <div className="flex-1 overflow-hidden">
-                <AITeamPanel
-                  onApplyCode={handleApplyCode}
-                  onCreateFile={(name, content) => {
-                    // File creation is handled within AITeamPanel
-                  }}
-                  currentCode={code}
-                  language={project.language}
-                  projectId={projectId}
-                  activeFileName={activeFile?.name}
-                  onFilesChange={loadProject}
-                />
+              <div className="flex-1 overflow-hidden flex flex-col">
+                {/* Main AI Chat Panel */}
+                <div className="flex-1 overflow-hidden">
+                  <AITeamPanel
+                    onApplyCode={handleApplyCode}
+                    onCreateFile={(name, content) => {
+                      // File creation is handled within AITeamPanel
+                    }}
+                    currentCode={code}
+                    language={project.language}
+                    projectId={projectId}
+                    activeFileName={activeFile?.name}
+                    onFilesChange={loadProject}
+                  />
+                </div>
+                
+                {/* Phase 5: Code Review Panel */}
+                <div className="border-t border-slate-800">
+                  <CodeReviewPanel
+                    code={code}
+                    language={project.language}
+                  />
+                </div>
+                
+                {/* Phase 5: Orchestration Panel */}
+                <div className="border-t border-slate-800">
+                  <OrchestrationPanel
+                    code={code}
+                    language={project.language}
+                    onCodeUpdate={handleApplyCode}
+                  />
+                </div>
               </div>
             )}
             
@@ -564,6 +584,21 @@ const Editor = () => {
                   title="Emperor Reaperus Prime - Supreme Orchestrator"
                 >
                   💀
+                </button>
+                <div className="border-t border-slate-800 w-full my-2" />
+                <button
+                  onClick={() => setAiPanelCollapsed(false)}
+                  className="w-8 h-8 rounded bg-amber-600/20 flex items-center justify-center text-amber-400 hover:bg-amber-600/30"
+                  title="Code Review"
+                >
+                  🛡️
+                </button>
+                <button
+                  onClick={() => setAiPanelCollapsed(false)}
+                  className="w-8 h-8 rounded bg-purple-600/20 flex items-center justify-center text-purple-400 hover:bg-purple-600/30"
+                  title="Orchestration"
+                >
+                  ⚡
                 </button>
               </div>
             )}

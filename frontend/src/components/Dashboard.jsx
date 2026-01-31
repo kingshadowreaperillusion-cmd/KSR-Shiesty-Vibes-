@@ -395,6 +395,7 @@ const Dashboard = () => {
               {filteredProjects.map(project => (
                 <Card
                   key={project.id}
+                  data-testid={`project-card-${project.id}`}
                   className="bg-slate-800/50 border-slate-700 hover:bg-slate-800/70 transition-all duration-200 cursor-pointer group backdrop-blur-sm"
                   onClick={() => navigate(`/editor/${project.id}`)}
                 >

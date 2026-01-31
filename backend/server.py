@@ -15,7 +15,7 @@ from models import (
     Project, ProjectCreate, ProjectUpdate,
     File, FileCreate, FileUpdate,
     CodeExecute, ExecutionResult,
-    AIChatRequest, AIMessage, AISettings,
+    AIChatRequest, AIMessage, AISettings, AITeamChatRequest,
     GitHubPushRequest, GitHubPullRequest, GitHubSyncResponse
 )
 from auth import (

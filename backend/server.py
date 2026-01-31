@@ -1115,6 +1115,169 @@ async def get_agent_statistics(current_user: dict = Depends(get_current_user)):
     }
 
 
+# ============= Phase 5: Multi-Agent Orchestration =============
+
+from ai_orchestration import (
+    detect_orchestration_need,
+    start_orchestration,
+    get_orchestration_step,
+    complete_orchestration_step,
+    get_orchestration_summary,
+    review_code,
+    get_available_patterns
+)
+
+
+@api_router.post("/ai/orchestrate/detect")
+async def detect_orchestration(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Phase 5: Detect if a task needs multi-agent orchestration
+    """
+    message = data.get('message', '')
+    result = detect_orchestration_need(message)
+    return {"success": True, **result}
+
+
+@api_router.post("/ai/orchestrate/start")
+async def start_orchestration_chain(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Phase 5: Start a multi-agent orchestration chain
+    """
+    message = data.get('message', '')
+    pattern = data.get('pattern')
+    
+    if not pattern:
+        # Auto-detect pattern
+        detection = detect_orchestration_need(message)
+        if detection.get('needs_orchestration'):
+            pattern = detection['pattern']
+        else:
+            raise HTTPException(status_code=400, detail="Could not detect orchestration pattern")
+    
+    chain = start_orchestration(current_user['id'], message, pattern)
+    if 'error' in chain:
+        raise HTTPException(status_code=400, detail=chain['error'])
+    
+    # Get first step
+    first_step = get_orchestration_step(chain['id'])
+    
+    return {
+        "success": True,
+        "chain": chain,
+        "next_step": first_step
+    }
+
+
+@api_router.get("/ai/orchestrate/{chain_id}/next")
+async def get_next_orchestration_step(
+    chain_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Phase 5: Get the next step in an orchestration chain
+    """
+    step = get_orchestration_step(chain_id)
+    if not step:
+        summary = get_orchestration_summary(chain_id)
+        return {
+            "success": True,
+            "completed": True,
+            "summary": summary
+        }
+    
+    return {
+        "success": True,
+        "completed": False,
+        "step": step
+    }
+
+
+@api_router.post("/ai/orchestrate/{chain_id}/complete")
+async def complete_orchestration_chain_step(
+    chain_id: str,
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Phase 5: Complete a step in the orchestration chain
+    """
+    result = data.get('result', {})
+    completion = complete_orchestration_step(chain_id, result)
+    
+    if 'error' in completion:
+        raise HTTPException(status_code=400, detail=completion['error'])
+    
+    # Get next step or summary
+    if completion['chain_status'] == 'completed':
+        summary = get_orchestration_summary(chain_id)
+        return {
+            "success": True,
+            "chain_status": "completed",
+            "summary": summary
+        }
+    else:
+        next_step = get_orchestration_step(chain_id)
+        return {
+            "success": True,
+            "chain_status": completion['chain_status'],
+            "next_step": next_step
+        }
+
+
+@api_router.get("/ai/orchestrate/{chain_id}/summary")
+async def get_chain_summary(
+    chain_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Phase 5: Get summary of an orchestration chain
+    """
+    summary = get_orchestration_summary(chain_id)
+    if 'error' in summary:
+        raise HTTPException(status_code=404, detail=summary['error'])
+    
+    return {"success": True, "summary": summary}
+
+
+@api_router.get("/ai/orchestrate/patterns")
+async def get_patterns(current_user: dict = Depends(get_current_user)):
+    """
+    Phase 5: Get available orchestration patterns
+    """
+    return {
+        "success": True,
+        "patterns": get_available_patterns()
+    }
+
+
+@api_router.post("/ai/code-review")
+async def automated_code_review(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Phase 5: Run automated code review with all specialists
+    """
+    code = data.get('code', '')
+    language = data.get('language', 'javascript')
+    
+    if not code:
+        raise HTTPException(status_code=400, detail="Code is required")
+    
+    review_result = review_code(code, language)
+    
+    return {
+        "success": True,
+        "review": review_result
+    }
+
+
 # Include the router in the main app
 app.include_router(api_router)
 

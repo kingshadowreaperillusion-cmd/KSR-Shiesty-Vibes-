@@ -15,10 +15,10 @@ logger = logging.getLogger(__name__)
 
 # ============= Security Configuration =============
 RATE_LIMITS = {
-    "default": {"requests": 100, "window": 60},  # 100 req/min
-    "auth": {"requests": 5, "window": 60},        # 5 login attempts/min
-    "ai": {"requests": 30, "window": 60},         # 30 AI requests/min
-    "code_exec": {"requests": 20, "window": 60},  # 20 code executions/min
+    "default": {"requests": 200, "window": 60},   # 200 req/min
+    "auth": {"requests": 20, "window": 60},       # 20 login attempts/min (more lenient)
+    "ai": {"requests": 60, "window": 60},         # 60 AI requests/min
+    "code_exec": {"requests": 30, "window": 60},  # 30 code executions/min
 }
 
 BLOCKED_PATTERNS = [

@@ -183,7 +183,18 @@ Connect your own AI service (Leviathan OS) right after login:
 - [x] **Automated Code Review** ✅
 - [x] **Custom CSS animations** ✅
 
+## Deployment Fixes (Feb 2, 2026)
+- [x] Fixed bcrypt version incompatibility (pinned to 3.2.2 for passlib)
+- [x] Added root-level `/health` endpoint for Kubernetes probes
+- [x] Cleaned corrupted `.gitignore` file blocking .env files
+
 ## Backlog / Future
+- [ ] Live Collaboration (N64 split-screen, invite links, sync controls)
+- [ ] OmniUI (AI-powered UI customization wizard)
+- [ ] Speed Dial functionality
+- [ ] Refactor server.py (1500+ lines → modular routes)
+- [ ] Refactor Editor.jsx into smaller components
+- [ ] End-to-end GitHub sync testing with real token
 - [ ] Real-time collaboration (live cursors, presence)
 - [ ] AI Team Phase 6+ (advanced learning, fine-tuning)
 - [ ] Voice commands integration

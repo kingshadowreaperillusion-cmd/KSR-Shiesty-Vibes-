@@ -1506,6 +1506,12 @@ async def get_setup_wizard():
 
 
 # Include the router in the main app
+# Root-level health check for deployment environment (Kubernetes probes)
+@app.get("/health")
+async def root_health():
+    return {"status": "healthy", "timestamp": datetime.utcnow().isoformat()}
+
+
 app.include_router(api_router)
 
 

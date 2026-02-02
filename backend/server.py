@@ -902,6 +902,139 @@ async def ping():
     return {"pong": True, "time": datetime.utcnow().isoformat()}
 
 
+# ============= Security Endpoints =============
+
+@api_router.get("/security/dashboard")
+async def get_security_dashboard(current_user: dict = Depends(get_current_user)):
+    """Get comprehensive security dashboard data"""
+    return security_service.get_dashboard_data()
+
+
+@api_router.get("/security/health")
+async def get_security_health(current_user: dict = Depends(get_current_user)):
+    """Get AI Guardian security health analysis"""
+    return security_service.guardian.analyze_system_health()
+
+
+@api_router.get("/security/metrics")
+async def get_security_metrics(current_user: dict = Depends(get_current_user)):
+    """Get real-time security metrics"""
+    return security_service.metrics.to_dict()
+
+
+@api_router.get("/security/alerts")
+async def get_security_alerts(current_user: dict = Depends(get_current_user)):
+    """Get active security alerts"""
+    health = security_service.guardian.analyze_system_health()
+    return {
+        "alerts": health["alerts"],
+        "health_score": health["health_score"],
+        "status": health["status"]
+    }
+
+
+@api_router.get("/security/audit-log")
+async def get_audit_log(
+    limit: int = 100,
+    severity: str = None,
+    event_type: str = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get security audit log with optional filtering"""
+    return {
+        "logs": security_service.audit_logger.get_logs(limit, severity, event_type),
+        "total_entries": len(security_service.audit_logger.logs)
+    }
+
+
+@api_router.get("/security/blocked-ips")
+async def get_blocked_ips(current_user: dict = Depends(get_current_user)):
+    """Get list of blocked IP addresses"""
+    return {
+        "blocked_ips": security_service.ip_blocker.get_blocked_list(),
+        "total_blocked": len(security_service.ip_blocker.blocked_ips)
+    }
+
+
+@api_router.post("/security/block-ip")
+async def block_ip(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Manually block an IP address"""
+    ip = data.get("ip")
+    reason = data.get("reason", "manual_block")
+    duration = data.get("duration_hours", 24)
+    
+    if not ip:
+        raise HTTPException(status_code=400, detail="IP address is required")
+    
+    security_service.ip_blocker.block_ip(ip, reason, duration)
+    security_service.audit_logger.log(
+        "manual_ip_block", 
+        {"ip": ip, "reason": reason, "duration": duration},
+        "info",
+        user_id=current_user.get("user_id")
+    )
+    
+    return {"success": True, "message": f"IP {ip} blocked for {duration} hours"}
+
+
+@api_router.post("/security/unblock-ip")
+async def unblock_ip(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Unblock an IP address"""
+    ip = data.get("ip")
+    if not ip:
+        raise HTTPException(status_code=400, detail="IP address is required")
+    
+    success = security_service.ip_blocker.unblock_ip(ip)
+    if success:
+        security_service.audit_logger.log(
+            "manual_ip_unblock",
+            {"ip": ip},
+            "info", 
+            user_id=current_user.get("user_id")
+        )
+        return {"success": True, "message": f"IP {ip} unblocked"}
+    
+    raise HTTPException(status_code=404, detail="IP not found in block list")
+
+
+@api_router.post("/security/analyze-input")
+async def analyze_input(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Analyze input text for threats"""
+    content = data.get("content", "")
+    return security_service.threat_detector.analyze_input(content)
+
+
+@api_router.post("/security/analyze-code")
+async def analyze_code_security(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Analyze code for security vulnerabilities"""
+    code = data.get("code", "")
+    language = data.get("language", "javascript")
+    return security_service.guardian.analyze_code_for_vulnerabilities(code, language)
+
+
+@api_router.post("/security/validate-ai-response")
+async def validate_ai_response(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Validate AI response for potential issues"""
+    response = data.get("response", "")
+    prompt = data.get("prompt", "")
+    return security_service.guardian.validate_ai_response(response, prompt)
+
+
 @api_router.post("/keep-alive/register")
 async def register_keep_alive(
     data: dict,

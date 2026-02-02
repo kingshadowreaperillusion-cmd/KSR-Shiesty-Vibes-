@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, BackgroundTasks
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, BackgroundTasks, Request
 from fastapi.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from dotenv import load_dotenv
@@ -24,6 +24,8 @@ from auth import (
 from code_execution import code_executor
 from github_service import create_github_service
 from ai_service import get_ai_response, get_ai_personalities
+from security_service import security_service
+from security_middleware import SecurityMiddleware
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -43,6 +45,9 @@ app = FastAPI(title="KSR Shiesty Vibes IDE API")
 
 # Create API router with /api prefix
 api_router = APIRouter(prefix="/api")
+
+# Add Security Middleware (before CORS)
+app.add_middleware(SecurityMiddleware)
 
 # CORS middleware
 app.add_middleware(

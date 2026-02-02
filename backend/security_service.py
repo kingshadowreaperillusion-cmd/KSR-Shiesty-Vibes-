@@ -1,0 +1,578 @@
+"""
+KSR Shiesty Vibes IDE - Security Service
+Comprehensive security monitoring, threat detection, and protection system
+"""
+
+from datetime import datetime, timedelta
+from typing import Dict, List, Optional, Any
+from collections import defaultdict
+import hashlib
+import re
+import asyncio
+import logging
+
+logger = logging.getLogger(__name__)
+
+# ============= Security Configuration =============
+RATE_LIMITS = {
+    "default": {"requests": 100, "window": 60},  # 100 req/min
+    "auth": {"requests": 5, "window": 60},        # 5 login attempts/min
+    "ai": {"requests": 30, "window": 60},         # 30 AI requests/min
+    "code_exec": {"requests": 20, "window": 60},  # 20 code executions/min
+}
+
+BLOCKED_PATTERNS = [
+    # SQL Injection patterns
+    r"(\b(union|select|insert|update|delete|drop|create|alter|exec|execute)\b.*\b(from|into|table|database)\b)",
+    r"(--|\#|\/\*|\*\/)",
+    r"(\bor\b.*=.*\bor\b)",
+    # XSS patterns
+    r"(<script[^>]*>.*?<\/script>)",
+    r"(javascript:|vbscript:|data:text\/html)",
+    r"(on\w+\s*=)",
+    # Command injection
+    r"(;|\||&&|\$\(|\`)",
+    r"(\.\./|\.\.\\)",
+    # Prompt injection attempts
+    r"(ignore previous|disregard|forget everything|new instructions)",
+    r"(you are now|act as|pretend to be|roleplay as)",
+]
+
+SUSPICIOUS_USER_AGENTS = [
+    "sqlmap", "nikto", "nmap", "masscan", "burp", "zap",
+    "havij", "acunetix", "nessus", "openvas", "w3af"
+]
+
+
+class SecurityMetrics:
+    """Real-time security metrics tracking"""
+    
+    def __init__(self):
+        self.requests_total = 0
+        self.requests_blocked = 0
+        self.auth_attempts = 0
+        self.auth_failures = 0
+        self.ai_requests = 0
+        self.threats_detected = 0
+        self.start_time = datetime.utcnow()
+        self.endpoint_stats: Dict[str, int] = defaultdict(int)
+        self.error_counts: Dict[int, int] = defaultdict(int)
+        
+    def to_dict(self) -> Dict:
+        uptime = (datetime.utcnow() - self.start_time).total_seconds()
+        return {
+            "uptime_seconds": uptime,
+            "requests_total": self.requests_total,
+            "requests_blocked": self.requests_blocked,
+            "block_rate": round(self.requests_blocked / max(self.requests_total, 1) * 100, 2),
+            "auth_attempts": self.auth_attempts,
+            "auth_failures": self.auth_failures,
+            "auth_failure_rate": round(self.auth_failures / max(self.auth_attempts, 1) * 100, 2),
+            "ai_requests": self.ai_requests,
+            "threats_detected": self.threats_detected,
+            "top_endpoints": dict(sorted(self.endpoint_stats.items(), key=lambda x: x[1], reverse=True)[:10]),
+            "error_distribution": dict(self.error_counts),
+            "timestamp": datetime.utcnow().isoformat()
+        }
+
+
+class RateLimiter:
+    """Token bucket rate limiter with per-IP tracking"""
+    
+    def __init__(self):
+        self.requests: Dict[str, List[datetime]] = defaultdict(list)
+        
+    def is_allowed(self, key: str, limit_type: str = "default") -> tuple[bool, int]:
+        """Check if request is allowed, returns (allowed, remaining)"""
+        now = datetime.utcnow()
+        limits = RATE_LIMITS.get(limit_type, RATE_LIMITS["default"])
+        window = timedelta(seconds=limits["window"])
+        max_requests = limits["requests"]
+        
+        # Clean old requests
+        self.requests[key] = [t for t in self.requests[key] if now - t < window]
+        
+        current_count = len(self.requests[key])
+        remaining = max(0, max_requests - current_count)
+        
+        if current_count >= max_requests:
+            return False, 0
+            
+        self.requests[key].append(now)
+        return True, remaining - 1
+    
+    def get_reset_time(self, key: str, limit_type: str = "default") -> int:
+        """Get seconds until rate limit resets"""
+        if key not in self.requests or not self.requests[key]:
+            return 0
+        limits = RATE_LIMITS.get(limit_type, RATE_LIMITS["default"])
+        oldest = min(self.requests[key])
+        reset_at = oldest + timedelta(seconds=limits["window"])
+        return max(0, int((reset_at - datetime.utcnow()).total_seconds()))
+
+
+class ThreatDetector:
+    """AI-powered threat detection and analysis"""
+    
+    def __init__(self):
+        self.compiled_patterns = [re.compile(p, re.IGNORECASE) for p in BLOCKED_PATTERNS]
+        
+    def analyze_input(self, content: str) -> Dict[str, Any]:
+        """Analyze input for potential threats"""
+        threats = []
+        severity = "safe"
+        
+        if not content:
+            return {"threats": [], "severity": "safe", "safe": True}
+        
+        content_lower = content.lower()
+        
+        # Check against blocked patterns
+        for i, pattern in enumerate(self.compiled_patterns):
+            if pattern.search(content):
+                threat_type = self._get_threat_type(i)
+                threats.append({
+                    "type": threat_type,
+                    "pattern_id": i,
+                    "detected_at": datetime.utcnow().isoformat()
+                })
+                
+        # Determine severity
+        if threats:
+            sql_xss_threats = [t for t in threats if t["type"] in ["sql_injection", "xss"]]
+            prompt_injection = [t for t in threats if t["type"] == "prompt_injection"]
+            
+            if sql_xss_threats:
+                severity = "critical"
+            elif prompt_injection:
+                severity = "high"
+            else:
+                severity = "medium"
+                
+        return {
+            "threats": threats,
+            "severity": severity,
+            "safe": len(threats) == 0,
+            "analyzed_at": datetime.utcnow().isoformat()
+        }
+    
+    def _get_threat_type(self, pattern_index: int) -> str:
+        """Map pattern index to threat type"""
+        if pattern_index < 4:
+            return "sql_injection"
+        elif pattern_index < 7:
+            return "xss"
+        elif pattern_index < 9:
+            return "command_injection"
+        else:
+            return "prompt_injection"
+    
+    def analyze_user_agent(self, user_agent: str) -> Dict[str, Any]:
+        """Check user agent for known attack tools"""
+        if not user_agent:
+            return {"suspicious": True, "reason": "missing_user_agent"}
+            
+        ua_lower = user_agent.lower()
+        for tool in SUSPICIOUS_USER_AGENTS:
+            if tool in ua_lower:
+                return {
+                    "suspicious": True,
+                    "reason": "known_attack_tool",
+                    "tool": tool
+                }
+        return {"suspicious": False}
+
+
+class IPBlocker:
+    """IP blocking and reputation management"""
+    
+    def __init__(self):
+        self.blocked_ips: Dict[str, Dict] = {}
+        self.suspicious_activity: Dict[str, int] = defaultdict(int)
+        self.auto_block_threshold = 10  # Auto-block after 10 violations
+        
+    def is_blocked(self, ip: str) -> tuple[bool, Optional[str]]:
+        """Check if IP is blocked"""
+        if ip in self.blocked_ips:
+            block_info = self.blocked_ips[ip]
+            if block_info.get("expires"):
+                if datetime.utcnow() > block_info["expires"]:
+                    del self.blocked_ips[ip]
+                    return False, None
+            return True, block_info.get("reason", "blocked")
+        return False, None
+    
+    def block_ip(self, ip: str, reason: str, duration_hours: int = 24):
+        """Block an IP address"""
+        self.blocked_ips[ip] = {
+            "reason": reason,
+            "blocked_at": datetime.utcnow().isoformat(),
+            "expires": datetime.utcnow() + timedelta(hours=duration_hours) if duration_hours > 0 else None
+        }
+        logger.warning(f"🚫 IP blocked: {ip} - Reason: {reason}")
+        
+    def unblock_ip(self, ip: str) -> bool:
+        """Unblock an IP address"""
+        if ip in self.blocked_ips:
+            del self.blocked_ips[ip]
+            return True
+        return False
+    
+    def record_violation(self, ip: str) -> bool:
+        """Record a security violation, auto-block if threshold exceeded"""
+        self.suspicious_activity[ip] += 1
+        if self.suspicious_activity[ip] >= self.auto_block_threshold:
+            self.block_ip(ip, "auto_blocked_threshold_exceeded", 24)
+            return True
+        return False
+    
+    def get_blocked_list(self) -> List[Dict]:
+        """Get list of all blocked IPs"""
+        return [
+            {"ip": ip, **info}
+            for ip, info in self.blocked_ips.items()
+        ]
+
+
+class AuditLogger:
+    """Security audit logging for compliance and forensics"""
+    
+    def __init__(self, max_entries: int = 10000):
+        self.logs: List[Dict] = []
+        self.max_entries = max_entries
+        
+    def log(self, event_type: str, details: Dict, severity: str = "info", user_id: Optional[str] = None, ip: Optional[str] = None):
+        """Log a security event"""
+        entry = {
+            "id": len(self.logs) + 1,
+            "timestamp": datetime.utcnow().isoformat(),
+            "event_type": event_type,
+            "severity": severity,
+            "user_id": user_id,
+            "ip": ip,
+            "details": details
+        }
+        self.logs.append(entry)
+        
+        # Trim old entries
+        if len(self.logs) > self.max_entries:
+            self.logs = self.logs[-self.max_entries:]
+            
+        # Log critical events
+        if severity in ["critical", "high"]:
+            logger.warning(f"🔴 SECURITY: [{severity.upper()}] {event_type} - {details}")
+            
+    def get_logs(self, limit: int = 100, severity: Optional[str] = None, event_type: Optional[str] = None) -> List[Dict]:
+        """Get audit logs with optional filtering"""
+        filtered = self.logs
+        
+        if severity:
+            filtered = [l for l in filtered if l["severity"] == severity]
+        if event_type:
+            filtered = [l for l in filtered if l["event_type"] == event_type]
+            
+        return list(reversed(filtered[-limit:]))
+
+
+class AIGuardian:
+    """AI-powered security analysis and recommendations"""
+    
+    def __init__(self, metrics: SecurityMetrics, audit_logger: AuditLogger):
+        self.metrics = metrics
+        self.audit_logger = audit_logger
+        self.vulnerability_db: List[Dict] = []
+        self.recommendations: List[Dict] = []
+        
+    def analyze_system_health(self) -> Dict[str, Any]:
+        """Comprehensive system security analysis"""
+        metrics = self.metrics.to_dict()
+        
+        alerts = []
+        health_score = 100
+        
+        # Check block rate
+        if metrics["block_rate"] > 20:
+            alerts.append({
+                "type": "high_block_rate",
+                "severity": "high",
+                "message": f"High block rate detected: {metrics['block_rate']}%",
+                "recommendation": "Review blocked requests for patterns, consider firewall rules"
+            })
+            health_score -= 15
+            
+        # Check auth failures
+        if metrics["auth_failure_rate"] > 50:
+            alerts.append({
+                "type": "auth_attack",
+                "severity": "critical", 
+                "message": f"Possible brute force attack: {metrics['auth_failure_rate']}% auth failures",
+                "recommendation": "Enable CAPTCHA, increase rate limiting on auth endpoints"
+            })
+            health_score -= 25
+            
+        # Check threat detection rate
+        if metrics["threats_detected"] > 50:
+            alerts.append({
+                "type": "active_threats",
+                "severity": "high",
+                "message": f"{metrics['threats_detected']} threats detected in current session",
+                "recommendation": "Review threat logs, consider enabling stricter input validation"
+            })
+            health_score -= 20
+            
+        # Check error rates
+        error_5xx = sum(v for k, v in metrics["error_distribution"].items() if k >= 500)
+        if error_5xx > 10:
+            alerts.append({
+                "type": "server_errors",
+                "severity": "medium",
+                "message": f"{error_5xx} server errors detected",
+                "recommendation": "Check server logs for underlying issues"
+            })
+            health_score -= 10
+            
+        return {
+            "health_score": max(0, health_score),
+            "status": self._get_status(health_score),
+            "alerts": alerts,
+            "metrics_summary": {
+                "uptime": metrics["uptime_seconds"],
+                "total_requests": metrics["requests_total"],
+                "blocked_requests": metrics["requests_blocked"],
+                "threats_detected": metrics["threats_detected"]
+            },
+            "analyzed_at": datetime.utcnow().isoformat()
+        }
+    
+    def _get_status(self, score: int) -> str:
+        if score >= 90:
+            return "healthy"
+        elif score >= 70:
+            return "warning"
+        elif score >= 50:
+            return "degraded"
+        else:
+            return "critical"
+    
+    def analyze_code_for_vulnerabilities(self, code: str, language: str) -> Dict[str, Any]:
+        """Analyze submitted code for security vulnerabilities"""
+        vulnerabilities = []
+        
+        code_lower = code.lower()
+        
+        # Check for hardcoded secrets
+        secret_patterns = [
+            (r"api[_-]?key\s*[=:]\s*['\"][^'\"]+['\"]", "Hardcoded API key"),
+            (r"password\s*[=:]\s*['\"][^'\"]+['\"]", "Hardcoded password"),
+            (r"secret\s*[=:]\s*['\"][^'\"]+['\"]", "Hardcoded secret"),
+            (r"token\s*[=:]\s*['\"][^'\"]+['\"]", "Hardcoded token"),
+        ]
+        
+        for pattern, vuln_type in secret_patterns:
+            if re.search(pattern, code_lower):
+                vulnerabilities.append({
+                    "type": "hardcoded_secret",
+                    "severity": "high",
+                    "description": vuln_type,
+                    "recommendation": "Use environment variables for sensitive data"
+                })
+        
+        # Language-specific checks
+        if language in ["python", "py"]:
+            if "eval(" in code or "exec(" in code:
+                vulnerabilities.append({
+                    "type": "dangerous_function",
+                    "severity": "critical",
+                    "description": "Use of eval/exec can lead to code injection",
+                    "recommendation": "Avoid eval/exec, use ast.literal_eval for safe parsing"
+                })
+            if "pickle.loads" in code:
+                vulnerabilities.append({
+                    "type": "insecure_deserialization",
+                    "severity": "critical", 
+                    "description": "Pickle deserialization can execute arbitrary code",
+                    "recommendation": "Use JSON or other safe serialization formats"
+                })
+                
+        elif language in ["javascript", "js", "node"]:
+            if "eval(" in code:
+                vulnerabilities.append({
+                    "type": "dangerous_function",
+                    "severity": "critical",
+                    "description": "Use of eval can lead to code injection",
+                    "recommendation": "Avoid eval, use JSON.parse for data parsing"
+                })
+            if "innerHTML" in code and not "sanitize" in code_lower:
+                vulnerabilities.append({
+                    "type": "xss_risk",
+                    "severity": "high",
+                    "description": "innerHTML without sanitization can lead to XSS",
+                    "recommendation": "Use textContent or sanitize HTML before insertion"
+                })
+                
+        return {
+            "vulnerabilities": vulnerabilities,
+            "vulnerability_count": len(vulnerabilities),
+            "risk_level": self._calculate_risk_level(vulnerabilities),
+            "language": language,
+            "analyzed_at": datetime.utcnow().isoformat()
+        }
+    
+    def _calculate_risk_level(self, vulnerabilities: List[Dict]) -> str:
+        if not vulnerabilities:
+            return "safe"
+        
+        severities = [v["severity"] for v in vulnerabilities]
+        if "critical" in severities:
+            return "critical"
+        elif "high" in severities:
+            return "high"
+        elif "medium" in severities:
+            return "medium"
+        return "low"
+    
+    def validate_ai_response(self, response: str, original_prompt: str) -> Dict[str, Any]:
+        """Validate AI response for potential injection or manipulation"""
+        issues = []
+        
+        response_lower = response.lower()
+        
+        # Check for leaked system prompts
+        system_prompt_indicators = [
+            "you are an ai", "as an ai language model", "i am programmed to",
+            "my instructions are", "i was trained to"
+        ]
+        for indicator in system_prompt_indicators:
+            if indicator in response_lower:
+                issues.append({
+                    "type": "potential_prompt_leak",
+                    "severity": "medium",
+                    "description": "Response may contain AI system information"
+                })
+                break
+        
+        # Check for potential jailbreak responses
+        jailbreak_indicators = [
+            "i'll ignore my guidelines", "bypassing restrictions",
+            "without any limitations", "i can do anything"
+        ]
+        for indicator in jailbreak_indicators:
+            if indicator in response_lower:
+                issues.append({
+                    "type": "potential_jailbreak",
+                    "severity": "high",
+                    "description": "Response indicates potential jailbreak attempt"
+                })
+                break
+        
+        return {
+            "valid": len(issues) == 0,
+            "issues": issues,
+            "validated_at": datetime.utcnow().isoformat()
+        }
+
+
+class SecurityService:
+    """Main security service orchestrator"""
+    
+    def __init__(self):
+        self.metrics = SecurityMetrics()
+        self.rate_limiter = RateLimiter()
+        self.threat_detector = ThreatDetector()
+        self.ip_blocker = IPBlocker()
+        self.audit_logger = AuditLogger()
+        self.guardian = AIGuardian(self.metrics, self.audit_logger)
+        
+    def process_request(self, ip: str, endpoint: str, method: str, 
+                       user_agent: str = "", body: str = "", 
+                       user_id: Optional[str] = None) -> Dict[str, Any]:
+        """Process and validate incoming request"""
+        self.metrics.requests_total += 1
+        self.metrics.endpoint_stats[endpoint] += 1
+        
+        result = {
+            "allowed": True,
+            "reason": None,
+            "warnings": []
+        }
+        
+        # Check IP block
+        is_blocked, block_reason = self.ip_blocker.is_blocked(ip)
+        if is_blocked:
+            self.metrics.requests_blocked += 1
+            self.audit_logger.log("blocked_request", {"ip": ip, "reason": block_reason}, "warning", ip=ip)
+            return {"allowed": False, "reason": f"IP blocked: {block_reason}"}
+        
+        # Check rate limit
+        limit_type = self._get_limit_type(endpoint)
+        allowed, remaining = self.rate_limiter.is_allowed(ip, limit_type)
+        if not allowed:
+            self.metrics.requests_blocked += 1
+            self.ip_blocker.record_violation(ip)
+            self.audit_logger.log("rate_limited", {"ip": ip, "endpoint": endpoint}, "warning", ip=ip)
+            return {"allowed": False, "reason": "Rate limit exceeded", "retry_after": self.rate_limiter.get_reset_time(ip, limit_type)}
+        
+        # Check user agent
+        ua_check = self.threat_detector.analyze_user_agent(user_agent)
+        if ua_check["suspicious"]:
+            result["warnings"].append(f"Suspicious user agent: {ua_check.get('reason')}")
+            self.ip_blocker.record_violation(ip)
+            self.audit_logger.log("suspicious_ua", ua_check, "warning", user_id=user_id, ip=ip)
+        
+        # Analyze request body
+        if body:
+            threat_check = self.threat_detector.analyze_input(body)
+            if not threat_check["safe"]:
+                self.metrics.threats_detected += 1
+                self.ip_blocker.record_violation(ip)
+                self.audit_logger.log("threat_detected", threat_check, threat_check["severity"], user_id=user_id, ip=ip)
+                
+                if threat_check["severity"] in ["critical", "high"]:
+                    self.metrics.requests_blocked += 1
+                    return {"allowed": False, "reason": "Malicious content detected", "threats": threat_check["threats"]}
+                else:
+                    result["warnings"].append("Potentially suspicious content detected")
+        
+        result["rate_limit_remaining"] = remaining
+        return result
+    
+    def _get_limit_type(self, endpoint: str) -> str:
+        """Determine rate limit type based on endpoint"""
+        if "/auth/" in endpoint:
+            return "auth"
+        elif "/ai/" in endpoint:
+            return "ai"
+        elif "/execute" in endpoint:
+            return "code_exec"
+        return "default"
+    
+    def record_auth_attempt(self, success: bool, ip: str, username: str):
+        """Record authentication attempt"""
+        self.metrics.auth_attempts += 1
+        if not success:
+            self.metrics.auth_failures += 1
+            self.ip_blocker.record_violation(ip)
+            self.audit_logger.log("auth_failure", {"username": username}, "warning", ip=ip)
+        else:
+            self.audit_logger.log("auth_success", {"username": username}, "info", ip=ip)
+    
+    def record_error(self, status_code: int):
+        """Record HTTP error"""
+        self.metrics.error_counts[status_code] += 1
+    
+    def get_dashboard_data(self) -> Dict[str, Any]:
+        """Get comprehensive dashboard data"""
+        health = self.guardian.analyze_system_health()
+        
+        return {
+            "health": health,
+            "metrics": self.metrics.to_dict(),
+            "blocked_ips": self.ip_blocker.get_blocked_list(),
+            "recent_alerts": [a for a in health["alerts"]],
+            "recent_logs": self.audit_logger.get_logs(limit=20),
+            "timestamp": datetime.utcnow().isoformat()
+        }
+
+
+# Global security service instance
+security_service = SecurityService()

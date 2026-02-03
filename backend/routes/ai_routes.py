@@ -241,3 +241,124 @@ async def get_agent_statistics(current_user: dict = Depends(get_current_user)):
             for agent, stats in agent_stats.items()
         }
     }
+
+
+# ============= Phase 5: Multi-Agent Orchestration =============
+
+@router.post("/orchestrate/detect")
+async def detect_orchestration_need(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Detect if a task requires multi-agent orchestration"""
+    task = data.get("task", "")
+    code_context = data.get("code_context", "")
+    
+    detection = orchestration_manager.detect_orchestration_need(task, code_context)
+    return {"success": True, "detection": detection}
+
+
+@router.post("/orchestrate/start")
+async def start_orchestration(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Start a multi-agent orchestration chain"""
+    pattern = data.get("pattern", "full_feature")
+    task = data.get("task", "")
+    code_context = data.get("code_context", "")
+    language = data.get("language", "javascript")
+    
+    chain = await orchestration_manager.start_chain(
+        user_id=current_user["id"],
+        pattern=pattern,
+        task=task,
+        code_context=code_context,
+        language=language
+    )
+    
+    return {"success": True, "chain": chain}
+
+
+@router.get("/orchestrate/{chain_id}/next")
+async def get_next_orchestration_step(
+    chain_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get the next step in an orchestration chain"""
+    next_step = await orchestration_manager.get_next_step(chain_id)
+    
+    if not next_step:
+        return {
+            "success": True,
+            "complete": True,
+            "message": "Orchestration chain complete"
+        }
+    
+    return {
+        "success": True,
+        "complete": False,
+        "step": next_step
+    }
+
+
+@router.post("/orchestrate/{chain_id}/complete")
+async def complete_orchestration_step(
+    chain_id: str,
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Mark current step as complete and get next"""
+    step_result = data.get("step_result", "")
+    
+    result = await orchestration_manager.complete_step(
+        chain_id=chain_id,
+        step_result=step_result
+    )
+    
+    return {"success": True, **result}
+
+
+@router.get("/orchestrate/{chain_id}/summary")
+async def get_orchestration_summary(
+    chain_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get summary of an orchestration chain"""
+    summary = await orchestration_manager.get_chain_summary(chain_id)
+    
+    if not summary:
+        raise HTTPException(status_code=404, detail="Chain not found")
+    
+    return {"success": True, "summary": summary}
+
+
+@router.get("/orchestrate/patterns")
+async def get_orchestration_patterns():
+    """Get available orchestration patterns"""
+    return {
+        "success": True,
+        "patterns": orchestration_manager.get_available_patterns()
+    }
+
+
+@router.post("/code-review")
+async def run_code_review(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Run automated code review using orchestration"""
+    code = data.get("code", "")
+    language = data.get("language", "javascript")
+    
+    if not code:
+        raise HTTPException(status_code=400, detail="Code is required")
+    
+    review = await orchestration_manager.run_code_review(
+        code=code,
+        language=language,
+        user_id=current_user["id"]
+    )
+    
+    return {"success": True, "review": review}
+

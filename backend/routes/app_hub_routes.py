@@ -371,7 +371,7 @@ async def create_paypal_order(
             }
             
             order_response = await client.post(
-                "https://api-m.paypal.com/v2/checkout/orders",
+                f"{paypal_base_url}/v2/checkout/orders",
                 headers={
                     "Authorization": f"Bearer {access_token}",
                     "Content-Type": "application/json"

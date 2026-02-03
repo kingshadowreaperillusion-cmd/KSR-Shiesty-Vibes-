@@ -81,3 +81,7 @@ android-sdk/
 frontend/node_modules/.cache/default-development/0.pack
 
 # Note: .env files are needed for deployment - do not block them
+-e 
+# Environment files
+*.env
+*.env.*

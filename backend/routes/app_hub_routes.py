@@ -446,8 +446,12 @@ async def capture_paypal_order(
         auth_string = base64.b64encode(f"{paypal_client_id}:{paypal_secret}".encode()).decode()
         
         async with httpx.AsyncClient() as client:
-            # Get access token - use sandbox for test credentials
-            paypal_base_url = "https://api-m.sandbox.paypal.com"  # Sandbox URL
+            # Check if using sandbox or production (default to sandbox)
+            paypal_env = os.environ.get("PAYPAL_ENV", "sandbox")
+            if paypal_env == "live":
+                paypal_base_url = "https://api-m.paypal.com"
+            else:
+                paypal_base_url = "https://api-m.sandbox.paypal.com"
             
             token_response = await client.post(
                 f"{paypal_base_url}/v1/oauth2/token",

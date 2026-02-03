@@ -32,7 +32,8 @@ const AdvancedAgentPanel = ({
   language,
   onProjectCreate,
   onFileCreate,
-  onCodeUpdate 
+  onCodeUpdate,
+  onComplete
 }) => {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');

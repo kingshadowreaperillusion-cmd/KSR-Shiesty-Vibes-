@@ -493,11 +493,20 @@ async def agent_generate_code(
     prompt = get_code_generation_prompt(template, context)
     
     # Add filename context
-    full_prompt = f"Generate code for file: {filename}\n\n{prompt}"
+    full_prompt = f"""You are an expert code generator. Generate production-ready code for: {filename}
+
+{prompt}
+
+IMPORTANT:
+- Generate ONLY the code, no explanations
+- Use best practices and modern syntax
+- Include helpful comments
+- Make the code functional and complete
+"""
     
     # Use the AI service to generate code
     try:
-        response = await send_ai_message_internal(
+        response = await get_ai_response(
             user_id=current_user["id"],
             ai_type="dooski",  # Use the code expert
             message=full_prompt,

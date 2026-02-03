@@ -80,30 +80,40 @@ function AppContent() {
       const storedUser = localStorage.getItem('user');
       const token = localStorage.getItem('token');
       
-      if (storedUser && token) {
-        try {
-          // Validate token with backend
-          const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/auth/me`, {
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
-          });
-          
-          if (response.ok) {
-            // Token is valid, use stored user
-            setUser(JSON.parse(storedUser));
-          } else {
-            // Token is invalid or expired, clear session
-            console.log('Session expired or invalid, clearing...');
-            localStorage.removeItem('user');
-            localStorage.removeItem('token');
-          }
-        } catch (error) {
-          console.error('Session validation failed:', error);
-          // Network error - keep user logged in if they have stored data
-          // This allows offline-first behavior
+      // No stored session - go to login
+      if (!storedUser || !token) {
+        setLoading(false);
+        return;
+      }
+      
+      try {
+        // Validate token with backend (no-cache to prevent stale responses)
+        const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/auth/me`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache'
+          },
+          cache: 'no-store'
+        });
+        
+        if (response.ok) {
+          // Token is valid, use stored user
           setUser(JSON.parse(storedUser));
+        } else {
+          // Token is invalid or expired, clear session
+          console.log('Session expired or invalid, clearing...');
+          localStorage.removeItem('user');
+          localStorage.removeItem('token');
+          setUser(null);
         }
+      } catch (error) {
+        console.error('Session validation failed:', error);
+        // On any error, clear session and force re-login for security
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+        setUser(null);
       }
       setLoading(false);
     };

@@ -93,6 +93,7 @@ const Login = ({ onLogin }) => {
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                 className="bg-slate-800 border-slate-700 text-white mt-2"
+                data-testid="username-input"
               />
             </div>
             <div>

@@ -85,8 +85,8 @@ const AdvancedAgentPanel = ({
       setSessionId(result.session_id);
       setCurrentPhase(result.phase || 'discovery');
 
-      // Handle response based on action
-      handleAgentResponse(result);
+      // Handle response based on action (now async)
+      await handleAgentResponse(result);
 
     } catch (error) {
       console.error('Agent error:', error);

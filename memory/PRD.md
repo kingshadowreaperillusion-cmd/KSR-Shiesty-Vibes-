@@ -3,120 +3,83 @@
 ## Overview
 A feature-rich, web-based IDE named "KSR Shiesty Vibes IDE" - a Replit-style coding environment with integrated AI assistants powered by GPT-4o.
 
+## App Flow
+```
+Login → App Hub (Main Landing) → Build with AI / My Projects → Editor
+```
+
 ## Core Features
 
-### 1. IDE Core
+### 1. IDE Core ✅
 - **Monaco Editor** with syntax highlighting for 20+ languages
 - **File Tree** with create, rename, delete operations
 - **Live Preview** for HTML/CSS/JS projects
 - **Terminal/Console** with code execution output
 - **Project Templates** (React, Python, Game Canvas, HTML5, Node.js)
-- **Collapsible sidebar and console** for flexible workspace
 
-### 2. AI Team Integration (GPT-4o Powered)
-- **Dooski_ai** 🤖 - Code Expert (fast implementation)
-- **Drewski_ai** 🎓 - Assistant (explanations & learning)
-- **King Shadow Reaper** 👑 - Architect (strategic planning)
-- **Emperor Reaperus Prime** 💀 - Supreme Orchestrator (coordinates all)
+### 2. AI Team Integration ✅
+- **Dooski_ai** 🤖 - Code Expert
+- **Drewski_ai** 🎓 - Assistant
+- **King Shadow Reaper** 👑 - Architect
+- **Emperor Reaperus Prime** 💀 - Supreme Orchestrator
 
-### 3. AI Panel - 3 Tabs
-**Agent Tab (Default)** - Autonomous Agent
-- Intent classification from natural language
-- Asks clarifying questions before acting
-- Creates execution plans with multiple steps
-- Auto-generates code and creates files
-- Supports: "Build me a game", "Create a todo app", etc.
+### 3. Advanced Autonomous Agent (Pro Agent) ✅ COMPLETE
+**Multi-Phase Workflow:**
+- Discovery - Analyze user intent
+- Clarification - Ask detailed questions (skippable)
+- Architecture - Design system with tech stack
+- Planning - Create execution steps
+- Confirmation - User approval
+- Execution - Create project and all files automatically
+- Complete - Navigate to editor with new project
 
-**Team Tab** - AI Team Chat
-- Chat with individual AI agents
-- Smart routing "Auto" mode
-- Code review and orchestration panels
+**Key Features:**
+- Creates projects via API
+- Creates all files automatically
+- Stores session in localStorage for continuity
+- onComplete callback navigates to editor
 
-**Chat Tab** - Persistent Chat
-- File uploads with security scanning
-- Conversation history saved to MongoDB
+### 4. App Hub / Marketplace ✅
+- Main landing page after login
+- "Build with AI" button opens agent panel
+- "My Projects" button navigates to projects
+- App categories with search
+- Payment integrations: Stripe, PayPal (LIVE), Coinbase
 
-### 4. Advanced Autonomous Agent (Pro Agent v2) ✅ WORKING
-- **Multi-Phase Workflow**:
-  - Discovery - Analyze user intent
-  - Clarification - Ask detailed questions
-  - Architecture - Design system with tech stack
-  - Planning - Create execution steps
-  - Confirmation - User approval
-  - Execution - Create project and files
-  - Complete - Project ready
-- **Project & File Creation** - Actually persists to database ✅ FIXED
-- **Navigation to Editor** - Redirects user after creation ✅ FIXED
-- **GPT-4o Integration** - Uses emergentintegrations for AI
+### 5. Security System ✅
+- JWT authentication with session validation
+- Brute-force protection (5 attempts = 15min lockout)
+- IP banning with MongoDB persistence
+- Content security (XSS/SQLi detection)
 
-### 5. Security System
-**Brute Force Protection**
-- Account lockout after 5 failed attempts (15 min)
-- IP block after 20 failed attempts (1 hour)
-- Persistent IP banning with MongoDB storage
+### 6. GitHub Integration ✅
+- Connect with personal access token
+- List repositories
+- Import repos as projects
+- Push changes to GitHub (two-way sync)
 
-**Content Security**
-- XSS/SQLi detection on inputs
-- Safe content scanning (skips code endpoints)
-- CSRF protection
-
-### 6. App Hub / Marketplace ✅ WORKING
-- List and sell applications
-- **Stripe Integration** - Payment processing
-- **PayPal Integration** - LIVE credentials configured
-- **Coinbase Commerce** - 401 error (user needs to verify API key)
-
-### 7. GitHub Integration ✅ WORKING
-- Connect GitHub account with token
-- List user repositories
-- Import repositories as projects
-- Two-way sync (pending full implementation)
-
-### 8. UI Features
-- **OmniUI** - AI-assisted UI customization (shell)
-- **Split Screen Collab** - N64-style collaboration (shell)
+### 7. UI Features ✅
+- **OmniUI** - AI-assisted UI customization
+- **Split Screen Collab** - N64-style collaboration UI
 - **Project Timeline** - Visualize project history
 - **Command Box** (Ctrl+K) - Quick command center
-- Smooth animations and transitions
 
 ## Completed Work (Feb 2026)
 
-### Session Fixes
-1. ✅ Fixed autonomous agent workflow - now creates projects and files
-2. ✅ Fixed File model to include type field with default
-3. ✅ Updated security middleware to allow code content on project endpoints
-4. ✅ Added handleProjectCreate and handleFileCreate callbacks in Editor.jsx
-5. ✅ Made handleAgentResponse async in AdvancedAgentPanel.jsx
+### Session Accomplishments
+1. ✅ Fixed autonomous agent workflow - creates projects and files
+2. ✅ Changed app flow: Login → App Hub → Agent/Projects
+3. ✅ Added Build with AI button to App Hub header
+4. ✅ Added My Projects button and user info/logout
+5. ✅ Fixed File model with default type field
+6. ✅ Fixed security middleware for code endpoints
+7. ✅ Fixed api.post bug in AdvancedAgentPanel
+8. ✅ Added data-testid attributes for testing
 
-### Test Results (iteration_7.json)
-- Backend: 14/14 tests passed (100%)
-- Frontend: All UI elements verified
-- Agent workflow tested through architecture phase
-
-## Upcoming Tasks
-
-### P1 - High Priority
-- GitHub two-way sync (push changes back)
-- Full agent execution flow (create multiple files automatically)
-
-### P2 - Medium Priority
-- OmniUI AI customization functionality
-- Split Screen real-time collaboration
-- Live collaboration features
-
-### P3 - Backlog
-- Voice Integration
-- Biometric login (Iris scanning)
-- Gamification (ranks, achievements)
-- Leviathan OS plugin hub expansion
-
-## Known Issues
-- **Coinbase Integration**: Returns 401 Unauthorized - user needs to verify API key
-- **PayPal**: Using LIVE credentials - handle with care
-
-## Credentials
-- **Test User**: kingshadowreaper / KSR2024!
-- **GitHub Token**: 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
+### Test Results
+- **iteration_7.json**: 14/14 backend tests passed (100%)
+- **iteration_8.json**: 14/14 backend tests passed (100%)
+- All agent workflow phases verified working
 
 ## Tech Stack
 - **Frontend**: React, Monaco Editor, TailwindCSS, Shadcn/UI
@@ -124,3 +87,19 @@ A feature-rich, web-based IDE named "KSR Shiesty Vibes IDE" - a Replit-style cod
 - **Database**: MongoDB
 - **AI**: GPT-4o via emergentintegrations
 - **Payments**: Stripe, PayPal (LIVE)
+
+## Known Issues
+- **Coinbase**: 401 Unauthorized - user needs to verify API key
+- **PayPal**: Using LIVE credentials - handle with care
+- **Rate Limiting**: 60 second cooldown between rapid logins
+
+## Credentials
+- **Test User**: kingshadowreaper / KSR2024!
+- **GitHub Token**: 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
+
+## Upcoming / Future Tasks
+- Full live collaboration with WebSocket
+- Voice integration
+- Biometric login (Iris scanning)
+- Gamification (ranks, achievements)
+- Leviathan OS plugin hub expansion

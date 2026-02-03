@@ -349,6 +349,27 @@ app.include_router(api_router)
 @app.on_event("startup")
 async def startup_event():
     logger.info("🚀 KSR Shiesty Vibes IDE API starting...")
+    
+    # Auto-bootstrap: Create default admin if no users exist
+    try:
+        user_count = await users_collection.count_documents({})
+        if user_count == 0:
+            from models import User
+            from auth import get_password_hash
+            
+            admin_user = User(
+                username="kingshadowreaper",
+                password_hash=get_password_hash("KSR2024!")
+            )
+            user_dict = admin_user.dict()
+            user_dict["is_admin"] = True
+            await users_collection.insert_one(user_dict)
+            logger.info("✅ Auto-bootstrap: Admin user 'kingshadowreaper' created")
+        else:
+            logger.info(f"✅ Found {user_count} existing users - skipping bootstrap")
+    except Exception as e:
+        logger.warning(f"⚠️ Bootstrap check failed: {e}")
+    
     asyncio.create_task(keep_alive.keep_alive_loop())
     logger.info("✅ Keep-alive worker started")
     logger.info("✅ Application startup complete")

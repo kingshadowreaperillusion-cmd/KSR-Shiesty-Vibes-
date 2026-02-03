@@ -320,7 +320,7 @@ Connect your own AI service (Leviathan OS) right after login:
 ## App Hub/Launcher (Feb 3, 2026) ✅
 - [x] **App Hub Backend** - Complete marketplace API with app listings, categories, purchases
 - [x] **Stripe Integration** - Checkout sessions for paid tiers, webhook support
-- [x] **PayPal Integration** - Order creation and capture via REST API (sandbox)
+- [x] **PayPal Integration** - Order creation and capture via REST API (live)
 - [x] **Coinbase Commerce** - Charge creation (requires valid API key from user)
 - [x] **Free Tier Support** - Auto-purchase for $0 tiers
 - [x] **App Hub Frontend** - Full UI with categories, search, filtering, app details, payment dialogs
@@ -334,6 +334,27 @@ Connect your own AI service (Leviathan OS) right after login:
 - `POST /api/hub/payments/stripe/checkout` - Create Stripe checkout
 - `POST /api/hub/payments/paypal/create-order` - Create PayPal order
 - `POST /api/hub/payments/coinbase/create-charge` - Create crypto charge
+
+## Advanced Autonomous Agent (Feb 3, 2026) ✅
+- [x] **Multi-Phase Workflow** - Discovery → Clarification → Architecture → Planning → Confirmation → Execution
+- [x] **Thorough Clarifying Questions** - 8+ questions covering functionality, tech stack, data model, UI preferences
+- [x] **Systems Design Thinking** - AI generates professional architecture with file structure
+- [x] **20-Year Experience Mode** - Professional coding standards and best practices
+- [x] **Real Code Generation** - Generates production-ready code using GPT-4o
+- [x] **Dual Agent UI** - "Pro" (advanced) and "Quick" (simple) agent tabs
+
+### Advanced Agent API Endpoints:
+- `POST /api/ai/agent/v2/chat` - Main agent chat endpoint
+- `POST /api/ai/agent/v2/execute` - Continue execution plan
+- `GET /api/ai/agent/v2/session/{id}` - Get session status
+- `POST /api/ai/agent/v2/reset` - Reset session
+- `GET /api/ai/agent/v2/llm-providers` - Get LLM provider info
+
+## Session Validation Fix (Feb 3, 2026) ✅
+- [x] Token validation on app startup
+- [x] Cache prevention headers
+- [x] Clear session button with hard refresh
+- [x] Potential bug noted for monitoring
 
 ## Backlog / Future
 - [ ] **End-to-end GitHub sync testing (P2)** - Test with real PAT

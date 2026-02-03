@@ -44,7 +44,7 @@ class File(BaseModel):
 
 class FileCreate(BaseModel):
     name: str
-    type: str
+    type: str = "file"  # Default to file
     content: Optional[str] = None
 
 class FileUpdate(BaseModel):

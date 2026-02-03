@@ -367,13 +367,28 @@ Connect your own AI service (Leviathan OS) right after login:
   - Tracks tech stack, file structure, and user patterns
   - Suggests connections between related projects
   - Enables systems-level thinking across app ecosystem
+- [x] **Project Timeline View**
+  - Visual timeline of all projects grouped by month
+  - Grid and Connections view modes
+  - Filter by recent/connected projects
+  - Click to open project details and navigate to editor
+- [x] **Smooth UI Animations**
+  - Fluid fadeInUp animations on project cards
+  - Card hover lift effects
+  - Dialog fade-in animations
+  - Progress bar shimmer effects
+  - Button hover transforms
 
-### OmniUI/Collab API Endpoints:
+### OmniUI/Collab/Timeline API Endpoints:
 - `POST /api/memory/record` - Record new project in memory
 - `GET /api/memory/history` - Get user's project history
 - `POST /api/memory/context` - Get rich context for agent
 - `GET /api/memory/related` - Find related projects
 - `POST /api/memory/connect` - Link projects together
+- `GET /api/omniui/themes` - Get available themes
+- `GET/POST /api/omniui/config` - User theme config
+- `POST /api/collab/session/create` - Create collab session
+- `GET /api/collab/layouts` - Get layout options
 
 ## Session Validation Fix (Feb 3, 2026) ✅
 - [x] Token validation on app startup

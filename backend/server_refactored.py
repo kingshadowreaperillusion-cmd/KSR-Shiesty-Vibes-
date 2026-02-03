@@ -106,6 +106,136 @@ api_router.include_router(github_router)
 # Note: collaboration and omniui routes need to be added 
 # directly since they use module-level functions
 
+# ============= Collaboration Endpoints =============
+
+@api_router.post("/collab/session/create")
+async def create_collab_session(data: dict, current_user: dict = Depends(get_current_user)):
+    """Create a new collaboration session"""
+    result = collaboration.create_session(
+        owner_id=current_user["id"],
+        project_id=data.get("project_id", "")
+    )
+    return {"success": True, "session": result}
+
+
+@api_router.post("/collab/invite/create")
+async def create_collab_invite(data: dict, current_user: dict = Depends(get_current_user)):
+    """Create an invite link for collaboration"""
+    result = collaboration.create_invite_link(
+        session_id=data.get("session_id"),
+        owner_id=current_user["id"]
+    )
+    return result
+
+
+@api_router.post("/collab/join/{invite_code}")
+async def join_collab_session(invite_code: str, current_user: dict = Depends(get_current_user)):
+    """Join a collaboration session"""
+    result = collaboration.join_session_with_invite(
+        invite_code=invite_code,
+        user_info={"user_id": current_user["id"], "username": current_user.get("username", "Guest")}
+    )
+    return result
+
+
+@api_router.post("/collab/invite-ai")
+async def invite_ai_to_collab(data: dict, current_user: dict = Depends(get_current_user)):
+    """Invite an AI collaborator"""
+    result = collaboration.invite_ai_collaborator(
+        session_id=data.get("session_id"),
+        owner_id=current_user["id"],
+        ai_name=data.get("ai_type", "dooski")
+    )
+    return result
+
+
+@api_router.post("/collab/kick")
+async def kick_from_collab(data: dict, current_user: dict = Depends(get_current_user)):
+    """Kick a participant"""
+    result = collaboration.kick_participant(
+        session_id=data.get("session_id"),
+        owner_id=current_user["id"],
+        participant_id=data.get("participant_id")
+    )
+    return result
+
+
+@api_router.get("/collab/session/{session_id}")
+async def get_collab_session(session_id: str, current_user: dict = Depends(get_current_user)):
+    """Get collaboration session details"""
+    result = collaboration.get_session(session_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return {"success": True, "session": result}
+
+
+@api_router.get("/collab/ai-collaborators")
+async def get_ai_collaborators():
+    """Get available AI collaborators"""
+    return collaboration.get_available_ai_collaborators()
+
+
+@api_router.get("/collab/layouts")
+async def get_collab_layouts():
+    """Get available layouts"""
+    return {"layouts": ["single", "split_2", "split_3", "split_4"]}
+
+
+# ============= OmniUI Endpoints =============
+
+@api_router.get("/omniui/themes")
+async def get_omniui_themes():
+    """Get available UI themes"""
+    return omniui.get_available_themes()
+
+
+@api_router.get("/omniui/theme/{theme_name}")
+async def get_omniui_theme(theme_name: str):
+    """Get specific theme"""
+    theme = omniui.get_theme(theme_name)
+    if not theme:
+        raise HTTPException(status_code=404, detail="Theme not found")
+    return {"theme": theme}
+
+
+@api_router.get("/omniui/config")
+async def get_omniui_config(current_user: dict = Depends(get_current_user)):
+    """Get user's UI config"""
+    config = omniui.get_user_ui_config(current_user["id"])
+    return {"success": True, "config": config}
+
+
+@api_router.post("/omniui/config")
+async def save_omniui_config(data: dict, current_user: dict = Depends(get_current_user)):
+    """Save user's UI config"""
+    result = omniui.save_user_ui_config(current_user["id"], data.get("config", {}))
+    return result
+
+
+@api_router.post("/omniui/apply-theme")
+async def apply_omniui_theme(data: dict, current_user: dict = Depends(get_current_user)):
+    """Apply a theme"""
+    result = omniui.apply_theme(
+        user_id=current_user["id"],
+        theme_name=data.get("theme_name"),
+        customizations=data.get("customizations")
+    )
+    return result
+
+
+@api_router.post("/omniui/generate")
+async def generate_omniui_config(data: dict, current_user: dict = Depends(get_current_user)):
+    """Generate UI config using AI"""
+    result = omniui.generate_ui_from_description(data.get("prompt", ""))
+    return result
+
+
+@api_router.get("/omniui/setup-wizard")
+async def get_omniui_wizard():
+    """Get setup wizard prompts"""
+    return omniui.get_first_time_setup_prompts()
+
+
 # ============= Core Endpoints =============
 
 @api_router.post("/execute", response_model=ExecutionResult)

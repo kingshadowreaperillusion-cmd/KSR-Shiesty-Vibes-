@@ -553,7 +553,8 @@ Consider how this might integrate with other systems in a larger ecosystem."""
                 session_id=f"{session['id']}_arch"
             )
             
-            arch_text = arch_response.get("message", "")
+            # Response can have 'message' or 'response' key
+            arch_text = arch_response.get("message") or arch_response.get("response", "")
             arch_json = self._extract_json(arch_text)
             
             if arch_json:

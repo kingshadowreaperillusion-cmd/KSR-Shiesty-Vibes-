@@ -336,9 +336,11 @@ async def create_paypal_order(
         auth_string = base64.b64encode(f"{paypal_client_id}:{paypal_secret}".encode()).decode()
         
         async with httpx.AsyncClient() as client:
-            # Get access token
+            # Get access token - use sandbox for test credentials
+            paypal_base_url = "https://api-m.sandbox.paypal.com"  # Sandbox URL
+            
             token_response = await client.post(
-                "https://api-m.paypal.com/v1/oauth2/token",
+                f"{paypal_base_url}/v1/oauth2/token",
                 headers={
                     "Authorization": f"Basic {auth_string}",
                     "Content-Type": "application/x-www-form-urlencoded"
@@ -440,9 +442,11 @@ async def capture_paypal_order(
         auth_string = base64.b64encode(f"{paypal_client_id}:{paypal_secret}".encode()).decode()
         
         async with httpx.AsyncClient() as client:
-            # Get access token
+            # Get access token - use sandbox for test credentials
+            paypal_base_url = "https://api-m.sandbox.paypal.com"  # Sandbox URL
+            
             token_response = await client.post(
-                "https://api-m.paypal.com/v1/oauth2/token",
+                f"{paypal_base_url}/v1/oauth2/token",
                 headers={
                     "Authorization": f"Basic {auth_string}",
                     "Content-Type": "application/x-www-form-urlencoded"

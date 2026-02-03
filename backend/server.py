@@ -70,6 +70,11 @@ init_project_routes(projects_collection, db)
 init_security_routes(security_service, file_scanner)
 init_chat_routes(chat_service, file_scanner, security_service)
 
+# Initialize Autonomous Agent
+from routes.ai_routes import init_autonomous_agent
+from ai_service import get_ai_response
+init_autonomous_agent(get_ai_response, db)
+
 # ============= FastAPI App Setup =============
 
 app = FastAPI(

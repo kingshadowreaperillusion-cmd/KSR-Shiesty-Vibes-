@@ -193,28 +193,23 @@ class AutonomousAgent:
     
     def select_template(self, answers: Dict, message: str) -> str:
         """Select best project template based on answers and message"""
-        message_lower = message.lower()
+        # Combine original message with all answers for better matching
+        all_text = message.lower()
+        for key, value in answers.items():
+            if isinstance(value, str):
+                all_text += " " + value.lower()
         
-        # Check for specific keywords
-        if any(kw in message_lower for kw in ["game", "play", "interactive"]):
+        # Check for specific keywords with priority
+        if any(kw in all_text for kw in ["game", "play", "snake", "tetris", "pong", "arcade"]):
             return "game"
-        if any(kw in message_lower for kw in ["api", "server", "backend", "rest"]):
+        if any(kw in all_text for kw in ["api", "server", "backend", "rest", "endpoint"]):
             return "api_server"
-        if any(kw in message_lower for kw in ["react", "component", "ui"]):
+        if any(kw in all_text for kw in ["react", "component", "jsx", "hooks"]):
             return "react_app"
-        if any(kw in message_lower for kw in ["cli", "command", "terminal", "script"]):
+        if any(kw in all_text for kw in ["cli", "command", "terminal", "script", "automation"]):
             return "cli_tool"
-        if any(kw in message_lower for kw in ["python", "data", "analysis"]):
+        if any(kw in all_text for kw in ["python", "data", "analysis", "pandas", "numpy"]):
             return "python_script"
-        
-        # Check answers
-        type_answer = answers.get("project_type", "").lower()
-        if "game" in type_answer:
-            return "game"
-        if "api" in type_answer or "server" in type_answer:
-            return "api_server"
-        if "react" in type_answer:
-            return "react_app"
         
         # Default to web app
         return "web_app"

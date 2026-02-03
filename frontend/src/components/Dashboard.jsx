@@ -476,6 +476,15 @@ const Dashboard = () => {
         onClose={() => setShowAPIModal(false)}
         onSkip={() => setShowAPIModal(false)}
       />
+
+      {/* Project Timeline Modal */}
+      <ProjectTimeline
+        isOpen={showTimeline}
+        onClose={() => setShowTimeline(false)}
+        onProjectSelect={(project) => {
+          navigate(`/editor/${project.id}`);
+        }}
+      />
     </div>
   );
 };

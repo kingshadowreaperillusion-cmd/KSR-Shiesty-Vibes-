@@ -257,11 +257,11 @@ class TestAITeamAdvanced:
         else:
             pytest.skip("Authentication failed - skipping authenticated tests")
     
-    def test_get_team_config(self, auth_headers):
+    def test_get_team_config(self):
         """Test GET /api/ai/team-config"""
         response = requests.get(
             f"{BASE_URL}/api/ai/team-config",
-            headers=auth_headers
+            headers=self.auth_headers
         )
         assert response.status_code == 200
         data = response.json()
@@ -270,11 +270,11 @@ class TestAITeamAdvanced:
         assert "model_pools" in data
         assert "specialists" in data
     
-    def test_get_user_preferences(self, auth_headers):
+    def test_get_user_preferences(self):
         """Test GET /api/ai/preferences"""
         response = requests.get(
             f"{BASE_URL}/api/ai/preferences",
-            headers=auth_headers
+            headers=self.auth_headers
         )
         assert response.status_code == 200
         data = response.json()
@@ -282,11 +282,11 @@ class TestAITeamAdvanced:
         assert "preferences" in data
         assert "available_options" in data
     
-    def test_get_user_analytics(self, auth_headers):
+    def test_get_user_analytics(self):
         """Test GET /api/ai/user-analytics"""
         response = requests.get(
             f"{BASE_URL}/api/ai/user-analytics",
-            headers=auth_headers
+            headers=self.auth_headers
         )
         assert response.status_code == 200
         data = response.json()
@@ -298,8 +298,8 @@ class TestAITeamAdvanced:
 class TestOrchestration:
     """Multi-agent orchestration tests - requires authentication"""
     
-    @pytest.fixture
-    def auth_headers(self):
+    @pytest.fixture(autouse=True)
+    def setup_auth(self):
         """Get headers with auth token"""
         response = requests.post(
             f"{BASE_URL}/api/auth/login",
@@ -307,17 +307,18 @@ class TestOrchestration:
         )
         if response.status_code == 200:
             token = response.json().get("access_token")
-            return {
+            self.auth_headers = {
                 "Authorization": f"Bearer {token}",
                 "Content-Type": "application/json"
             }
-        pytest.skip("Authentication failed - skipping authenticated tests")
+        else:
+            pytest.skip("Authentication failed - skipping authenticated tests")
     
-    def test_detect_orchestration_need(self, auth_headers):
+    def test_detect_orchestration_need(self):
         """Test POST /api/ai/orchestrate/detect"""
         response = requests.post(
             f"{BASE_URL}/api/ai/orchestrate/detect",
-            headers=auth_headers,
+            headers=self.auth_headers,
             json={"task": "Build a complete user authentication system with login, registration, and password reset"}
         )
         assert response.status_code == 200
@@ -325,11 +326,11 @@ class TestOrchestration:
         assert data["success"] == True
         assert "detection" in data
     
-    def test_start_orchestration(self, auth_headers):
+    def test_start_orchestration(self):
         """Test POST /api/ai/orchestrate/start"""
         response = requests.post(
             f"{BASE_URL}/api/ai/orchestrate/start",
-            headers=auth_headers,
+            headers=self.auth_headers,
             json={
                 "pattern": "full_feature",
                 "task": "Create a simple todo list component"

@@ -407,7 +407,7 @@ class IPBlocker:
         }
         
         # Persist to database
-        if self._db:
+        if self._db is not None:
             try:
                 await self._db.banned_ips.update_one(
                     {"ip": ip},
@@ -450,7 +450,7 @@ class IPBlocker:
             del self.blocked_ips[ip]
             
             # Remove from database
-            if self._db:
+            if self._db is not None:
                 try:
                     await self._db.banned_ips.update_one(
                         {"ip": ip},

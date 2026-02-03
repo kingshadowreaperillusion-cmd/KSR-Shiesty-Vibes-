@@ -275,7 +275,6 @@ Connect your own AI service (Leviathan OS) right after login:
 ## Backlog / Future
 - [ ] **App Hub/Launcher (P1)** - Central gateway to all apps with unified auth
 - [ ] **End-to-end GitHub sync testing (P2)** - Test with real PAT
-- [ ] **Refactor Editor.jsx (P1)** - Break down 600+ line component
 - [ ] Live Collaboration (N64 split-screen, invite links, sync controls)
 - [ ] OmniUI (AI-powered UI customization wizard)
 - [ ] Voice commands integration

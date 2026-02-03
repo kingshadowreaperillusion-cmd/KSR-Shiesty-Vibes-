@@ -63,7 +63,7 @@ const Login = ({ onLogin }) => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md bg-slate-900 border-slate-700">
+      <Card className="w-full max-w-md bg-slate-900 border-slate-700" data-testid="login-form">
         <CardHeader className="space-y-3">
           <div className="flex items-center justify-center">
             <Code2 className="h-12 w-12 text-blue-400" />

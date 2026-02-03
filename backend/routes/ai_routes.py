@@ -19,7 +19,17 @@ from ai_team_advanced import (
     MODEL_POOLS,
     SPECIALIST_POOLS
 )
-from ai_orchestration import orchestration_manager
+from ai_orchestration import (
+    orchestration_engine,
+    code_review_engine,
+    detect_orchestration_need,
+    start_orchestration,
+    get_orchestration_step,
+    complete_orchestration_step,
+    get_orchestration_summary,
+    review_code as run_code_review,
+    get_available_patterns
+)
 
 router = APIRouter(prefix="/ai", tags=["AI Team"])
 

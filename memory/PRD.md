@@ -19,21 +19,52 @@ A feature-rich, web-based IDE named "KSR Shiesty Vibes IDE" - a Replit-style cod
 - **King Shadow Reaper** 👑 - Architect (strategic planning)
 - **Emperor Reaperus Prime** 💀 - Supreme Orchestrator (coordinates all)
 
-### 3. AI Team Panel
-Dedicated right sidebar panel with 3-stacked layout:
-- **TOP**: Live Code Preview + Activity Log
-- **MIDDLE**: Chat history with AI agents
-- **BOTTOM**: User input with file type selection
+### 3. AI Panel - 3 Tabs
+**Agent Tab (Default)** - Autonomous Agent
+- Intent classification from natural language
+- Asks clarifying questions before acting
+- Creates execution plans with multiple steps
+- Auto-generates code and creates files
+- Supports: "Build me a game", "Create a todo app", etc.
 
-Features:
-- Dropdown + Tab-based agent selection
-- Smart Routing "Auto" mode (🧠)
-- "AI Recommends" or "I Choose" file type modes
-- Apply code to editor / Create new file actions
-- Quick action buttons (Explain, Fix bugs, Optimize)
-- Collapsible panel with quick-access icons
+**Team Tab** - AI Team Chat
+- Chat with individual AI agents
+- Smart routing "Auto" mode
+- Code review and orchestration panels
 
-### 4. Personal API Connection
+**Chat Tab** - Persistent Chat
+- File uploads with security scanning
+- Conversation history saved to MongoDB
+
+### 4. Phase 6: Autonomous Agent (NEW)
+- **Intent Classification** - Detects: create_project, add_feature, fix_bug, refactor, explain, creative
+- **Clarifying Questions** - Asks up to 3 questions to understand user intent
+- **Project Templates** - web_app, react_app, python_script, api_server, game, cli_tool
+- **Execution Plans** - Multi-step plans with create_project, generate_code, create_file
+- **GPT Code Generation** - Uses Dooski to generate real code
+- **Session Management** - Tracks state across conversation
+
+### 5. Security System
+**Brute Force Protection**
+- Account lockout after 5 failed attempts (15 min)
+- IP block after 20 failed attempts (1 hour)
+- Rate limiting: 10 auth requests/min per IP
+
+**Auto-Ban System** (NEW)
+- SQL Injection/XSS detection → 7 day ban
+- Brute force attack → 3 day ban
+- Rate limit abuse → 24 hour ban
+- Security scanner detection → 30 day ban
+- Repeat offenders → PERMANENT ban
+- Persistent bans stored in MongoDB
+
+**Security Dashboard**
+- Real-time Security HUD in editor header
+- Full dashboard at /security route
+- View/manage banned IPs
+- Threat activity logs
+
+### 6. Personal API Connection
 Connect your own AI service (Leviathan OS) right after login:
 - Modal appears on first login (can skip)
 - "Connect API" button always available in Dashboard header

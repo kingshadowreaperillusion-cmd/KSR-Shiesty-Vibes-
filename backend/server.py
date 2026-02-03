@@ -26,6 +26,7 @@ from github_service import create_github_service
 from ai_service import get_ai_response, get_ai_personalities
 from security_service import security_service
 from security_middleware import SecurityMiddleware
+from chat_service import ChatService, file_scanner
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')

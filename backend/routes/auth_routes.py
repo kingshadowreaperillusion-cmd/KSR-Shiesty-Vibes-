@@ -35,6 +35,20 @@ def init_auth_routes(users_coll, auth_svc, security_svc, whitelist_enabled=True)
 @router.post("/register", response_model=Token)
 async def register(user_data: UserCreate, request: Request):
     """Register a new user (requires invite code if whitelist enabled)"""
+    client_ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "unknown")
+    if "," in client_ip:
+        client_ip = client_ip.split(",")[0].strip()
+    
+    # Check IP block for registration abuse
+    if security_service:
+        ip_blocked, remaining = security_service.brute_force.is_ip_blocked(client_ip)
+        if ip_blocked:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Too many requests from this IP. Try again in {remaining} seconds.",
+                headers={"Retry-After": str(remaining)}
+            )
+    
     invite_code = user_data.invite_code if hasattr(user_data, "invite_code") else None
     
     # Check whitelist

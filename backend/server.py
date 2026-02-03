@@ -108,6 +108,7 @@ api_router.include_router(ai_router)
 api_router.include_router(security_router)
 api_router.include_router(chat_router)
 api_router.include_router(github_router)
+api_router.include_router(app_hub_router)
 
 # Note: collaboration and omniui routes need to be added 
 # directly since they use module-level functions

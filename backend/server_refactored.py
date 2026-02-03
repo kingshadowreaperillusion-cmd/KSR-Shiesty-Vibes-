@@ -346,22 +346,16 @@ app.include_router(api_router)
 
 # ============= Startup & Shutdown Events =============
 
-keep_alive_task = None
-
 @app.on_event("startup")
 async def startup_event():
-    global keep_alive_task
     logger.info("🚀 KSR Shiesty Vibes IDE API starting...")
-    keep_alive_task = asyncio.create_task(keep_alive_worker.start())
+    asyncio.create_task(keep_alive.keep_alive_loop())
     logger.info("✅ Keep-alive worker started")
     logger.info("✅ Application startup complete")
 
 
 @app.on_event("shutdown")
 async def shutdown_event():
-    global keep_alive_task
-    if keep_alive_task:
-        keep_alive_task.cancel()
     logger.info("👋 KSR Shiesty Vibes IDE API shutting down...")
 
 

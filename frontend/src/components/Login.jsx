@@ -156,8 +156,15 @@ const Login = ({ onLogin }) => {
             <button
               type="button"
               onClick={() => {
+                // Clear all localStorage data
                 localStorage.clear();
-                toast.success('Session cleared! You can now login fresh.');
+                // Clear sessionStorage too
+                sessionStorage.clear();
+                toast.success('Session cleared! Refreshing page...');
+                // Force a hard reload to clear any cached state
+                setTimeout(() => {
+                  window.location.reload(true);
+                }, 500);
               }}
               className="text-xs text-slate-500 hover:text-slate-400 transition-colors"
             >

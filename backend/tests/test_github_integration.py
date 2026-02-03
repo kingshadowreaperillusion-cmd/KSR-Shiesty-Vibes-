@@ -18,14 +18,14 @@ GITHUB_TOKEN = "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"
 class TestGitHubIntegration:
     """GitHub Integration endpoint tests"""
     
-    @pytest.fixture(autouse=True)
-    def setup(self):
-        """Setup test session with authentication"""
-        self.session = requests.Session()
-        self.session.headers.update({"Content-Type": "application/json"})
+    @classmethod
+    def setup_class(cls):
+        """Setup test session with authentication - runs once per class"""
+        cls.session = requests.Session()
+        cls.session.headers.update({"Content-Type": "application/json"})
         
         # Login to get auth token
-        login_response = self.session.post(
+        login_response = cls.session.post(
             f"{BASE_URL}/api/auth/login",
             json={"username": TEST_USERNAME, "password": TEST_PASSWORD}
         )
@@ -34,10 +34,18 @@ class TestGitHubIntegration:
             data = login_response.json()
             # API returns access_token, not token
             token = data.get("access_token") or data.get("token")
-            self.session.headers.update({"Authorization": f"Bearer {token}"})
-            self.auth_token = token
+            cls.session.headers.update({"Authorization": f"Bearer {token}"})
+            cls.auth_token = token
+            cls.auth_success = True
         else:
-            pytest.skip(f"Login failed with status {login_response.status_code}")
+            cls.auth_success = False
+            cls.auth_error = f"Login failed with status {login_response.status_code}: {login_response.text}"
+    
+    @pytest.fixture(autouse=True)
+    def check_auth(self):
+        """Check if auth was successful before each test"""
+        if not getattr(self.__class__, 'auth_success', False):
+            pytest.skip(getattr(self.__class__, 'auth_error', 'Authentication failed'))
     
     def test_01_login_success(self):
         """Test login works with provided credentials"""

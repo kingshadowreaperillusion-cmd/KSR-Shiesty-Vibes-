@@ -115,16 +115,12 @@ const AppHub = () => {
           window.location.href = result.checkout_url;
         }
       } else if (method === 'paypal') {
-        const result = await hubAPI.createPayPalOrder(app.id, tier.id);
-        // For PayPal, we'd typically use the PayPal SDK in production
-        // For now, simulate completion for demo
-        toast.info('PayPal integration ready. In production, this opens PayPal checkout.');
-        if (result.order_id) {
-          // Simulate capture for demo
-          await hubAPI.capturePayPalOrder(result.order_id, `demo_${Date.now()}`);
-          toast.success('Purchase complete!');
-          loadMyPurchases();
-          setPaymentDialogOpen(false);
+        const result = await hubAPI.createPayPalOrder(app.id, tier.id, originUrl);
+        if (result.approval_url) {
+          // Redirect to PayPal for approval
+          window.location.href = result.approval_url;
+        } else {
+          toast.error('Failed to create PayPal order');
         }
       } else if (method === 'coinbase') {
         const result = await hubAPI.createCoinbaseCharge(app.id, tier.id, originUrl);

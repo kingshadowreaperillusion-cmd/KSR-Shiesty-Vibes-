@@ -49,7 +49,8 @@ class TestGitHubIntegration:
         
         assert response.status_code == 200, f"Login failed: {response.text}"
         data = response.json()
-        assert "token" in data, "No token in response"
+        # API returns access_token, not token
+        assert "access_token" in data or "token" in data, "No token in response"
         assert "user" in data, "No user in response"
         print(f"✓ Login successful for user: {data['user'].get('username')}")
     

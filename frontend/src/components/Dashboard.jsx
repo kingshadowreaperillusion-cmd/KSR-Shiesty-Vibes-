@@ -202,6 +202,15 @@ const Dashboard = () => {
             <span className="text-sm text-slate-400">Your Elite AI Coding Environment</span>
           </div>
           <div className="flex items-center space-x-3">
+            {/* GitHub Integration */}
+            <GitHubIntegration 
+              onProjectImported={(project) => {
+                loadProjects();
+                if (project?.id) {
+                  navigate(`/editor/${project.id}`);
+                }
+              }}
+            />
             {/* API Connection Button */}
             <Button
               variant="ghost"

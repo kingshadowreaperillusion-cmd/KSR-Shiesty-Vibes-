@@ -459,7 +459,7 @@ async def capture_paypal_order(
             
             # Capture order
             capture_response = await client.post(
-                f"https://api-m.paypal.com/v2/checkout/orders/{order_id}/capture",
+                f"{paypal_base_url}/v2/checkout/orders/{order_id}/capture",
                 headers={
                     "Authorization": f"Bearer {access_token}",
                     "Content-Type": "application/json"

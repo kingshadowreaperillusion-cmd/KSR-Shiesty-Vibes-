@@ -400,8 +400,8 @@ Be thorough but practical. Focus on what's actually needed."""
                 session_id=f"{session['id']}_intent"
             )
             
-            # Parse the intent
-            intent_text = intent_response.get("message", "")
+            # Response can have 'message' or 'response' key
+            intent_text = intent_response.get("message") or intent_response.get("response", "")
             intent_json = self._extract_json(intent_text)
             
             if intent_json:

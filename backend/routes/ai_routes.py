@@ -540,3 +540,116 @@ IMPORTANT:
         logger.error(f"Code generation failed: {e}")
         raise HTTPException(status_code=500, detail=f"Code generation failed: {str(e)}")
 
+
+
+# ============= Advanced Autonomous Agent Endpoints =============
+
+@router.post("/agent/v2/chat")
+async def advanced_agent_chat(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Advanced autonomous agent with multi-LLM support and professional workflow.
+    
+    Features:
+    - Thorough clarifying questions
+    - Systems design thinking
+    - Professional architecture planning
+    - Multi-step execution with file creation
+    """
+    agent = get_advanced_agent()
+    if agent is None:
+        raise HTTPException(status_code=500, detail="Advanced agent not initialized")
+    
+    message = data.get("message", "")
+    session_id = data.get("session_id")
+    current_code = data.get("current_code")
+    project_id = data.get("project_id")
+    leviathan_token = data.get("leviathan_token")
+    
+    if not message:
+        raise HTTPException(status_code=400, detail="Message is required")
+    
+    result = await agent.process_message(
+        user_id=current_user["id"],
+        message=message,
+        session_id=session_id,
+        current_code=current_code,
+        project_id=project_id,
+        leviathan_token=leviathan_token
+    )
+    
+    return {"success": True, **result}
+
+
+@router.post("/agent/v2/execute")
+async def advanced_agent_execute(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Continue execution of the advanced agent plan.
+    Called after each step completes to get the next step.
+    """
+    agent = get_advanced_agent()
+    if agent is None:
+        raise HTTPException(status_code=500, detail="Advanced agent not initialized")
+    
+    session_id = data.get("session_id")
+    
+    if not session_id:
+        raise HTTPException(status_code=400, detail="Session ID required")
+    
+    session = agent.get_session(session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    result = await agent._execute_next_step(session)
+    return {"success": True, **result}
+
+
+@router.get("/agent/v2/session/{session_id}")
+async def get_advanced_agent_session(
+    session_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get status of an advanced agent session"""
+    agent = get_advanced_agent()
+    if agent is None:
+        raise HTTPException(status_code=500, detail="Advanced agent not initialized")
+    
+    status = agent.get_session_status(session_id)
+    
+    if "error" in status:
+        raise HTTPException(status_code=404, detail=status["error"])
+    
+    return {"success": True, **status}
+
+
+@router.post("/agent/v2/reset")
+async def reset_advanced_agent_session(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Reset an advanced agent session"""
+    agent = get_advanced_agent()
+    if agent is None:
+        raise HTTPException(status_code=500, detail="Advanced agent not initialized")
+    
+    session_id = data.get("session_id")
+    if not session_id:
+        raise HTTPException(status_code=400, detail="Session ID required")
+    
+    success = agent.reset_session(session_id)
+    return {"success": success, "message": "Session reset" if success else "Session not found"}
+
+
+@router.get("/agent/v2/llm-providers")
+async def get_llm_providers():
+    """Get available LLM providers and their strengths"""
+    from advanced_autonomous_agent import LLM_PROVIDERS
+    return {
+        "success": True,
+        "providers": LLM_PROVIDERS
+    }

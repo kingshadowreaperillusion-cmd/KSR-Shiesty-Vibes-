@@ -41,9 +41,12 @@ class SecurityMiddleware(BaseHTTPMiddleware):
             response = await call_next(request)
             return response
         
-        # Get request body for POST/PUT/PATCH
+        # Check if endpoint handles its own body scanning
+        skip_body_scan = any(endpoint.startswith(skip) for skip in self.SKIP_BODY_SCAN_ENDPOINTS)
+        
+        # Get request body for POST/PUT/PATCH (unless skipping body scan)
         body = ""
-        if method in ["POST", "PUT", "PATCH"]:
+        if method in ["POST", "PUT", "PATCH"] and not skip_body_scan:
             try:
                 body_bytes = await request.body()
                 body = body_bytes.decode("utf-8")

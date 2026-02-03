@@ -200,7 +200,7 @@ const AdvancedAgentPanel = ({
         session_id: sessionId
       });
       
-      handleAgentResponse(response.data);
+      await handleAgentResponse(response.data);
     } catch (error) {
       console.error('Execution error:', error);
       addMessage('agent', `Execution error: ${error.message}`, 'error');

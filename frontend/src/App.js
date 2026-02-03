@@ -4,6 +4,7 @@ import './App.css';
 import Dashboard from './components/Dashboard';
 import Editor from './components/Editor';
 import Login from './components/Login';
+import SecurityDashboard from './components/SecurityDashboard';
 import { Toaster } from 'sonner';
 import { CommandProvider, useCommandHandler } from './components/CommandHandler';
 import CommandBox from './components/CommandBox';
@@ -37,6 +38,10 @@ function AppRoutes({ user, onLogin, onLogout }) {
         <Route
           path="/editor/:projectId"
           element={user ? <Editor user={user} /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/security"
+          element={user ? <SecurityDashboard /> : <Navigate to="/login" />}
         />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>

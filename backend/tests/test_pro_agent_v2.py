@@ -20,7 +20,9 @@ def auth_headers():
         json={"username": "kingshadowreaper", "password": "KSR2024!"}
     )
     assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-    token = login_response.json().get("token")
+    # Token is returned as 'access_token' not 'token'
+    token = login_response.json().get("access_token")
+    assert token, f"No access_token in response: {login_response.json()}"
     return {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json"

@@ -260,7 +260,23 @@ def get_security_alert_email_html(username: str, alert_type: str, details: Dict)
     """
 
 
-def get_invite_email_html(inviter: str, invite_link: str) -> str:
+def get_invite_email_html(inviter: str, invite_link: str, invite_code: str = None) -> str:
+    code_section = ""
+    if invite_code:
+        code_section = f"""
+                                <table width="100%" style="background-color: #1e293b; border-radius: 8px; margin: 20px 0;">
+                                    <tr>
+                                        <td style="padding: 20px; text-align: center;">
+                                            <p style="color: #94a3b8; font-size: 12px; margin: 0 0 8px 0;">YOUR INVITE CODE</p>
+                                            <p style="color: #a855f7; font-size: 24px; font-family: monospace; font-weight: bold; margin: 0; letter-spacing: 2px;">
+                                                {invite_code}
+                                            </p>
+                                            <p style="color: #64748b; font-size: 11px; margin: 8px 0 0 0;">Copy this code to register manually</p>
+                                        </td>
+                                    </tr>
+                                </table>
+        """
+    
     return f"""
     <!DOCTYPE html>
     <html>
@@ -282,7 +298,7 @@ def get_invite_email_html(inviter: str, invite_link: str) -> str:
                         <tr>
                             <td style="padding: 0 40px 40px;">
                                 <h2 style="color: #f1f5f9; font-size: 22px; margin: 0 0 20px 0;">Welcome to the Shadow Citadel</h2>
-                                <p style="color: #cbd5e1; font-size: 16px; line-height: 1.6; margin: 0 0 30px 0;">
+                                <p style="color: #cbd5e1; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
                                     <strong style="color: #a855f7;">{inviter}</strong> has invited you to join {APP_NAME} - an elite AI-powered development environment.
                                 </p>
                                 <table cellpadding="0" cellspacing="0" style="margin: 0 auto;">
@@ -294,6 +310,7 @@ def get_invite_email_html(inviter: str, invite_link: str) -> str:
                                         </td>
                                     </tr>
                                 </table>
+                                {code_section}
                                 <p style="color: #64748b; font-size: 13px; margin: 30px 0 0 0;">
                                     This invite expires in 7 days. Access is exclusive and by invitation only.
                                 </p>

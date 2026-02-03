@@ -1,0 +1,367 @@
+"""
+Authentication Routes - All auth-related endpoints
+Includes: register, login, email verification, password reset, PIN, passkeys, invites, whitelist
+"""
+
+from fastapi import APIRouter, HTTPException, Depends, status, Request
+from datetime import datetime
+import logging
+
+from models import UserCreate, UserLogin, UserResponse, Token, User
+from auth import get_password_hash, verify_password, create_access_token, get_current_user
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+# These will be injected from main server
+users_collection = None
+auth_service = None
+security_service = None
+WHITELIST_ENABLED = True
+
+
+def init_auth_routes(users_coll, auth_svc, security_svc, whitelist_enabled=True):
+    """Initialize route dependencies"""
+    global users_collection, auth_service, security_service, WHITELIST_ENABLED
+    users_collection = users_coll
+    auth_service = auth_svc
+    security_service = security_svc
+    WHITELIST_ENABLED = whitelist_enabled
+
+
+# ============= Core Authentication =============
+
+@router.post("/register", response_model=Token)
+async def register(user_data: UserCreate, request: Request):
+    """Register a new user (requires invite code if whitelist enabled)"""
+    invite_code = user_data.invite_code if hasattr(user_data, "invite_code") else None
+    
+    # Check whitelist
+    if WHITELIST_ENABLED:
+        if not invite_code:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Registration requires an invite code. This is a whitelist-only platform."
+            )
+        
+        valid, message = await auth_service.validate_invite_code(invite_code)
+        if not valid:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=message
+            )
+    
+    # Check if username exists
+    existing_user = await users_collection.find_one({"username": user_data.username})
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Username already registered"
+        )
+    
+    # Check if email exists (if provided)
+    email = user_data.email if hasattr(user_data, "email") else None
+    if email:
+        existing_email = await users_collection.find_one({"email": email})
+        if existing_email:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Email already registered"
+            )
+    
+    # Create new user
+    user = User(
+        username=user_data.username,
+        password_hash=get_password_hash(user_data.password)
+    )
+    
+    user_dict = user.dict()
+    if email:
+        user_dict["email"] = email
+        user_dict["email_verified"] = False
+    
+    await users_collection.insert_one(user_dict)
+    
+    # Mark invite code as used
+    if invite_code:
+        await auth_service.use_invite_code(invite_code, user.id)
+    
+    # Send verification email if email provided
+    if email:
+        await auth_service.send_verification_email(user.id, user.username, email)
+    
+    # Create access token
+    access_token = create_access_token(
+        data={"sub": user.id, "username": user.username}
+    )
+    
+    user_response = UserResponse(
+        id=user.id,
+        username=user.username,
+        created_at=user.created_at
+    )
+    
+    return Token(access_token=access_token, user=user_response)
+
+
+@router.post("/login", response_model=Token)
+async def login(credentials: UserLogin, request: Request):
+    """Login user"""
+    client_ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "unknown")
+    
+    user = await users_collection.find_one({"username": credentials.username})
+    
+    if not user or not verify_password(credentials.password, user['password_hash']):
+        # Record failed auth attempt
+        if security_service:
+            security_service.record_auth_attempt(False, client_ip, credentials.username)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password"
+        )
+    
+    # Record successful auth
+    if security_service:
+        security_service.record_auth_attempt(True, client_ip, credentials.username)
+    
+    # Create access token
+    access_token = create_access_token(
+        data={"sub": user['id'], "username": user['username']}
+    )
+    
+    user_response = UserResponse(
+        id=user['id'],
+        username=user['username'],
+        created_at=user['created_at']
+    )
+    
+    return Token(access_token=access_token, user=user_response)
+
+
+@router.get("/me", response_model=UserResponse)
+async def get_me(current_user: dict = Depends(get_current_user)):
+    """Get current user info"""
+    user = await users_collection.find_one({"id": current_user['id']})
+    
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    return UserResponse(
+        id=user['id'],
+        username=user['username'],
+        created_at=user['created_at']
+    )
+
+
+# ============= Email Verification =============
+
+@router.post("/verify-email")
+async def verify_email(data: dict):
+    """Verify email with token"""
+    token = data.get("token")
+    if not token:
+        raise HTTPException(status_code=400, detail="Token required")
+    
+    success, message = await auth_service.verify_email(token)
+    if not success:
+        raise HTTPException(status_code=400, detail=message)
+    
+    return {"success": True, "message": message}
+
+
+@router.post("/forgot-password")
+async def forgot_password(data: dict):
+    """Request password reset email"""
+    email = data.get("email")
+    if not email:
+        raise HTTPException(status_code=400, detail="Email required")
+    
+    result = await auth_service.send_password_reset_email(email)
+    return result
+
+
+@router.post("/reset-password")
+async def reset_password(data: dict):
+    """Reset password with token"""
+    token = data.get("token")
+    new_password = data.get("new_password")
+    
+    if not token or not new_password:
+        raise HTTPException(status_code=400, detail="Token and new password required")
+    
+    if len(new_password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
+    
+    new_hash = get_password_hash(new_password)
+    success, message = await auth_service.reset_password(token, new_hash)
+    
+    if not success:
+        raise HTTPException(status_code=400, detail=message)
+    
+    return {"success": True, "message": message}
+
+
+@router.post("/resend-verification")
+async def resend_verification(current_user: dict = Depends(get_current_user)):
+    """Resend email verification"""
+    user = await users_collection.find_one({"id": current_user['id']}, {"_id": 0})
+    
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    if not user.get("email"):
+        raise HTTPException(status_code=400, detail="No email associated with account")
+    
+    if user.get("email_verified"):
+        return {"success": True, "message": "Email already verified"}
+    
+    result = await auth_service.send_verification_email(user['id'], user['username'], user['email'])
+    return result
+
+
+# ============= PIN Authentication =============
+
+@router.post("/pin/setup")
+async def setup_pin(data: dict, current_user: dict = Depends(get_current_user)):
+    """Set up PIN for account"""
+    pin = data.get("pin")
+    
+    if not pin or len(pin) < 4 or len(pin) > 8:
+        raise HTTPException(status_code=400, detail="PIN must be 4-8 digits")
+    
+    if not pin.isdigit():
+        raise HTTPException(status_code=400, detail="PIN must contain only numbers")
+    
+    result = await auth_service.setup_pin(current_user['id'], pin)
+    return result
+
+
+@router.post("/pin/verify")
+async def verify_pin(data: dict, current_user: dict = Depends(get_current_user)):
+    """Verify PIN for sensitive operations"""
+    pin = data.get("pin")
+    
+    if not pin:
+        raise HTTPException(status_code=400, detail="PIN required")
+    
+    success, message = await auth_service.verify_pin(current_user['id'], pin)
+    
+    if not success:
+        raise HTTPException(status_code=401, detail=message)
+    
+    return {"success": True, "message": message}
+
+
+# ============= WebAuthn/Passkeys =============
+
+@router.post("/passkey/register")
+async def register_passkey(data: dict, current_user: dict = Depends(get_current_user)):
+    """Register a new passkey/WebAuthn credential"""
+    credential_data = {
+        "credential_id": data.get("credential_id"),
+        "public_key": data.get("public_key"),
+        "device_name": data.get("device_name", "Unknown Device")
+    }
+    
+    if not credential_data["credential_id"] or not credential_data["public_key"]:
+        raise HTTPException(status_code=400, detail="Credential ID and public key required")
+    
+    result = await auth_service.register_webauthn_credential(current_user['id'], credential_data)
+    return result
+
+
+@router.get("/passkey/credentials")
+async def get_passkeys(current_user: dict = Depends(get_current_user)):
+    """Get all registered passkeys for user"""
+    credentials = await auth_service.get_user_credentials(current_user['id'])
+    return {"success": True, "credentials": credentials}
+
+
+@router.delete("/passkey/{credential_id}")
+async def delete_passkey(credential_id: str, current_user: dict = Depends(get_current_user)):
+    """Delete a passkey"""
+    success = await auth_service.delete_credential(current_user['id'], credential_id)
+    
+    if not success:
+        raise HTTPException(status_code=404, detail="Credential not found")
+    
+    return {"success": True, "message": "Passkey deleted"}
+
+
+# ============= Invite System =============
+
+@router.post("/invite/generate")
+async def generate_invite_code(data: dict, current_user: dict = Depends(get_current_user)):
+    """Generate an invite code"""
+    max_uses = data.get("max_uses", 1)
+    expires_days = data.get("expires_days", 30)
+    
+    result = await auth_service.generate_invite_code(current_user['id'], max_uses, expires_days)
+    return {"success": True, "invite": result}
+
+
+@router.post("/invite/send-email")
+async def send_email_invite(data: dict, current_user: dict = Depends(get_current_user)):
+    """Send an email invitation"""
+    email = data.get("email")
+    
+    if not email:
+        raise HTTPException(status_code=400, detail="Email required")
+    
+    # Get current user's username
+    user = await users_collection.find_one({"id": current_user['id']}, {"_id": 0})
+    
+    result = await auth_service.send_email_invite(email, user['username'], current_user['id'])
+    
+    if not result.get("success"):
+        raise HTTPException(status_code=500, detail=result.get("error", "Failed to send invite"))
+    
+    return result
+
+
+@router.post("/invite/validate")
+async def validate_invite(data: dict):
+    """Validate an invite code or email invite token"""
+    invite_code = data.get("invite_code")
+    email_token = data.get("email_token")
+    
+    if invite_code:
+        valid, message = await auth_service.validate_invite_code(invite_code)
+        return {"valid": valid, "message": message, "type": "invite_code"}
+    
+    if email_token:
+        valid, message, email = await auth_service.validate_email_invite(email_token)
+        return {"valid": valid, "message": message, "type": "email_invite", "email": email}
+    
+    raise HTTPException(status_code=400, detail="Invite code or email token required")
+
+
+@router.get("/invite/list")
+async def list_invites(current_user: dict = Depends(get_current_user)):
+    """List all invite codes"""
+    invites = await auth_service.get_all_invites(current_user['id'])
+    return {"success": True, "invites": invites}
+
+
+@router.post("/invite/deactivate")
+async def deactivate_invite(data: dict, current_user: dict = Depends(get_current_user)):
+    """Deactivate an invite code"""
+    code = data.get("code")
+    
+    if not code:
+        raise HTTPException(status_code=400, detail="Invite code required")
+    
+    success = await auth_service.deactivate_invite(code)
+    
+    if not success:
+        raise HTTPException(status_code=404, detail="Invite code not found")
+    
+    return {"success": True, "message": "Invite deactivated"}
+
+
+@router.get("/whitelist/status")
+async def get_whitelist_status(current_user: dict = Depends(get_current_user)):
+    """Get whitelist status and statistics"""
+    stats = await auth_service.get_whitelist_status()
+    return {"success": True, **stats}

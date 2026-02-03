@@ -188,7 +188,23 @@ Connect your own AI service (Leviathan OS) right after login:
 - [x] Added root-level `/health` endpoint for Kubernetes probes
 - [x] Cleaned corrupted `.gitignore` file blocking .env files
 
+## Security & Persistent Chat (Feb 3, 2026)
+- [x] **Security Middleware** - Rate limiting, threat detection, IP blocking
+- [x] **File Security Scanner** - Malware detection, code vulnerability analysis
+- [x] **Persistent Chat Panel** - Database-backed conversation history
+- [x] **File Upload with Scanning** - Auto-scan uploads for threats
+- [x] **AI Guardian** - System health monitoring, anomaly detection
+- [x] **Audit Logging** - Security event tracking
+- [x] **Security API Endpoints** - Dashboard, metrics, alerts, blocked IPs
+
+### Security Features Implemented:
+- Detects: eval(), exec(), os.system(), pickle.loads(), SQL injection, XSS, prompt injection
+- Risk scoring: safe → low → medium → high → critical
+- Recommendations provided for each vulnerability
+- Real-time request monitoring and rate limiting
+
 ## Backlog / Future
+- [ ] **Comprehensive Security Dashboard UI** - Visual monitoring interface
 - [ ] Live Collaboration (N64 split-screen, invite links, sync controls)
 - [ ] OmniUI (AI-powered UI customization wizard)
 - [ ] Speed Dial functionality

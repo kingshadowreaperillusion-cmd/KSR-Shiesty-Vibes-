@@ -41,6 +41,9 @@ users_collection = db.users
 projects_collection = db.projects
 ai_settings_collection = db.ai_settings
 
+# Initialize Chat Service
+chat_service = ChatService(db)
+
 # Create the main app
 app = FastAPI(title="KSR Shiesty Vibes IDE API")
 

@@ -75,12 +75,40 @@ function AppContent() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is logged in
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
-    setLoading(false);
+    // Check if user is logged in and validate token
+    const validateSession = async () => {
+      const storedUser = localStorage.getItem('user');
+      const token = localStorage.getItem('token');
+      
+      if (storedUser && token) {
+        try {
+          // Validate token with backend
+          const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/auth/me`, {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          
+          if (response.ok) {
+            // Token is valid, use stored user
+            setUser(JSON.parse(storedUser));
+          } else {
+            // Token is invalid or expired, clear session
+            console.log('Session expired or invalid, clearing...');
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+          }
+        } catch (error) {
+          console.error('Session validation failed:', error);
+          // Network error - keep user logged in if they have stored data
+          // This allows offline-first behavior
+          setUser(JSON.parse(storedUser));
+        }
+      }
+      setLoading(false);
+    };
+    
+    validateSession();
   }, []);
 
   const handleLogin = (userData) => {
@@ -89,6 +117,7 @@ function AppContent() {
 
   const handleLogout = () => {
     localStorage.removeItem('user');
+    localStorage.removeItem('token');
     setUser(null);
   };
 

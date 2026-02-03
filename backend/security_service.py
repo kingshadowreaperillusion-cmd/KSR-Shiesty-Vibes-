@@ -281,9 +281,9 @@ class ThreatDetector:
             return "prompt_injection"
     
     def analyze_user_agent(self, user_agent: str) -> Dict[str, Any]:
-        """Check user agent for known attack tools"""
+        """Check user agent for known attack tools and security scanners"""
         if not user_agent:
-            return {"suspicious": True, "reason": "missing_user_agent"}
+            return {"suspicious": True, "reason": "missing_user_agent", "is_scanner": False}
             
         ua_lower = user_agent.lower()
         for tool in SUSPICIOUS_USER_AGENTS:
@@ -291,9 +291,30 @@ class ThreatDetector:
                 return {
                     "suspicious": True,
                     "reason": "known_attack_tool",
-                    "tool": tool
+                    "tool": tool,
+                    "is_scanner": True,
+                    "scanner_name": tool
                 }
-        return {"suspicious": False}
+        
+        # Additional scanner patterns
+        scanner_patterns = [
+            "vulnerability", "scanner", "penetration", "exploit", "injection",
+            "crawler", "scraper", "bot", "spider", "python-requests", "curl",
+            "wget", "httpie", "axios", "fetch", "postman"
+        ]
+        
+        # Only flag as scanner if it's a known security tool, not common dev tools
+        security_scanners = ["vulnerability", "scanner", "penetration", "exploit", "injection"]
+        for pattern in security_scanners:
+            if pattern in ua_lower:
+                return {
+                    "suspicious": True,
+                    "reason": "security_scanner_detected",
+                    "is_scanner": True,
+                    "scanner_name": pattern
+                }
+        
+        return {"suspicious": False, "is_scanner": False}
 
 
 class IPBlocker:

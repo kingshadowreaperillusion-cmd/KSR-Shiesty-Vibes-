@@ -140,9 +140,9 @@ async def login(credentials: UserLogin, request: Request):
     user = await users_collection.find_one({"username": credentials.username})
     
     if not user or not verify_password(credentials.password, user['password_hash']):
-        # Record failed auth attempt for brute force tracking
+        # Record failed auth attempt for brute force tracking (async for auto-ban)
         if security_service:
-            security_service.record_login_attempt(False, credentials.username, client_ip)
+            await security_service.record_login_attempt(False, credentials.username, client_ip)
             # Get remaining attempts for helpful error message
             remaining = security_service.brute_force.get_attempts_remaining(credentials.username)
             detail = "Incorrect username or password"
@@ -160,7 +160,7 @@ async def login(credentials: UserLogin, request: Request):
     
     # Record successful auth - clears failed attempts
     if security_service:
-        security_service.record_login_attempt(True, credentials.username, client_ip)
+        await security_service.record_login_attempt(True, credentials.username, client_ip)
     
     # Create access token
     access_token = create_access_token(

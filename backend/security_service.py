@@ -749,10 +749,30 @@ class SecurityService:
         self.audit_logger = AuditLogger()
         self.guardian = AIGuardian(self.metrics, self.audit_logger)
         self.brute_force = BruteForceProtection()
+        self._db = None
+    
+    def set_database(self, db):
+        """Set database connection for persistent bans"""
+        self._db = db
+        self.ip_blocker.set_database(db)
+    
+    async def initialize(self):
+        """Initialize service (load persistent bans, etc.)"""
+        await self.ip_blocker.load_persistent_bans()
     
     def check_brute_force(self, username: str, ip: str) -> Dict[str, Any]:
         """Check if login attempt should be blocked due to brute force protection"""
-        # Check IP block first
+        # Check IP block first (includes auto-banned IPs)
+        is_blocked, block_reason = self.ip_blocker.is_blocked(ip)
+        if is_blocked:
+            return {
+                "allowed": False,
+                "reason": f"IP blocked: {block_reason}",
+                "retry_after": 3600,
+                "block_type": "ip_banned"
+            }
+        
+        # Check temporary IP block from brute force
         ip_blocked, ip_remaining = self.brute_force.is_ip_blocked(ip)
         if ip_blocked:
             return {
@@ -777,7 +797,7 @@ class SecurityService:
             "attempts_remaining": self.brute_force.get_attempts_remaining(username)
         }
     
-    def record_login_attempt(self, success: bool, username: str, ip: str):
+    async def record_login_attempt(self, success: bool, username: str, ip: str):
         """Record a login attempt for brute force tracking"""
         if success:
             self.brute_force.record_successful_login(username, ip)
@@ -785,11 +805,81 @@ class SecurityService:
         else:
             self.brute_force.record_failed_attempt(username, ip)
             self.audit_logger.log("auth_failure", {"username": username}, "warning", ip=ip)
+            
+            # Check if IP should be auto-banned for brute force
+            if len(self.brute_force.ip_failed_attempts.get(ip, [])) >= AUTO_BAN_CONFIG.get("ip_block_threshold", 20):
+                await self.ip_blocker.auto_ban_ip(
+                    ip,
+                    f"Brute force attack detected (multiple failed logins)",
+                    "brute_force"
+                )
+    
+    async def process_request_async(self, ip: str, endpoint: str, method: str, 
+                                    user_agent: str = "", body: str = "", 
+                                    user_id: Optional[str] = None) -> Dict[str, Any]:
+        """Process and validate incoming request (async version with auto-ban)"""
+        self.metrics.requests_total += 1
+        self.metrics.endpoint_stats[endpoint] += 1
+        
+        result = {
+            "allowed": True,
+            "reason": None,
+            "warnings": []
+        }
+        
+        # Check IP block (includes persistent bans)
+        is_blocked, block_reason = self.ip_blocker.is_blocked(ip)
+        if is_blocked:
+            self.metrics.requests_blocked += 1
+            self.audit_logger.log("blocked_request", {"ip": ip, "reason": block_reason}, "warning", ip=ip)
+            return {"allowed": False, "reason": f"IP blocked: {block_reason}"}
+        
+        # Check rate limit
+        limit_type = self._get_limit_type(endpoint)
+        allowed, remaining = self.rate_limiter.is_allowed(ip, limit_type)
+        if not allowed:
+            self.metrics.requests_blocked += 1
+            # Record rate limit violation for potential auto-ban
+            should_ban = await self.ip_blocker.record_rate_limit_violation(ip)
+            self.audit_logger.log("rate_limited", {"ip": ip, "endpoint": endpoint, "auto_banned": should_ban}, "warning", ip=ip)
+            return {"allowed": False, "reason": "Rate limit exceeded", "retry_after": self.rate_limiter.get_reset_time(ip, limit_type)}
+        
+        # Check user agent for security scanners
+        ua_check = self.threat_detector.analyze_user_agent(user_agent)
+        if ua_check["suspicious"]:
+            result["warnings"].append(f"Suspicious user agent: {ua_check.get('reason')}")
+            self.ip_blocker.record_violation(ip)
+            self.audit_logger.log("suspicious_ua", ua_check, "warning", user_id=user_id, ip=ip)
+            
+            # Auto-ban known security scanners
+            if ua_check.get("is_scanner"):
+                await self.ip_blocker.record_scanner(ip, ua_check.get("scanner_name", "unknown"))
+                return {"allowed": False, "reason": "Security scanner detected and blocked"}
+        
+        # Analyze request body for threats
+        if body:
+            threat_check = self.threat_detector.analyze_input(body)
+            if not threat_check["safe"]:
+                self.metrics.threats_detected += 1
+                self.ip_blocker.record_violation(ip)
+                self.audit_logger.log("threat_detected", threat_check, threat_check["severity"], user_id=user_id, ip=ip)
+                
+                if threat_check["severity"] in ["critical", "high"]:
+                    self.metrics.requests_blocked += 1
+                    # Auto-ban for critical threats
+                    threat_types = [t["type"] for t in threat_check.get("threats", [])]
+                    await self.ip_blocker.record_threat(ip, ", ".join(threat_types), body[:100])
+                    return {"allowed": False, "reason": "Malicious content detected and IP banned", "threats": threat_check["threats"]}
+                else:
+                    result["warnings"].append("Potentially suspicious content detected")
+        
+        result["rate_limit_remaining"] = remaining
+        return result
         
     def process_request(self, ip: str, endpoint: str, method: str, 
                        user_agent: str = "", body: str = "", 
                        user_id: Optional[str] = None) -> Dict[str, Any]:
-        """Process and validate incoming request"""
+        """Process and validate incoming request (sync version for backwards compatibility)"""
         self.metrics.requests_total += 1
         self.metrics.endpoint_stats[endpoint] += 1
         
@@ -850,7 +940,7 @@ class SecurityService:
         return "default"
     
     def record_auth_attempt(self, success: bool, ip: str, username: str):
-        """Record authentication attempt"""
+        """Record authentication attempt (sync version)"""
         self.metrics.auth_attempts += 1
         if not success:
             self.metrics.auth_failures += 1
@@ -871,8 +961,10 @@ class SecurityService:
             "health": health,
             "metrics": self.metrics.to_dict(),
             "blocked_ips": self.ip_blocker.get_blocked_list(),
+            "ban_stats": self.ip_blocker.get_stats(),
             "recent_alerts": [a for a in health["alerts"]],
             "recent_logs": self.audit_logger.get_logs(limit=20),
+            "auto_ban_config": AUTO_BAN_CONFIG,
             "timestamp": datetime.utcnow().isoformat()
         }
 

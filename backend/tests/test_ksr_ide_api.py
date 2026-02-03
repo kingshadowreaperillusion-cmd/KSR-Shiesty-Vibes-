@@ -241,8 +241,8 @@ class TestSecurityDashboard:
 class TestAITeamAdvanced:
     """Advanced AI Team features - requires authentication"""
     
-    @pytest.fixture
-    def auth_headers(self):
+    @pytest.fixture(autouse=True)
+    def setup_auth(self):
         """Get headers with auth token"""
         response = requests.post(
             f"{BASE_URL}/api/auth/login",
@@ -250,11 +250,12 @@ class TestAITeamAdvanced:
         )
         if response.status_code == 200:
             token = response.json().get("access_token")
-            return {
+            self.auth_headers = {
                 "Authorization": f"Bearer {token}",
                 "Content-Type": "application/json"
             }
-        pytest.skip("Authentication failed - skipping authenticated tests")
+        else:
+            pytest.skip("Authentication failed - skipping authenticated tests")
     
     def test_get_team_config(self, auth_headers):
         """Test GET /api/ai/team-config"""

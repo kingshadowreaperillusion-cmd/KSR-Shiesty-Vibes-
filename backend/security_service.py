@@ -584,6 +584,43 @@ class SecurityService:
         self.ip_blocker = IPBlocker()
         self.audit_logger = AuditLogger()
         self.guardian = AIGuardian(self.metrics, self.audit_logger)
+        self.brute_force = BruteForceProtection()
+    
+    def check_brute_force(self, username: str, ip: str) -> Dict[str, Any]:
+        """Check if login attempt should be blocked due to brute force protection"""
+        # Check IP block first
+        ip_blocked, ip_remaining = self.brute_force.is_ip_blocked(ip)
+        if ip_blocked:
+            return {
+                "allowed": False,
+                "reason": f"IP temporarily blocked due to too many failed attempts. Try again in {ip_remaining} seconds.",
+                "retry_after": ip_remaining,
+                "block_type": "ip"
+            }
+        
+        # Check account lock
+        account_locked, account_remaining = self.brute_force.is_account_locked(username)
+        if account_locked:
+            return {
+                "allowed": False,
+                "reason": f"Account temporarily locked due to too many failed attempts. Try again in {account_remaining} seconds.",
+                "retry_after": account_remaining,
+                "block_type": "account"
+            }
+        
+        return {
+            "allowed": True,
+            "attempts_remaining": self.brute_force.get_attempts_remaining(username)
+        }
+    
+    def record_login_attempt(self, success: bool, username: str, ip: str):
+        """Record a login attempt for brute force tracking"""
+        if success:
+            self.brute_force.record_successful_login(username, ip)
+            self.audit_logger.log("auth_success", {"username": username}, "info", ip=ip)
+        else:
+            self.brute_force.record_failed_attempt(username, ip)
+            self.audit_logger.log("auth_failure", {"username": username}, "warning", ip=ip)
         
     def process_request(self, ip: str, endpoint: str, method: str, 
                        user_agent: str = "", body: str = "", 

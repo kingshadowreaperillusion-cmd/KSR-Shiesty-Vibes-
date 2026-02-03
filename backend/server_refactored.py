@@ -34,8 +34,6 @@ from routes.project_routes import router as project_router, init_project_routes
 from routes.ai_routes import router as ai_router
 from routes.security_routes import router as security_router, init_security_routes
 from routes.chat_routes import router as chat_router, init_chat_routes
-from routes.collab_routes import router as collab_router, init_collab_routes
-from routes.omniui_routes import router as omniui_router, init_omniui_routes
 from routes.github_routes import router as github_router
 
 # Import models for code execution

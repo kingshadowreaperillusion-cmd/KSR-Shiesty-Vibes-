@@ -195,6 +195,29 @@ const Editor = () => {
         onToggleTerminal={() => setShowTerminal(!showTerminal)}
         onRun={handleRun}
         onShare={handleShare}
+        onOpenOmniUI={() => setShowOmniUI(true)}
+        onOpenSplitScreen={() => setShowSplitScreen(true)}
+      />
+
+      {/* OmniUI Modal */}
+      <OmniUI 
+        isOpen={showOmniUI} 
+        onClose={() => setShowOmniUI(false)}
+        onApplyTheme={(theme) => {
+          console.log('Theme applied:', theme);
+          toast.success('Theme applied!');
+        }}
+      />
+
+      {/* Split Screen Collaboration Modal */}
+      <SplitScreenCollab
+        isOpen={showSplitScreen}
+        onClose={() => setShowSplitScreen(false)}
+        projectId={projectId}
+        currentUser={JSON.parse(localStorage.getItem('user') || '{}')}
+        onLayoutChange={(layout) => {
+          console.log('Layout changed:', layout);
+        }}
       />
 
       {/* Main Content */}

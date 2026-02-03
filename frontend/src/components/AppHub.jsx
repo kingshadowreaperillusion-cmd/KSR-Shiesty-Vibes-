@@ -29,7 +29,7 @@ const CATEGORY_ICONS = {
   'social': Users
 };
 
-const AppHub = () => {
+const AppHub = ({ user, onLogout }) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   
@@ -43,6 +43,7 @@ const AppHub = () => {
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [selectedTier, setSelectedTier] = useState(null);
   const [myPurchases, setMyPurchases] = useState([]);
+  const [showAgentPanel, setShowAgentPanel] = useState(false);
   
   // Check for payment success redirect
   useEffect(() => {

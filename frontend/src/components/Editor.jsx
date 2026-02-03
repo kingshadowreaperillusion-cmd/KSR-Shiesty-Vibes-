@@ -43,7 +43,7 @@ const Editor = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [consoleCollapsed, setConsoleCollapsed] = useState(false);
   const [aiPanelCollapsed, setAiPanelCollapsed] = useState(false);
-  const [aiPanelTab, setAiPanelTab] = useState('team');
+  const [aiPanelTab, setAiPanelTab] = useState('agent'); // Default to autonomous agent
   const [selectedAgent, setSelectedAgent] = useState('emperor');
 
   // Load project on mount

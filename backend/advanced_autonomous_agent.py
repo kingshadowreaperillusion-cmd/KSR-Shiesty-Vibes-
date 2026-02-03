@@ -379,11 +379,37 @@ class AdvancedAutonomousAgent:
         """
         session["original_request"] = message
         
+        # Fetch project history context for systems thinking
+        project_context = {}
+        if self.memory_service:
+            try:
+                project_context = await self.memory_service.get_context_for_agent(
+                    user_id=session["user_id"],
+                    current_intent=message
+                )
+                session["project_history_context"] = project_context
+                logger.info(f"Loaded context: {project_context.get('total_projects', 0)} past projects")
+            except Exception as e:
+                logger.error(f"Failed to load project context: {e}")
+        
+        # Build context string for AI
+        history_context = ""
+        if project_context.get("recent_projects"):
+            history_context = "\n\nUSER'S PAST PROJECTS:\n"
+            for proj in project_context.get("recent_projects", [])[:5]:
+                history_context += f"- {proj.get('project_name', 'Unknown')}: {proj.get('description', '')}\n"
+            
+            if project_context.get("suggested_connections"):
+                history_context += "\nPOTENTIAL CONNECTIONS:\n"
+                for conn in project_context.get("suggested_connections", []):
+                    history_context += f"- {conn}\n"
+        
         # Analyze intent using AI
         intent_prompt = f"""You are a senior software architect with 20 years of experience.
 Analyze this project request and extract key information.
 
 User Request: "{message}"
+{history_context}
 
 Provide a JSON response with:
 {{
@@ -394,9 +420,11 @@ Provide a JSON response with:
     "ambiguities": ["things", "that", "need", "clarification"],
     "estimated_files": 5,
     "needs_clarification": true/false,
-    "summary": "Brief summary of what user wants"
+    "summary": "Brief summary of what user wants",
+    "potential_integrations": ["with", "existing", "projects"]
 }}
 
+Consider how this project might integrate with the user's existing apps.
 Be thorough but practical. Focus on what's actually needed."""
 
         try:

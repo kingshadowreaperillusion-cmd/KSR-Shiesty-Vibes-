@@ -302,12 +302,13 @@ async def create_paypal_order(
     request: Request,
     current_user: dict = Depends(get_current_user)
 ):
-    """Create a PayPal order"""
+    """Create a PayPal order using REST API"""
     if not hub_service:
         raise HTTPException(status_code=500, detail="Hub service not initialized")
     
     app_id = data.get("app_id")
     tier_id = data.get("tier_id")
+    origin_url = data.get("origin_url", str(request.base_url).rstrip("/"))
     
     if not app_id or not tier_id:
         raise HTTPException(status_code=400, detail="app_id and tier_id required")
@@ -321,27 +322,95 @@ async def create_paypal_order(
     if not tier:
         raise HTTPException(status_code=404, detail="Price tier not found")
     
-    # For PayPal, we return order details for frontend SDK to create order
-    order_id = f"paypal_{app_id}_{tier_id}_{current_user['id']}_{datetime.now().timestamp()}"
+    paypal_client_id = os.environ.get("PAYPAL_CLIENT_ID")
+    paypal_secret = os.environ.get("PAYPAL_SECRET")
     
-    # Record pending transaction
-    await hub_service.create_payment_transaction(
-        user_id=current_user["id"],
-        app_id=app_id,
-        tier_id=tier_id,
-        payment_method="paypal",
-        session_id=order_id,
-        amount=float(tier["price"]),
-        currency="USD"
-    )
+    if not paypal_client_id or not paypal_secret:
+        raise HTTPException(status_code=500, detail="PayPal not configured")
     
-    return {
-        "success": True,
-        "order_id": order_id,
-        "amount": str(tier["price"]),
-        "currency": "USD",
-        "description": f"{app['name']} - {tier['name']}"
-    }
+    try:
+        import httpx
+        import base64
+        
+        # Get PayPal access token
+        auth_string = base64.b64encode(f"{paypal_client_id}:{paypal_secret}".encode()).decode()
+        
+        async with httpx.AsyncClient() as client:
+            # Get access token
+            token_response = await client.post(
+                "https://api-m.paypal.com/v1/oauth2/token",
+                headers={
+                    "Authorization": f"Basic {auth_string}",
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                data={"grant_type": "client_credentials"},
+                timeout=30.0
+            )
+            token_response.raise_for_status()
+            access_token = token_response.json()["access_token"]
+            
+            # Create order
+            order_data = {
+                "intent": "CAPTURE",
+                "purchase_units": [{
+                    "amount": {
+                        "currency_code": "USD",
+                        "value": f"{tier['price']:.2f}"
+                    },
+                    "description": f"{app['name']} - {tier['name']}",
+                    "custom_id": f"{app_id}|{tier_id}|{current_user['id']}"
+                }],
+                "application_context": {
+                    "return_url": f"{origin_url}/hub/payment-success?provider=paypal",
+                    "cancel_url": f"{origin_url}/hub",
+                    "brand_name": "KSR Shiesty Vibes",
+                    "user_action": "PAY_NOW"
+                }
+            }
+            
+            order_response = await client.post(
+                "https://api-m.paypal.com/v2/checkout/orders",
+                headers={
+                    "Authorization": f"Bearer {access_token}",
+                    "Content-Type": "application/json"
+                },
+                json=order_data,
+                timeout=30.0
+            )
+            order_response.raise_for_status()
+            order = order_response.json()
+        
+        # Record pending transaction
+        await hub_service.create_payment_transaction(
+            user_id=current_user["id"],
+            app_id=app_id,
+            tier_id=tier_id,
+            payment_method="paypal",
+            session_id=order["id"],
+            amount=float(tier["price"]),
+            currency="USD"
+        )
+        
+        # Find approval URL
+        approval_url = next(
+            (link["href"] for link in order.get("links", []) if link["rel"] == "approve"),
+            None
+        )
+        
+        return {
+            "success": True,
+            "order_id": order["id"],
+            "approval_url": approval_url,
+            "amount": str(tier["price"]),
+            "currency": "USD"
+        }
+        
+    except httpx.HTTPStatusError as e:
+        logger.error(f"PayPal API error: {e.response.text}")
+        raise HTTPException(status_code=500, detail=f"PayPal error: {e.response.text}")
+    except Exception as e:
+        logger.error(f"PayPal order error: {e}")
+        raise HTTPException(status_code=500, detail=f"Payment error: {str(e)}")
 
 
 @router.post("/payments/paypal/capture")
@@ -354,31 +423,75 @@ async def capture_paypal_order(
         raise HTTPException(status_code=500, detail="Hub service not initialized")
     
     order_id = data.get("order_id")
-    paypal_order_id = data.get("paypal_order_id")
     
     if not order_id:
         raise HTTPException(status_code=400, detail="order_id required")
     
-    # Get the transaction
-    transaction = await hub_service.get_transaction_by_session(order_id)
-    if not transaction:
-        raise HTTPException(status_code=404, detail="Transaction not found")
+    paypal_client_id = os.environ.get("PAYPAL_CLIENT_ID")
+    paypal_secret = os.environ.get("PAYPAL_SECRET")
     
-    # Mark as completed
-    await hub_service.update_transaction_status(order_id, "completed", "paid")
+    if not paypal_client_id or not paypal_secret:
+        raise HTTPException(status_code=500, detail="PayPal not configured")
     
-    # Record purchase
-    purchase = await hub_service.record_purchase(
-        user_id=transaction["user_id"],
-        app_id=transaction["app_id"],
-        tier_id=transaction["tier_id"],
-        payment_method="paypal",
-        transaction_id=paypal_order_id or order_id,
-        amount=transaction["amount"],
-        currency=transaction["currency"]
-    )
-    
-    return {"success": True, "purchase": purchase}
+    try:
+        import httpx
+        import base64
+        
+        auth_string = base64.b64encode(f"{paypal_client_id}:{paypal_secret}".encode()).decode()
+        
+        async with httpx.AsyncClient() as client:
+            # Get access token
+            token_response = await client.post(
+                "https://api-m.paypal.com/v1/oauth2/token",
+                headers={
+                    "Authorization": f"Basic {auth_string}",
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                data={"grant_type": "client_credentials"},
+                timeout=30.0
+            )
+            token_response.raise_for_status()
+            access_token = token_response.json()["access_token"]
+            
+            # Capture order
+            capture_response = await client.post(
+                f"https://api-m.paypal.com/v2/checkout/orders/{order_id}/capture",
+                headers={
+                    "Authorization": f"Bearer {access_token}",
+                    "Content-Type": "application/json"
+                },
+                timeout=30.0
+            )
+            capture_response.raise_for_status()
+            capture = capture_response.json()
+        
+        # Get the transaction
+        transaction = await hub_service.get_transaction_by_session(order_id)
+        if not transaction:
+            raise HTTPException(status_code=404, detail="Transaction not found")
+        
+        # Mark as completed
+        await hub_service.update_transaction_status(order_id, "completed", "paid")
+        
+        # Record purchase
+        purchase = await hub_service.record_purchase(
+            user_id=transaction["user_id"],
+            app_id=transaction["app_id"],
+            tier_id=transaction["tier_id"],
+            payment_method="paypal",
+            transaction_id=order_id,
+            amount=transaction["amount"],
+            currency=transaction["currency"]
+        )
+        
+        return {"success": True, "purchase": purchase, "capture": capture.get("status")}
+        
+    except httpx.HTTPStatusError as e:
+        logger.error(f"PayPal capture error: {e.response.text}")
+        raise HTTPException(status_code=500, detail=f"PayPal error: {e.response.text}")
+    except Exception as e:
+        logger.error(f"PayPal capture error: {e}")
+        raise HTTPException(status_code=500, detail=f"Capture error: {str(e)}")
 
 
 # ============= Coinbase Commerce Payment Endpoints =============

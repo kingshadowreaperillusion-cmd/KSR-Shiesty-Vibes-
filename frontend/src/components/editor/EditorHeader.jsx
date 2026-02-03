@@ -127,6 +127,28 @@ const EditorHeader = ({
             <TerminalIcon className="h-4 w-4 mr-2" />
             Terminal
           </Button>
+          {/* OmniUI Button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onOpenOmniUI}
+            className="text-purple-400 hover:text-purple-300 hover:bg-purple-500/10"
+            data-testid="omniui-toggle"
+          >
+            <Wand2 className="h-4 w-4 mr-2" />
+            OmniUI
+          </Button>
+          {/* N64 Split Screen Button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onOpenSplitScreen}
+            className="text-pink-400 hover:text-pink-300 hover:bg-pink-500/10"
+            data-testid="splitscreen-toggle"
+          >
+            <Gamepad2 className="h-4 w-4 mr-2" />
+            Collab
+          </Button>
           {project.language === 'html' && (
             <Button
               variant="ghost"

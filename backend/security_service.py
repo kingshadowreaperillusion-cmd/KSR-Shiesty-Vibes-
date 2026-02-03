@@ -119,6 +119,100 @@ class RateLimiter:
         return max(0, int((reset_at - datetime.utcnow()).total_seconds()))
 
 
+class BruteForceProtection:
+    """Brute force attack protection with account and IP lockouts"""
+    
+    def __init__(self):
+        # Track failed attempts per username
+        self.failed_attempts: Dict[str, List[datetime]] = defaultdict(list)
+        # Track failed attempts per IP
+        self.ip_failed_attempts: Dict[str, List[datetime]] = defaultdict(list)
+        # Locked accounts (username -> unlock_time)
+        self.locked_accounts: Dict[str, datetime] = {}
+        # Blocked IPs (ip -> unblock_time)
+        self.blocked_ips: Dict[str, datetime] = {}
+    
+    def _clean_old_attempts(self, attempts: List[datetime], window_seconds: int) -> List[datetime]:
+        """Remove attempts older than the window"""
+        now = datetime.utcnow()
+        cutoff = now - timedelta(seconds=window_seconds)
+        return [t for t in attempts if t > cutoff]
+    
+    def is_account_locked(self, username: str) -> tuple[bool, int]:
+        """Check if account is locked, returns (is_locked, seconds_remaining)"""
+        if username not in self.locked_accounts:
+            return False, 0
+        
+        unlock_time = self.locked_accounts[username]
+        now = datetime.utcnow()
+        
+        if now >= unlock_time:
+            del self.locked_accounts[username]
+            return False, 0
+        
+        remaining = int((unlock_time - now).total_seconds())
+        return True, remaining
+    
+    def is_ip_blocked(self, ip: str) -> tuple[bool, int]:
+        """Check if IP is blocked, returns (is_blocked, seconds_remaining)"""
+        if ip not in self.blocked_ips:
+            return False, 0
+        
+        unblock_time = self.blocked_ips[ip]
+        now = datetime.utcnow()
+        
+        if now >= unblock_time:
+            del self.blocked_ips[ip]
+            return False, 0
+        
+        remaining = int((unblock_time - now).total_seconds())
+        return True, remaining
+    
+    def record_failed_attempt(self, username: str, ip: str):
+        """Record a failed login attempt"""
+        now = datetime.utcnow()
+        config = BRUTE_FORCE_CONFIG
+        
+        # Clean old attempts
+        self.failed_attempts[username] = self._clean_old_attempts(
+            self.failed_attempts[username], 
+            config["lockout_duration"]
+        )
+        self.ip_failed_attempts[ip] = self._clean_old_attempts(
+            self.ip_failed_attempts[ip], 
+            config["ip_block_duration"]
+        )
+        
+        # Record new attempt
+        self.failed_attempts[username].append(now)
+        self.ip_failed_attempts[ip].append(now)
+        
+        # Check if account should be locked
+        if len(self.failed_attempts[username]) >= config["max_failed_attempts"]:
+            self.locked_accounts[username] = now + timedelta(seconds=config["lockout_duration"])
+            logger.warning(f"🔒 Account '{username}' locked for {config['lockout_duration']}s due to {len(self.failed_attempts[username])} failed attempts")
+        
+        # Check if IP should be blocked
+        if len(self.ip_failed_attempts[ip]) >= config["ip_block_threshold"]:
+            self.blocked_ips[ip] = now + timedelta(seconds=config["ip_block_duration"])
+            logger.warning(f"🚫 IP '{ip}' blocked for {config['ip_block_duration']}s due to {len(self.ip_failed_attempts[ip])} failed attempts")
+    
+    def record_successful_login(self, username: str, ip: str):
+        """Clear failed attempts on successful login"""
+        if username in self.failed_attempts:
+            del self.failed_attempts[username]
+        # Don't clear IP attempts to prevent attackers from clearing their own blocks
+    
+    def get_attempts_remaining(self, username: str) -> int:
+        """Get number of attempts remaining before lockout"""
+        config = BRUTE_FORCE_CONFIG
+        self.failed_attempts[username] = self._clean_old_attempts(
+            self.failed_attempts[username], 
+            config["lockout_duration"]
+        )
+        return max(0, config["max_failed_attempts"] - len(self.failed_attempts[username]))
+
+
 class ThreatDetector:
     """AI-powered threat detection and analysis"""
     

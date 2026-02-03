@@ -324,6 +324,8 @@ const Editor = () => {
             onTabChange={setAiPanelTab}
             onApplyCode={handleApplyCode}
             onFilesChange={loadProject}
+            onProjectCreate={handleProjectCreate}
+            onFileCreate={handleFileCreate}
           />
         )}
       </div>

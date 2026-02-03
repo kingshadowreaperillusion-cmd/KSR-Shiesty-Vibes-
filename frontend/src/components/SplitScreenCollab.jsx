@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   Users, UserPlus, Link2, Copy, Check, X, 
   Maximize2, Minimize2, MonitorPlay, Gamepad2,
   ChevronUp, ChevronDown, ChevronLeft, ChevronRight,
   Video, VideoOff, Mic, MicOff, MessageSquare,
-  Crown, Shield, Eye, Pencil, Loader2
+  Crown, Shield, Eye, Pencil, Loader2, Wifi, WifiOff
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -14,14 +14,7 @@ import { Card, CardContent } from './ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { ScrollArea } from './ui/scroll-area';
 import { toast } from 'sonner';
-
-// Simulated collaborators for demo
-const DEMO_COLLABORATORS = [
-  { id: '1', name: 'Player 1', color: '#ef4444', isHost: true, cursor: { line: 15, col: 8 } },
-  { id: '2', name: 'Player 2', color: '#3b82f6', cursor: { line: 42, col: 12 } },
-  { id: '3', name: 'Player 3', color: '#22c55e', cursor: { line: 28, col: 4 } },
-  { id: '4', name: 'Player 4', color: '#f59e0b', cursor: { line: 7, col: 20 } }
-];
+import api from '../services/api';
 
 // Split screen layouts
 const SPLIT_LAYOUTS = {

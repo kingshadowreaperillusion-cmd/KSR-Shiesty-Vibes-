@@ -93,18 +93,30 @@ Connect your own AI service (Leviathan OS) right after login:
 ```
 /app
 ├── backend/
-│   ├── server.py            # Main FastAPI app (1200+ lines)
+│   ├── server.py            # Main FastAPI app (REFACTORED - modular)
 │   ├── ai_service.py        # LLM integration with Phase 3 & 4
 │   ├── ai_team_advanced.py  # Model pools, routing, analytics
 │   ├── ai_orchestration.py  # Phase 5 orchestration engine
 │   ├── auth.py              # JWT authentication
+│   ├── advanced_auth.py     # Email verification, PIN, invites
 │   ├── github_service.py    # GitHub API integration
 │   ├── code_execution.py    # Multi-language code runner
 │   ├── keep_alive.py        # Background keep-alive
 │   ├── models.py            # Pydantic models
-│   └── routes/              # Route modules
-│       ├── ai_routes.py
-│       └── github_routes.py
+│   ├── chat_service.py      # Persistent chat sessions
+│   ├── security_service.py  # Security monitoring
+│   ├── security_middleware.py # Rate limiting, threat detection
+│   ├── collaboration.py     # N64-style collaboration
+│   ├── omniui.py            # UI customization
+│   └── routes/              # Route modules (REFACTORED)
+│       ├── ai_routes.py     # AI, orchestration, code review
+│       ├── auth_routes.py   # Auth, PIN, invites
+│       ├── chat_routes.py   # Persistent chat sessions
+│       ├── project_routes.py # Projects, files, templates
+│       ├── security_routes.py # Security dashboard
+│       ├── github_routes.py # GitHub sync
+│       ├── collab_routes.py # Collaboration
+│       └── omniui_routes.py # UI themes
 ├── frontend/src/
 │   ├── components/
 │   │   ├── Editor.jsx           # Main editor (600+ lines)

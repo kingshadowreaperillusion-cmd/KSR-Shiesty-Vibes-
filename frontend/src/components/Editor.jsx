@@ -523,37 +523,78 @@ const Editor = () => {
             {/* AI Team Panel Content with Phase 5 Features */}
             {!aiPanelCollapsed && (
               <div className="flex-1 overflow-hidden flex flex-col">
-                {/* Main AI Chat Panel */}
-                <div className="flex-1 overflow-hidden">
-                  <AITeamPanel
-                    onApplyCode={handleApplyCode}
-                    onCreateFile={(name, content) => {
-                      // File creation is handled within AITeamPanel
-                    }}
+                {/* Tab Selector for AI Panel */}
+                <div className="flex border-b border-slate-800 bg-slate-950">
+                  <button
+                    onClick={() => setAiPanelTab('team')}
+                    className={`flex-1 px-3 py-2 text-xs font-medium flex items-center justify-center gap-2 transition-colors ${
+                      aiPanelTab === 'team' 
+                        ? 'text-purple-400 border-b-2 border-purple-400 bg-slate-900/50' 
+                        : 'text-slate-400 hover:text-slate-300'
+                    }`}
+                  >
+                    <Users className="h-3 w-3" />
+                    AI Team
+                  </button>
+                  <button
+                    onClick={() => setAiPanelTab('chat')}
+                    className={`flex-1 px-3 py-2 text-xs font-medium flex items-center justify-center gap-2 transition-colors ${
+                      aiPanelTab === 'chat' 
+                        ? 'text-blue-400 border-b-2 border-blue-400 bg-slate-900/50' 
+                        : 'text-slate-400 hover:text-slate-300'
+                    }`}
+                  >
+                    <MessageSquare className="h-3 w-3" />
+                    Persistent Chat
+                    <Shield className="h-3 w-3 text-green-400" title="Security Scanning" />
+                  </button>
+                </div>
+                
+                {/* Tab Content */}
+                {aiPanelTab === 'team' ? (
+                  <>
+                    {/* Main AI Chat Panel */}
+                    <div className="flex-1 overflow-hidden">
+                      <AITeamPanel
+                        onApplyCode={handleApplyCode}
+                        onCreateFile={(name, content) => {
+                          // File creation is handled within AITeamPanel
+                        }}
+                        currentCode={code}
+                        language={project.language}
+                        projectId={projectId}
+                        activeFileName={activeFile?.name}
+                        onFilesChange={loadProject}
+                      />
+                    </div>
+                    
+                    {/* Phase 5: Code Review Panel */}
+                    <div className="border-t border-slate-800">
+                      <CodeReviewPanel
+                        code={code}
+                        language={project.language}
+                      />
+                    </div>
+                    
+                    {/* Phase 5: Orchestration Panel */}
+                    <div className="border-t border-slate-800">
+                      <OrchestrationPanel
+                        code={code}
+                        language={project.language}
+                        onCodeUpdate={handleApplyCode}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  /* Persistent Chat Panel with File Uploads & Security */
+                  <PersistentChatPanel
                     currentCode={code}
                     language={project.language}
+                    selectedAgent={selectedAgent}
+                    onApplyCode={handleApplyCode}
                     projectId={projectId}
-                    activeFileName={activeFile?.name}
-                    onFilesChange={loadProject}
                   />
-                </div>
-                
-                {/* Phase 5: Code Review Panel */}
-                <div className="border-t border-slate-800">
-                  <CodeReviewPanel
-                    code={code}
-                    language={project.language}
-                  />
-                </div>
-                
-                {/* Phase 5: Orchestration Panel */}
-                <div className="border-t border-slate-800">
-                  <OrchestrationPanel
-                    code={code}
-                    language={project.language}
-                    onCodeUpdate={handleApplyCode}
-                  />
-                </div>
+                )}
               </div>
             )}
             

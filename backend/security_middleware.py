@@ -23,9 +23,11 @@ class SecurityMiddleware(BaseHTTPMiddleware):
     - Logs security events
     """
     
-    # Endpoints to skip security body scanning (they handle their own security)
-    SKIP_ENDPOINTS = ["/health", "/api/health", "/api/ping", "/favicon.ico", "/api/auth/login", "/api/auth/register"]
-    SKIP_BODY_SCAN_ENDPOINTS = ["/api/chat/", "/api/security/"]  # These handle their own content scanning
+    # Endpoints to skip security completely (health checks only)
+    SKIP_ENDPOINTS = ["/health", "/api/health", "/api/ping", "/favicon.ico"]
+    # Auth endpoints use custom rate limiting (handled in auth_routes)
+    AUTH_ENDPOINTS = ["/api/auth/login", "/api/auth/register", "/api/auth/bootstrap"]
+    SKIP_BODY_SCAN_ENDPOINTS = ["/api/chat/", "/api/security/", "/api/auth/"]  # These handle their own content scanning
     
     async def dispatch(self, request: Request, call_next):
         start_time = time.time()

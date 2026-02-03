@@ -31,7 +31,9 @@ class TestGitHubIntegration:
         )
         
         if login_response.status_code == 200:
-            token = login_response.json().get("token")
+            data = login_response.json()
+            # API returns access_token, not token
+            token = data.get("access_token") or data.get("token")
             self.session.headers.update({"Authorization": f"Bearer {token}"})
             self.auth_token = token
         else:

@@ -24,16 +24,25 @@ FREE_TIER_ID = "free"  # Free tier
 @pytest.fixture(scope="module")
 def auth_token():
     """Get authentication token for test user"""
-    response = requests.post(f"{API_URL}/auth/login", json={
-        "username": TEST_USERNAME,
-        "password": TEST_PASSWORD
-    })
-    if response.status_code == 200:
-        data = response.json()
-        return data.get("token")
-    elif response.status_code == 429:
-        pytest.skip("Rate limited - skipping authenticated tests")
-    pytest.skip(f"Authentication failed: {response.status_code} - {response.text}")
+    import time
+    max_retries = 3
+    for attempt in range(max_retries):
+        response = requests.post(f"{API_URL}/auth/login", json={
+            "username": TEST_USERNAME,
+            "password": TEST_PASSWORD
+        })
+        if response.status_code == 200:
+            data = response.json()
+            return data.get("access_token")  # API returns access_token, not token
+        elif response.status_code == 429:
+            retry_after = response.json().get("retry_after", 60)
+            if attempt < max_retries - 1:
+                print(f"Rate limited, waiting {retry_after}s...")
+                time.sleep(retry_after + 1)
+            else:
+                pytest.skip("Rate limited - skipping authenticated tests")
+        else:
+            pytest.skip(f"Authentication failed: {response.status_code} - {response.text}")
 
 
 @pytest.fixture(scope="module")

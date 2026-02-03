@@ -29,7 +29,8 @@ const SplitScreenCollab = ({
   onClose, 
   projectId, 
   currentUser,
-  onLayoutChange 
+  onLayoutChange,
+  onCodeSync 
 }) => {
   const [sessionCode, setSessionCode] = useState('');
   const [joinCode, setJoinCode] = useState('');
@@ -41,16 +42,24 @@ const SplitScreenCollab = ({
   const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState('');
   const [showChat, setShowChat] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
+  const [sessionId, setSessionId] = useState(null);
+  const wsRef = useRef(null);
+  const chatEndRef = useRef(null);
 
-  // Generate a session code
-  const generateSessionCode = () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let code = '';
-    for (let i = 0; i < 6; i++) {
-      code += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return code;
-  };
+  // Auto-scroll chat
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chatMessages]);
+
+  // Cleanup WebSocket on unmount
+  useEffect(() => {
+    return () => {
+      if (wsRef.current) {
+        wsRef.current.close();
+      }
+    };
+  }, []);
 
   // Create a new session
   const createSession = async () => {

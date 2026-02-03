@@ -147,6 +147,9 @@ export const settingsAPI = {
   }
 };
 
+// Export axios instance for direct API calls (used by AdvancedAgentPanel)
+export { axiosInstance as api };
+
 export default {
   auth: authAPI,
   projects: projectsAPI,

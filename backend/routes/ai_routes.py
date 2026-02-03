@@ -1,6 +1,6 @@
 """
 AI Team Routes for KSR Shiesty Vibes IDE
-Phase 3 & 4: Smart routing, model pools, analytics
+Phase 3, 4 & 5: Smart routing, model pools, analytics, orchestration
 """
 
 from fastapi import APIRouter, HTTPException, Depends
@@ -19,6 +19,7 @@ from ai_team_advanced import (
     MODEL_POOLS,
     SPECIALIST_POOLS
 )
+from ai_orchestration import orchestration_manager
 
 router = APIRouter(prefix="/ai", tags=["AI Team"])
 

@@ -17,6 +17,7 @@ import TeamDedication from './TeamDedication';
 import TeamBanner from './TeamBanner';
 import CommandButton from './CommandButton';
 import APIConnectionModal from './APIConnectionModal';
+import GitHubIntegration from './GitHubIntegration';
 
 // Project Templates
 const TEMPLATES = [

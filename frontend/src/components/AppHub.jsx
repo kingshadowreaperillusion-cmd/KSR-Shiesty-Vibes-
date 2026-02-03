@@ -634,8 +634,7 @@ const AppHub = ({ user, onLogout }) => {
                     description: projectData.description || 'Created by AI Agent'
                   });
                   toast.success(`Project "${newProject.name}" created!`, { id: 'create-project' });
-                  setShowAgentPanel(false);
-                  navigate(`/editor/${newProject.id}`);
+                  // Don't navigate yet - let agent finish creating files
                   return newProject;
                 } catch (error) {
                   console.error('Failed to create project:', error);
@@ -644,8 +643,39 @@ const AppHub = ({ user, onLogout }) => {
                 }
               }}
               onFileCreate={async (fileData) => {
-                // File creation happens in the editor after navigation
-                console.log('File to create:', fileData);
+                try {
+                  // Get project ID from localStorage (set by agent panel)
+                  const agentSession = JSON.parse(localStorage.getItem('agent_session') || '{}');
+                  const targetProjectId = fileData.projectId || agentSession.projectId;
+                  
+                  if (!targetProjectId) {
+                    console.error('No project ID for file creation');
+                    return;
+                  }
+                  
+                  await projectsAPI.createFile(targetProjectId, {
+                    name: fileData.name || fileData.path || 'untitled.js',
+                    content: fileData.content || fileData.code || '',
+                    type: 'file'
+                  });
+                  
+                  toast.success(`Created: ${fileData.name || fileData.path}`, { duration: 1500 });
+                } catch (error) {
+                  console.error('File creation error:', error);
+                  // Don't throw - let other files continue
+                }
+              }}
+              onComplete={() => {
+                // Navigate to editor when agent is done
+                const agentSession = JSON.parse(localStorage.getItem('agent_session') || '{}');
+                if (agentSession.projectId) {
+                  setShowAgentPanel(false);
+                  toast.success('🎉 Project ready! Opening editor...', { duration: 2000 });
+                  setTimeout(() => {
+                    navigate(`/editor/${agentSession.projectId}`);
+                    localStorage.removeItem('agent_session');
+                  }, 500);
+                }
               }}
             />
           </div>

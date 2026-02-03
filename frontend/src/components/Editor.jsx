@@ -14,6 +14,8 @@ import {
 } from './editor';
 import TeamDedication from './TeamDedication';
 import CommandButton from './CommandButton';
+import OmniUI from './OmniUI';
+import SplitScreenCollab from './SplitScreenCollab';
 
 // Services
 import { projectsAPI, filesAPI, executeAPI } from '../services/api';
@@ -38,6 +40,8 @@ const Editor = () => {
   const [showLeviathan, setShowLeviathan] = useState(false);
   const [showTerminal, setShowTerminal] = useState(true);
   const [showAITeam, setShowAITeam] = useState(true);
+  const [showOmniUI, setShowOmniUI] = useState(false);
+  const [showSplitScreen, setShowSplitScreen] = useState(false);
   
   // Panel collapse state
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);

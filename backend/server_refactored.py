@@ -26,7 +26,7 @@ from code_execution import code_executor
 from github_service import create_github_service
 import collaboration
 import omniui
-from keep_alive import KeepAliveWorker
+import keep_alive
 
 # Import route modules
 from routes.auth_routes import router as auth_router, init_auth_routes

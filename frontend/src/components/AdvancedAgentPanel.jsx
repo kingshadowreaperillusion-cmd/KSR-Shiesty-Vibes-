@@ -197,6 +197,11 @@ const AdvancedAgentPanel = ({
         filesCreated: result.files_created || filesCreated 
       });
       toast.success('🎉 Project build complete!');
+      
+      // Call onComplete callback if provided
+      if (onComplete) {
+        setTimeout(() => onComplete(), 1000);
+      }
     }
   };
 

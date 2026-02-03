@@ -112,7 +112,7 @@ const ProjectTimeline = ({ isOpen, onClose, onProjectSelect }) => {
       setProjects(allProjects);
     } catch (error) {
       console.error('Failed to load projects:', error);
-      toast.error('Failed to load project history');
+      // Don't show error toast for empty results - it's expected for new users
     } finally {
       setLoading(false);
     }

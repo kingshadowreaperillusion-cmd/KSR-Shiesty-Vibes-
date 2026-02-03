@@ -1,188 +1,177 @@
-<analysis>**original_problem_statement:** The user requested a pixel-perfect clone of Replit, which evolved into a custom IDE named KSR Shiesty Vibes.
+<analysis>**original_problem_statement:** The user initially requested a pixel-perfect clone of Replit. This has since evolved into a highly customized, feature-rich, full-stack IDE named KSR Shiesty Vibes IDE.
 
 **PRODUCT REQUIREMENTS:**
 -   **Core IDE:** A web-based IDE with a file tree, multi-tab code editor (Monaco), terminal/console, and live preview window.
--   **Backend:** FastAPI backend with MongoDB for data persistence.
--   **Authentication:** JWT-based username and password authentication.
--   **Project Management:** Users can create, save, and manage multi-file projects.
--   **Code Execution:** Server-side execution for over 20 programming languages, including Python, JavaScript, Java, C++, Go, Rust, and AI/ML languages like PyTorch and TensorFlow.
--   **AI Integration:**
-    -   An AI Assistant panel for general AI tasks.
-    -   Integration with a custom external AI orchestration service named Leviathan.
-    -   A startup command box for direct AI interaction.
-    -   A detailed plan to implement a custom AI Team with specific personas (Dooski\_ai, Drewski\_ai, etc.).
--   **User Experience Features:**
-    -   Password visibility toggle on the login form.
-    -   Auto-save and restore of user prompts and code drafts in the AI panels to prevent data loss.
-    -   A team dedication banner and modal featuring a user-provided image.
-    -   Help dialog with access to user guides.
--   **Version Control:** UI for syncing projects with GitHub (backend not yet implemented).
--   **App Naming:** The application is to be named KSR Shiesty Vibes IDE.
+-   **Backend:** FastAPI backend with MongoDB.
+-   **Advanced Authentication:** A comprehensive system including JWT, Resend email verification, password reset, whitelist-only registration with invite codes, PIN login, and admin controls. A future goal is to turn this into a centralized App Store Launcher for all the user's applications.
+-   **Project Management:** Create, save, and manage multi-file projects from templates.
+-   **Code Execution:** Server-side execution for 20+ languages.
+-   **Advanced AI Integration:**
+    -   An AI Team of personas integrated into a right-hand sidebar.
+    -   Persistent chat history with file upload and security scanning.
+    -   **Phases 3-5:** Smart model routing, context memory, and an Emperor agent that orchestrates multi-agent workflows (e.g., Full Feature, Code Review).
+-   **Security System:**
+    -   A real-time **Security HUD** in the editor header.
+    -   A full-page **Security Dashboard** for monitoring threats, activity, and system health.
+    -   Backend middleware for rate limiting, IP blocking, and malicious payload detection.
+-   **Live Collaboration:** (Future) An N64-style split-screen mode for 1-4 users.
+-   **OmniUI:** (Future) An AI-powered wizard for users to customize their UI layout.
+-   **Version Control:** UI and backend for syncing projects with GitHub.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A comprehensive full-stack application that clones the core functionality of Replit, rebranded as KSR Shiesty Vibes IDE. The application includes a React frontend, FastAPI backend, and MongoDB database. Key features implemented include JWT authentication, project and file management, a multi-language Monaco-based code editor, and server-side code execution. It also features multiple AI integration points (a generic assistant panel, a panel for a custom Leviathan service, and a startup command box), prompt auto-saving, a team dedication banner, and UI for GitHub synchronization. Documentation files (USER\_GUIDE.md, QUICK\_START.md) have been created.
+A full-stack IDE with a React frontend and FastAPI backend. All core IDE features, advanced AI orchestration (Phases 3-5), the advanced authentication system (Resend, whitelist, PINs), and the complete Security Dashboard/HUD are implemented. The previous agent successfully fixed all deployment blockers. The application was fully functional before the current agent began a major refactoring of the main  file, which is currently in a broken, non-running state.
 
 **Last working item**:
-    - Last item agent was working: The agent executed the  to perform a health check for deployment readiness. The agent found three critical deployment blockers. The current task is to address these blockers.
-    - Status: BLOCKED
+    - Last item agent was working: The agent was performing a critical refactoring of the monolithic  file (over 2000 lines) by splitting its endpoints into multiple logical route modules (e.g., , ). The agent was in the middle of debugging a series of s in the new  file.
+    - Status: IN PROGRESS
     - Agent Testing Done: N
-    - Which testing method agent to use? After fixing the issues, the  should be run again to confirm the fixes.
+    - Which testing method agent to use? The agent must first get the refactored backend to run. Then, use a combination of  for smoke testing key endpoints and the  for a full regression test to ensure no functionality was broken during the refactor.
     - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  Issue 1: Critical Deployment Blockers (P0)
-  Issue 2: Recurring Authentication Failures (403 Forbidden) (P1)
+  Issue 1: Backend Refactor Incomplete (P0)
   
   Issues Detail:
   - Issue 1: 
-     - Attempted fixes: None. The agent has just received the report from the deployment agent.
+     - Attempted fixes: The agent created a new  and multiple modular route files in . It has been iteratively fixing s by correcting dependencies and object names (e.g., class instances vs. functions). The last fix was related to an  instance in . The refactored server still does not run.
      - Next debug checklist:
-       1.  **JWT Secret:** Modify  and  to load the  from a secure environment variable instead of a hardcoded value. Ensure the supervisor/deployment environment provides this secret.
-       2.  **Leviathan Token:** Implement the  logic. This involves adding it to the backend  file and updating  and the corresponding backend endpoint to use this token for authenticating with the user's external service.
-       3.  **Backend URL:** Parameterize the  in  so it can be dynamically set during the build/deployment process to match the production environment, instead of being hardcoded.
-     - Why fix this issue and what will be achieved with the fix? These issues are critical blockers for deployment. Fixing them is essential to make the application secure, configurable, and deployable to a production environment.
-     - Status:  NOT STARTED
-     - Is recurring issue? N
-     - Should Test frontend/backend/both after fix? Both. The  should be used for verification.
-     - Blocked on other issue: No.
-  - Issue 2: 
-     - Attempted fixes:
-        - First fix: Added a Logout button. This was insufficient as users with invalid tokens were still stuck.
-        - Second fix: Implemented an API interceptor in  to automatically log out users on 401/403 errors. Also added a Clear Session button to the login page for manual override.
-     - Next debug checklist:
-       - Although client-side workarounds are in place, investigate the root cause.
-       - Check if the  is changing between backend restarts, which would invalidate all existing tokens. Fixing Issue 1 (properly managing the secret) might resolve this.
-       - Verify token expiration logic in .
-     - Why fix this issue and what will be achieved with the fix? This provides a poor user experience, forcing users to log in repeatedly. A stable authentication system is required for a production-ready application.
+        1.  Delete the partially correct route files created for  and , as the agent abandoned that approach.
+        2.  Re-run .
+        3.  Identify the next . Trace the imported name back to its source file (e.g., , ) to determine if it's a class, an instance, or a function.
+        4.  Correct the import statement in the corresponding route file or in .
+        5.  Repeat this process until  starts without any import errors.
+        6.  Once the server starts, rename the old  to  and rename  to .
+        7.  Restart the backend service with backend: stopped
+backend: started.
+        8.  Perform a full regression test.
+     - Why fix this issue and what will be achieved with the fix? This is a critical technical debt. The  file is unmaintainable. Completing this refactor will make the codebase modular, easier to debug, and faster to extend.
      - Status:  IN PROGRESS
-     - Is recurring issue? Y
-     - Should Test frontend/backend/both after fix? Both.
-     - Blocked on other issue: Potentially blocked by Issue 1: Critical Deployment Blockers, as improper secret management could be the cause.
+     - Is recurring issue? N
+     - Should Test frontend/backend/both after fix? Both. A full regression test is required.
+     - Blocked on other issue: No, this is the main blocker for any further development.
 
 **In progress Task List**:
-- None.
+  Task 1:  Refactor  (P0)
+
+ Task Detail:
+  - Task 1: 
+     - Where to resume: Continue debugging the s in  as described in the issue checklist above.
+     - What will be achieved with this? A stable, modular, and maintainable backend architecture.
+     - Status:  IN PROGRESS
+     - Should Test frontend/backend/both after fix? Both.
+     - Blocked on something: This task is the primary blocker.
 
 **Upcoming and Future Tasks**
 Upcoming Tasks:
--   **Implement AI Team Personalities (P0):** Begin Phase 2 of the . This involves creating the UI and logic for the custom-named AI agents (, , , etc.) and integrating them into the AI panels.
--   **Implement GitHub Sync Backend (P1):** The frontend UI () exists, but it needs a corresponding backend API endpoint. This will require implementing GitHub OAuth for authentication and using the GitHub API to create/update repositories with the project files.
+-   **Implement Auth Hub/App Launcher (P1):** Build out the user's idea of a centralized authentication page that acts as a launcher for all their applications.
+-   **End-to-End GitHub Sync Test (P2):** The UI and backend APIs are in place, but the flow has never been tested with a real user GitHub token.
 
 Future Tasks:
--   **Implement AI Team Phases 3 & 4:** Complete the remaining phases from the , which likely involve more advanced interactions and chaining between the AI personalities.
+-   **Refactor  (P1):** This component is extremely large and manages a lot of state. It should be broken down into smaller child components.
+-   **Live Collaboration (P2):** Implement the N64-style split-screen collaboration feature.
+-   **Implement Voice Integration:** Add voice commands and dictation to the IDE.
+-   **Implement Custom Iris Scanning:** Use the device camera and a client-side ML model to add iris scanning as a biometric login option.
+-   **Expand Plugin System:** Evolve the Leviathan OS panel into a general-purpose plugin/API connection hub.
 
 **Completed work in this session**
-- List of all completed tasks with file and method name:
-  - Full-stack Replit clone architecture (React/FastAPI/MongoDB).
-  - JWT Authentication ().
-  - Project & File CRUD operations ().
-  - Server-side code execution for 20+ languages ().
-  - Integration with external Leviathan AI system ().
-  - App renaming to KSR Shiesty Vibes IDE across the codebase.
-  - Team dedication banner and modal from user image ().
-  - Auto-save and restore for AI prompts using  ().
-  - Startup command box for AI interaction ().
-  - Creation of user documentation (, ).
-  - Implemented Help Dialog ().
-  - Added UI for GitHub Sync ().
-  - **Bug Fix:** Resolved  runtime error by adding missing icon import.
-  - **Bug Fix:** Corrected  display by handling  vs  date fields from the API.
-  - **Bug Fix:** Prevented AI settings tab from auto-switching while typing.
-
-- Recently completed:
-  - Startup Command Box implementation (DONE)
-  - Expansion to support 20+ programming languages (DONE)
-  - Creation of AI Team Integration Plan document (DONE)
+- **Deployment Blockers Fixed:** Resolved critical deployment issues by pinning the  version, adding a root  endpoint, and cleaning the  file.
+- **Advanced Security System:** Implemented a full security suite including a backend middleware for rate-limiting and threat detection, a real-time Security HUD in the editor header, and a full-page Security Dashboard for admins.
+- **Persistent AI Chat:** Created a new persistent chat panel where conversations with AI agents are saved to MongoDB. Implemented a file upload feature with robust security scanning that detects malware, vulnerabilities, and risky code patterns before saving.
+- **Advanced Authentication System:** Integrated  for sending emails. Implemented a complete auth flow including whitelist-only registration, expiring invite codes (sent via email), email verification, forgot password resets, and PIN-based login.
+- **Initiated Major Backend Refactor:** Started the process of breaking down the monolithic  into modular route files.
 
 **Earlier issues found/mentioned but not fixed**
-   - The critical deployment blockers identified in the Last working item are the primary unfixed issues.
+   - None.
 
 **Known issue recurrence from previous fork**
-  - Issue recurrence in previous fork: The 403 Forbidden error on API calls after logging in.
-  - Recurrence count: 2
-  - Status: IN PROGRESS
-  Note: This issue has occurred twice. The first fix was a manual logout button. The second, more robust fix was an automatic logout via an API interceptor. However, the root cause of why tokens are being invalidated so frequently has not been fully addressed and may be linked to the improper handling of the JWT secret.
+  - Issue recurrence in previous fork:  version incompatibility causing authentication failures.
+  - Recurrence count: 3+
+  - Status: RESOLVED. The version was pinned to  in .
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Frontend:** React, , , , , shadcn/ui.
+-   **Frontend:** React, , Monaco Editor, , .
 -   **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver).
 -   **Database:** MongoDB.
--   **Authentication:** JSON Web Tokens (JWT) with  for password hashing.
--   **State Management:** React state (, ) and  for persisting tokens and drafts.
+-   **Authentication:** JWT with . Advanced features use  for emails.
+-   **AI Integration:**  library for GPT-4o, plus a custom multi-agent architecture.
+-   **Security:** Custom middleware for rate-limiting, IP blocking, and payload scanning.
 
 **key DB schema**
   - **users**: 
   - **projects**: 
   - **files**: 
+  - **chat_sessions**: 
+  - **chat_messages**: 
+  - **security_logs**: 
+  - **invite_codes**: 
 
 **changes in tech stack**
-  - None.
+  - **Resend:** Added for transactional emails (account verification, password reset, invites).
 
 **All files of reference**
--   : Main backend file containing all API routes.
--   : Core of the authentication logic.
--   : Central point for frontend-backend communication, contains the auth error interceptor.
--   : The main IDE interface, orchestrating many other components.
--   : User entry point, contains logic for auth and session clearing.
--   : User's project listing page.
--   : The user-approved plan for the next major feature.
+-   : The monolithic file that is being refactored. **DO NOT EDIT.**
+-   : **CRITICAL.** The new entry point being built. This is where the refactoring work must continue.
+-   : **CRITICAL.** The directory containing all the new modular route files. These files will need debugging to fix imports.
+-   : The main frontend component. Was modified to include the .
+-   : Modified to add the  route.
+-   , , : New backend service modules.
+-   , , : New frontend components.
+-   : The canonical source for all product requirements.
 
 **Areas that need refactoring**:
--   The authentication flow needs to be hardened to prevent the recurring 403 Forbidden issue. Properly managing the  as part of the deployment fixes might solve this.
+-   : **IN PROGRESS.** This is the highest priority task.
+-   : This component remains very large and is a candidate for future refactoring after the backend is stabilized.
 
 **key api endpoints**
--   : Creates a new user.
--   : Logs in a user and returns a JWT.
--   : Get all projects for the authenticated user.
--   : Create a new project.
--   : Executes code sent from the frontend.
--   : Get details of a single project.
+-   , , , , , 
+-   , , 
+-   , 
+-   , 
+-   All project, file, and core AI endpoints are being moved to their respective route modules.
 
 **Critical Info for New Agent**
--   **Deployment is blocked.** Your first priority is to fix the three critical issues found by the : insecure JWT secret, missing Leviathan API token implementation, and hardcoded backend URL.
--   **Authentication is fragile.** Be aware of the recurring 403 Forbidden error. Users are currently forced to re-login when this happens. Fixing the JWT secret handling is the most likely solution.
--   The user has a clear, phased plan for a custom AI Team integration stored in . After fixing the deployment blockers, this is the next major feature to implement, starting with Phase 2.
--   The GitHub Sync feature is frontend-only. The user will likely expect the backend to be implemented soon.
+-   **PRIORITY #1: FINISH THE BACKEND REFACTOR.** The backend is currently broken due to an in-progress refactor. Your immediate and only task is to get  running successfully by fixing all s. Follow the checklist provided in the All Pending/In progress Issue list section. Do not start any new features until the backend is stable and has passed regression testing.
+-   The user is highly engaged and has many ideas. Acknowledge them, but maintain focus on stabilizing the application first. The Auth Hub/App Launcher is their next big idea post-refactor.
+-   Once the refactor is complete, rename  to  and restart the supervisor to make the changes live.
 
-**documents and test_reports created in this job**
-  - 
-  - 
-  - 
-  - 
-  - 
+**documents and test reports created in this job**
+  -  (updated extensively)
 
-**Last 10 User Messages and any pending HUMAN messages**
--   Call Deployer Agent and Run Health Check to Check for Readiness for Deployment
--   Forge the startup command box
--   Can we set it up to start with a command input box for agent to respond to upon opening up a new instance of ksr shiesty vibes? And our agent Dooski_ai, our assistant Drewski_ai and King Drouie Vuitton for the architect. How could we include Drewfilmedit and Drew Shiesty they only work for King Shadow Reaper lets just plan dont start anything yet. I have 120 ai models and these names and likeness are for entertaining effect.
--   Can we add support for more top programming languages for ai, ai coding, apps, ai apps, websites, servers databases postsegresql
--   How to sync my project with GitHub to back up project ? Also can you do a full description of this app and features: how to get started and use for agents and assistants
--   When I go to type in my leviathan os url it switches from settings to AI the slider
--   Says invalid date on the first project page
--   Says uncaught runtime error : brain is not defined
--   I love it this app is gonna rock hard
--   What about a restore session or restore previous txt input is that easily doable in case my app crashes after a huge prompt that might disappear
+**Last 10 User Messages and any pending HUMAN messages** 
+- **User:**  (Status: In Progress - This initiated the current P0 task).
+- **User:** Confirmed they want both a Security HUD and a full dashboard page, and brainstormed the Auth Hub idea. (Status: Completed - HUD/Dashboard are built).
+- **Agent:** Asked for clarification on the Security Dashboard UI. (Status: Answered).
+- **User:** Provided  API key. (Status: Completed - Key integrated).
+- **User:** Indicated they do not like the companies behind OAuth. (Status: Acknowledged - OAuth was not implemented).
+- **User:** Provided email addresses for the Resend service. (Status: Completed).
+- **Agent:** Proposed a detailed plan for the Advanced Auth system. (Status: Approved).
+- **User:** Requested a comprehensive auth system with email verification (Resend), password reset, whitelisting, and biometrics (passkey, PIN), and asked to move on to the security dashboard. (Status: Completed).
+- **User:** Requested to test the Execute Step function, implement persistent chat with secure file uploads, and then build the security dashboard. (Status: Completed).
+- **User:** Stated the app failed during an AI orchestration. (Status: Resolved - Root cause was the new security middleware's rate limit, which was fixed).
 
 **Project Health Check:**
--   **Broken:** The project is not deployable due to critical security and configuration issues.
+-   **Broken**: The backend is non-functional due to the incomplete refactoring of . The application will not run until this is fixed.
 
 **3rd Party Integrations**
--   Monaco Editor (integrated)
--   Leviathan (custom external AI service, UI integrated, backend auth pending)
--   GitHub (planned, UI created, backend API needed)
+-   **OpenAI GPT-4o:** Powers the AI Team via  (Emergent LLM Key).
+-   **Resend:** Handles transactional emails for the advanced auth system (User API Key).
+-   **Monaco Editor:** Core code editor component.
+-   **GitHub:** Backend APIs for project sync (requires user token for testing).
 
 **Testing status**
-  - Testing agent used after significant changes: YES (Backend was tested successfully; frontend tests were problematic).
-  - Troubleshoot agent used after agent stuck in loop: N/A
+  - Testing agent used after significant changes: NO (not since the latest features and refactor started).
+  - Troubleshoot agent used after agent stuck in loop: NO
   - Test files created: []
-  - Known regressions: The authentication system is unreliable between sessions/environments.
+  - Known regressions: The entire application is non-functional due to the backend refactor.
 
 **Credentials to test flow:**
-New users can be created via the registration form on the login page.
+-   **Username**: 
+-   **Password**: 
 
 **What agent forgot to execute**
-The agent has not yet started fixing the three critical deployment blockers that were identified by the  in the last step. This is the immediate pending task.</analysis>
+-   The agent is in the middle of a complex task (refactoring) and has not forgotten anything. The immediate goal is to complete this task to restore application functionality.</analysis>

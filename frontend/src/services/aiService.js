@@ -252,6 +252,148 @@ export const filesAPI = {
   }
 };
 
+/**
+ * Persistent Chat Service
+ * Stores chat history in database with security scanning
+ */
+export const chatAPI = {
+  // Create a new chat session
+  createSession: async (type = 'ai_chat') => {
+    const response = await axios.post(`${API}/chat/sessions`, { type }, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Get all user's chat sessions
+  getSessions: async () => {
+    const response = await axios.get(`${API}/chat/sessions`, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Get a specific session
+  getSession: async (sessionId) => {
+    const response = await axios.get(`${API}/chat/sessions/${sessionId}`, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Get messages for a session
+  getMessages: async (sessionId, limit = 100) => {
+    const response = await axios.get(`${API}/chat/sessions/${sessionId}/messages?limit=${limit}`, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Save a message (user or AI response)
+  saveMessage: async (sessionId, role, content, agent = null, metadata = null, attachments = null) => {
+    const response = await axios.post(`${API}/chat/sessions/${sessionId}/messages`, {
+      role,
+      content,
+      agent,
+      metadata,
+      attachments
+    }, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Scan a file for security threats
+  scanFile: async (content, filename, fileType) => {
+    const response = await axios.post(`${API}/chat/scan-file`, {
+      content,
+      filename,
+      file_type: fileType
+    }, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Comprehensive upload analysis
+  analyzeUpload: async (content, filename, fileType, contentType = 'text') => {
+    const response = await axios.post(`${API}/chat/analyze-upload`, {
+      content,
+      filename,
+      file_type: fileType,
+      content_type: contentType
+    }, { headers: getAuthHeaders() });
+    return response.data;
+  }
+};
+
+/**
+ * Security API
+ * Access security dashboard and threat analysis
+ */
+export const securityAPI = {
+  // Get full security dashboard data
+  getDashboard: async () => {
+    const response = await axios.get(`${API}/security/dashboard`, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Get security health status
+  getHealth: async () => {
+    const response = await axios.get(`${API}/security/health`, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Get real-time metrics
+  getMetrics: async () => {
+    const response = await axios.get(`${API}/security/metrics`, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Get active alerts
+  getAlerts: async () => {
+    const response = await axios.get(`${API}/security/alerts`, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Get audit log
+  getAuditLog: async (limit = 100, severity = null, eventType = null) => {
+    let url = `${API}/security/audit-log?limit=${limit}`;
+    if (severity) url += `&severity=${severity}`;
+    if (eventType) url += `&event_type=${eventType}`;
+    const response = await axios.get(url, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Get blocked IPs
+  getBlockedIPs: async () => {
+    const response = await axios.get(`${API}/security/blocked-ips`, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Block an IP
+  blockIP: async (ip, reason, durationHours = 24) => {
+    const response = await axios.post(`${API}/security/block-ip`, {
+      ip,
+      reason,
+      duration_hours: durationHours
+    }, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Unblock an IP
+  unblockIP: async (ip) => {
+    const response = await axios.post(`${API}/security/unblock-ip`, { ip }, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Analyze input for threats
+  analyzeInput: async (content) => {
+    const response = await axios.post(`${API}/security/analyze-input`, { content }, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Analyze code for vulnerabilities
+  analyzeCode: async (code, language) => {
+    const response = await axios.post(`${API}/security/analyze-code`, { code, language }, { headers: getAuthHeaders() });
+    return response.data;
+  },
+  
+  // Validate AI response
+  validateAIResponse: async (response, prompt) => {
+    const res = await axios.post(`${API}/security/validate-ai-response`, { response, prompt }, { headers: getAuthHeaders() });
+    return res.data;
+  }
+};
+
 export default {
   sendAIMessage,
   getSmartRouting,
@@ -264,6 +406,8 @@ export default {
   getTemplates,
   createFromTemplate,
   filesAPI,
+  chatAPI,
+  securityAPI,
   AI_TEAM,
   SPECIALISTS
 };

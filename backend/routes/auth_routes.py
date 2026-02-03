@@ -107,23 +107,46 @@ async def register(user_data: UserCreate, request: Request):
 
 @router.post("/login", response_model=Token)
 async def login(credentials: UserLogin, request: Request):
-    """Login user"""
+    """Login user with brute force protection"""
     client_ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "unknown")
+    # Handle multiple IPs in x-forwarded-for
+    if "," in client_ip:
+        client_ip = client_ip.split(",")[0].strip()
+    
+    # Check brute force protection BEFORE attempting login
+    if security_service:
+        brute_check = security_service.check_brute_force(credentials.username, client_ip)
+        if not brute_check["allowed"]:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=brute_check["reason"],
+                headers={"Retry-After": str(brute_check.get("retry_after", 60))}
+            )
     
     user = await users_collection.find_one({"username": credentials.username})
     
     if not user or not verify_password(credentials.password, user['password_hash']):
-        # Record failed auth attempt
+        # Record failed auth attempt for brute force tracking
         if security_service:
-            security_service.record_auth_attempt(False, client_ip, credentials.username)
+            security_service.record_login_attempt(False, credentials.username, client_ip)
+            # Get remaining attempts for helpful error message
+            remaining = security_service.brute_force.get_attempts_remaining(credentials.username)
+            detail = "Incorrect username or password"
+            if remaining <= 3 and remaining > 0:
+                detail += f" ({remaining} attempts remaining before lockout)"
+            elif remaining == 0:
+                detail = "Account locked due to too many failed attempts. Please try again later."
+        else:
+            detail = "Incorrect username or password"
+        
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username or password"
+            detail=detail
         )
     
-    # Record successful auth
+    # Record successful auth - clears failed attempts
     if security_service:
-        security_service.record_auth_attempt(True, client_ip, credentials.username)
+        security_service.record_login_attempt(True, credentials.username, client_ip)
     
     # Create access token
     access_token = create_access_token(

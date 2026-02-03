@@ -61,8 +61,6 @@ ai_settings_collection = db.ai_settings
 
 chat_service = ChatService(db)
 auth_service = AdvancedAuthService(db)
-collaboration_manager = CollaborationManager(db)
-omniui_manager = OmniUIManager(db)
 keep_alive_worker = KeepAliveWorker()
 
 # Whitelist mode
@@ -74,8 +72,6 @@ init_auth_routes(users_collection, auth_service, security_service, WHITELIST_ENA
 init_project_routes(projects_collection, db)
 init_security_routes(security_service, file_scanner)
 init_chat_routes(chat_service, file_scanner, security_service)
-init_collab_routes(collaboration_manager)
-init_omniui_routes(omniui_manager, db)
 
 # ============= FastAPI App Setup =============
 

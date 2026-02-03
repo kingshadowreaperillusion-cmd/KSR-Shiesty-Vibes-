@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { hubAPI } from '../services/hubApi';
+import { projectsAPI } from '../services/api';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from './ui/card';
 import { Badge } from './ui/badge';
@@ -11,9 +12,11 @@ import {
   Store, Search, ArrowLeft, Loader2, Star, Download, 
   CreditCard, Bitcoin, DollarSign, Check, X, Sparkles,
   Code, Music, Shield, Briefcase, Palette, Brain, Gamepad2, 
-  GraduationCap, Users, ChevronRight, ExternalLink
+  GraduationCap, Users, ChevronRight, ExternalLink, Wand2,
+  FolderOpen, LogOut, Bot, Rocket
 } from 'lucide-react';
 import { toast } from 'sonner';
+import AdvancedAgentPanel from './AdvancedAgentPanel';
 
 // Category icons mapping
 const CATEGORY_ICONS = {

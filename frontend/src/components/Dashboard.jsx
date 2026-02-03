@@ -202,6 +202,17 @@ const Dashboard = () => {
             <span className="text-sm text-slate-400">Your Elite AI Coding Environment</span>
           </div>
           <div className="flex items-center space-x-3">
+            {/* App Hub Button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate('/hub')}
+              className="text-purple-400 hover:text-purple-300 hover:bg-purple-500/10"
+              data-testid="app-hub-btn"
+            >
+              <Store className="h-4 w-4 mr-2" />
+              App Hub
+            </Button>
             {/* GitHub Integration */}
             <GitHubIntegration 
               onProjectImported={(project) => {

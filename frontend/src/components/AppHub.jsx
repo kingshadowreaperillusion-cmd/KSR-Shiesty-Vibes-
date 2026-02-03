@@ -607,6 +607,50 @@ const AppHub = ({ user, onLogout }) => {
           )}
         </DialogContent>
       </Dialog>
+      
+      {/* AI Agent Panel Dialog */}
+      <Dialog open={showAgentPanel} onOpenChange={setShowAgentPanel}>
+        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-4xl h-[80vh] flex flex-col p-0">
+          <DialogHeader className="px-6 py-4 border-b border-slate-700">
+            <DialogTitle className="flex items-center gap-2">
+              <Bot className="h-5 w-5 text-purple-400" />
+              AI Project Builder
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Describe what you want to build and let AI create it for you
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex-1 overflow-hidden">
+            <AdvancedAgentPanel
+              projectId={null}
+              currentCode=""
+              onProjectCreate={async (projectData) => {
+                try {
+                  toast.loading('Creating project...', { id: 'create-project' });
+                  const newProject = await projectsAPI.create({
+                    name: projectData.name || 'AI Generated Project',
+                    language: projectData.language || 'javascript',
+                    description: projectData.description || 'Created by AI Agent'
+                  });
+                  toast.success(`Project "${newProject.name}" created!`, { id: 'create-project' });
+                  setShowAgentPanel(false);
+                  navigate(`/editor/${newProject.id}`);
+                  return newProject;
+                } catch (error) {
+                  console.error('Failed to create project:', error);
+                  toast.error('Failed to create project', { id: 'create-project' });
+                  throw error;
+                }
+              }}
+              onFileCreate={async (fileData) => {
+                // File creation happens in the editor after navigation
+                console.log('File to create:', fileData);
+              }}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

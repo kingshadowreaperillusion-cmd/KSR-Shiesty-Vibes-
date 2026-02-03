@@ -48,7 +48,7 @@ const ConsolePanel = ({
           ) : (
             <div className="text-slate-500 flex items-center gap-2">
               <TerminalIcon className="h-4 w-4" />
-              <span>Click "Run" to execute your code</span>
+              <span>Click &quot;Run&quot; to execute your code</span>
             </div>
           )}
         </div>

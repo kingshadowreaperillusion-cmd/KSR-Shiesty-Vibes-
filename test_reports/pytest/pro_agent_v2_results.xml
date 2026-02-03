@@ -1,72 +1,44 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="15" failures="5" skipped="0" tests="20" time="2.564" timestamp="2026-02-03T21:35:32.192965+00:00" hostname="agent-env-b63250d1-785e-430b-9c7e-9e103a64012c"><testcase classname="tests.test_pro_agent_v2.TestProAgentV2" name="test_agent_v2_chat_discovery_phase" time="0.424"><failure message="AssertionError: Agent v2 chat failed: {&quot;detail&quot;:&quot;Could not validate credentials&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:45: in test_agent_v2_chat_discovery_phase
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="4" failures="9" skipped="0" tests="14" time="1.143" timestamp="2026-02-03T21:37:44.023469+00:00" hostname="agent-env-b63250d1-785e-430b-9c7e-9e103a64012c"><testcase classname="tests.test_pro_agent_v2.TestProAgentV2" name="test_agent_v2_chat_discovery_phase" time="0.419"><failure message="AssertionError: Agent v2 chat failed: {&quot;detail&quot;:&quot;Could not validate credentials&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:46: in test_agent_v2_chat_discovery_phase
     assert response.status_code == 200, f"Agent v2 chat failed: {response.text}"
 E   AssertionError: Agent v2 chat failed: {"detail":"Could not validate credentials"}
 E   assert 401 == 200
-E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestProAgentV2" name="test_agent_v2_chat_clarification_phase" time="0.330"><failure message="assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:80: in test_agent_v2_chat_clarification_phase
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestProAgentV2" name="test_agent_v2_chat_clarification_and_skip" time="0.042"><failure message="AssertionError: Start session failed: {&quot;detail&quot;:&quot;Could not validate credentials&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:76: in test_agent_v2_chat_clarification_and_skip
+    assert start_response.status_code == 200, f"Start session failed: {start_response.text}"
+E   AssertionError: Start session failed: {"detail":"Could not validate credentials"}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestProAgentV2" name="test_agent_v2_session_status" time="0.042"><failure message="assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:115: in test_agent_v2_session_status
     assert start_response.status_code == 200
 E   assert 401 == 200
-E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestProAgentV2" name="test_agent_v2_chat_skip_questions" time="0.327"><failure message="assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:118: in test_agent_v2_chat_skip_questions
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestProAgentV2" name="test_agent_v2_reset_session" time="0.047"><failure message="assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:149: in test_agent_v2_reset_session
     assert start_response.status_code == 200
 E   assert 401 == 200
-E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestProAgentV2" name="test_agent_v2_session_status" time="0.325"><failure message="assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:156: in test_agent_v2_session_status
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestProAgentV2" name="test_agent_v2_llm_providers" time="0.046" /><testcase classname="tests.test_pro_agent_v2.TestProjectCreation" name="test_create_project" time="0.043"><failure message="AssertionError: Create project failed: {&quot;detail&quot;:&quot;Could not validate credentials&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:202: in test_create_project
+    assert response.status_code == 200, f"Create project failed: {response.text}"
+E   AssertionError: Create project failed: {"detail":"Could not validate credentials"}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestProjectCreation" name="test_get_project" time="0.041"><failure message="assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:231: in test_get_project
+    assert create_response.status_code == 200
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestProjectCreation" name="test_list_projects" time="0.041"><failure message="AssertionError: List projects failed: {&quot;detail&quot;:&quot;Could not validate credentials&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:258: in test_list_projects
+    assert response.status_code == 200, f"List projects failed: {response.text}"
+E   AssertionError: List projects failed: {"detail":"Could not validate credentials"}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestFileCreation" name="test_create_file" time="0.040"><error message="failed on setup with &quot;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:282: in test_project
+    assert project_response.status_code == 200
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_pro_agent_v2.TestFileCreation" name="test_create_file_with_code_content" time="0.039"><error message="failed on setup with &quot;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:282: in test_project
+    assert project_response.status_code == 200
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_pro_agent_v2.TestFileCreation" name="test_update_file" time="0.045"><error message="failed on setup with &quot;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:282: in test_project
+    assert project_response.status_code == 200
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_pro_agent_v2.TestFileCreation" name="test_delete_file" time="0.045"><error message="failed on setup with &quot;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:282: in test_project
+    assert project_response.status_code == 200
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_pro_agent_v2.TestAgentWorkflowIntegration" name="test_full_agent_workflow_to_architecture" time="0.041"><failure message="assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:423: in test_full_agent_workflow_to_architecture
     assert start_response.status_code == 200
 E   assert 401 == 200
-E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestProAgentV2" name="test_agent_v2_reset_session" time="0.371"><failure message="assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:190: in test_agent_v2_reset_session
-    assert start_response.status_code == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestAgentWorkflowIntegration" name="test_agent_creates_project_and_files" time="0.045"><failure message="assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_pro_agent_v2.py:469: in test_agent_creates_project_and_files
+    assert project_response.status_code == 200
 E   assert 401 == 200
-E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_pro_agent_v2.TestProAgentV2" name="test_agent_v2_llm_providers" time="0.038"><error message="failed on setup with &quot;AssertionError: Login failed: {&quot;detail&quot;:&quot;Rate limit exceeded&quot;,&quot;retry_after&quot;:58}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:24: in setup
-    assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-E   AssertionError: Login failed: {"detail":"Rate limit exceeded","retry_after":58}
-E   assert 429 == 200
-E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_pro_agent_v2.TestProjectCreation" name="test_create_project" time="0.040"><error message="failed on setup with &quot;AssertionError: Login failed: {&quot;detail&quot;:&quot;Rate limit exceeded&quot;,&quot;retry_after&quot;:58}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:238: in setup
-    assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-E   AssertionError: Login failed: {"detail":"Rate limit exceeded","retry_after":58}
-E   assert 429 == 200
-E    +  where 429 = &lt;Response [429]&gt;.status_code</error><error message="failed on teardown with &quot;AttributeError: 'TestProjectCreation' object has no attribute 'created_project_ids'&quot;">tests/test_pro_agent_v2.py:248: in teardown_method
-    for project_id in self.created_project_ids:
-                      ^^^^^^^^^^^^^^^^^^^^^^^^
-E   AttributeError: 'TestProjectCreation' object has no attribute 'created_project_ids'</error></testcase><testcase classname="tests.test_pro_agent_v2.TestProjectCreation" name="test_get_project" time="0.048"><error message="failed on setup with &quot;AssertionError: Login failed: {&quot;detail&quot;:&quot;Rate limit exceeded&quot;,&quot;retry_after&quot;:58}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:238: in setup
-    assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-E   AssertionError: Login failed: {"detail":"Rate limit exceeded","retry_after":58}
-E   assert 429 == 200
-E    +  where 429 = &lt;Response [429]&gt;.status_code</error><error message="failed on teardown with &quot;AttributeError: 'TestProjectCreation' object has no attribute 'created_project_ids'&quot;">tests/test_pro_agent_v2.py:248: in teardown_method
-    for project_id in self.created_project_ids:
-                      ^^^^^^^^^^^^^^^^^^^^^^^^
-E   AttributeError: 'TestProjectCreation' object has no attribute 'created_project_ids'</error></testcase><testcase classname="tests.test_pro_agent_v2.TestProjectCreation" name="test_list_projects" time="0.038"><error message="failed on setup with &quot;AssertionError: Login failed: {&quot;detail&quot;:&quot;Rate limit exceeded&quot;,&quot;retry_after&quot;:58}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:238: in setup
-    assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-E   AssertionError: Login failed: {"detail":"Rate limit exceeded","retry_after":58}
-E   assert 429 == 200
-E    +  where 429 = &lt;Response [429]&gt;.status_code</error><error message="failed on teardown with &quot;AttributeError: 'TestProjectCreation' object has no attribute 'created_project_ids'&quot;">tests/test_pro_agent_v2.py:248: in teardown_method
-    for project_id in self.created_project_ids:
-                      ^^^^^^^^^^^^^^^^^^^^^^^^
-E   AttributeError: 'TestProjectCreation' object has no attribute 'created_project_ids'</error></testcase><testcase classname="tests.test_pro_agent_v2.TestFileCreation" name="test_create_file" time="0.186"><error message="failed on setup with &quot;AssertionError: Login failed: {&quot;detail&quot;:&quot;Rate limit exceeded&quot;,&quot;retry_after&quot;:57}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:341: in setup
-    assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-E   AssertionError: Login failed: {"detail":"Rate limit exceeded","retry_after":57}
-E   assert 429 == 200
-E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_pro_agent_v2.TestFileCreation" name="test_create_file_with_code_content" time="0.042"><error message="failed on setup with &quot;AssertionError: Login failed: {&quot;detail&quot;:&quot;Rate limit exceeded&quot;,&quot;retry_after&quot;:57}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:341: in setup
-    assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-E   AssertionError: Login failed: {"detail":"Rate limit exceeded","retry_after":57}
-E   assert 429 == 200
-E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_pro_agent_v2.TestFileCreation" name="test_update_file" time="0.045"><error message="failed on setup with &quot;AssertionError: Login failed: {&quot;detail&quot;:&quot;Rate limit exceeded&quot;,&quot;retry_after&quot;:57}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:341: in setup
-    assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-E   AssertionError: Login failed: {"detail":"Rate limit exceeded","retry_after":57}
-E   assert 429 == 200
-E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_pro_agent_v2.TestFileCreation" name="test_delete_file" time="0.034"><error message="failed on setup with &quot;AssertionError: Login failed: {&quot;detail&quot;:&quot;Rate limit exceeded&quot;,&quot;retry_after&quot;:57}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:341: in setup
-    assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-E   AssertionError: Login failed: {"detail":"Rate limit exceeded","retry_after":57}
-E   assert 429 == 200
-E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_pro_agent_v2.TestAgentWorkflowIntegration" name="test_full_agent_workflow_to_architecture" time="0.038"><error message="failed on setup with &quot;AssertionError: Login failed: {&quot;detail&quot;:&quot;Rate limit exceeded&quot;,&quot;retry_after&quot;:57}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:502: in setup
-    assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-E   AssertionError: Login failed: {"detail":"Rate limit exceeded","retry_after":57}
-E   assert 429 == 200
-E    +  where 429 = &lt;Response [429]&gt;.status_code</error><error message="failed on teardown with &quot;AttributeError: 'TestAgentWorkflowIntegration' object has no attribute 'created_project_ids'&quot;">tests/test_pro_agent_v2.py:512: in teardown_method
-    for project_id in self.created_project_ids:
-                      ^^^^^^^^^^^^^^^^^^^^^^^^
-E   AttributeError: 'TestAgentWorkflowIntegration' object has no attribute 'created_project_ids'</error></testcase><testcase classname="tests.test_pro_agent_v2.TestAgentWorkflowIntegration" name="test_agent_creates_project_and_files" time="0.051"><error message="failed on setup with &quot;AssertionError: Login failed: {&quot;detail&quot;:&quot;Rate limit exceeded&quot;,&quot;retry_after&quot;:57}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_pro_agent_v2.py:502: in setup
-    assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-E   AssertionError: Login failed: {"detail":"Rate limit exceeded","retry_after":57}
-E   assert 429 == 200
-E    +  where 429 = &lt;Response [429]&gt;.status_code</error><error message="failed on teardown with &quot;AttributeError: 'TestAgentWorkflowIntegration' object has no attribute 'created_project_ids'&quot;">tests/test_pro_agent_v2.py:512: in teardown_method
-    for project_id in self.created_project_ids:
-                      ^^^^^^^^^^^^^^^^^^^^^^^^
-E   AttributeError: 'TestAgentWorkflowIntegration' object has no attribute 'created_project_ids'</error></testcase></testsuite></testsuites>
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase></testsuite></testsuites>

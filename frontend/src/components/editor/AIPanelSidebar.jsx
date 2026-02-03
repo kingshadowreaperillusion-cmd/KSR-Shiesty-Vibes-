@@ -50,8 +50,20 @@ const AIPanelSidebar = ({
           {/* Tab Selector for AI Panel */}
           <div className="flex border-b border-slate-800 bg-slate-950">
             <button
+              onClick={() => onTabChange('agent')}
+              className={`flex-1 px-2 py-2 text-xs font-medium flex items-center justify-center gap-1 transition-colors ${
+                activeTab === 'agent' 
+                  ? 'text-pink-400 border-b-2 border-pink-400 bg-slate-900/50' 
+                  : 'text-slate-400 hover:text-slate-300'
+              }`}
+              data-testid="autonomous-agent-tab"
+            >
+              <Brain className="h-3 w-3" />
+              Agent
+            </button>
+            <button
               onClick={() => onTabChange('team')}
-              className={`flex-1 px-3 py-2 text-xs font-medium flex items-center justify-center gap-2 transition-colors ${
+              className={`flex-1 px-2 py-2 text-xs font-medium flex items-center justify-center gap-1 transition-colors ${
                 activeTab === 'team' 
                   ? 'text-purple-400 border-b-2 border-purple-400 bg-slate-900/50' 
                   : 'text-slate-400 hover:text-slate-300'
@@ -59,11 +71,11 @@ const AIPanelSidebar = ({
               data-testid="ai-team-tab"
             >
               <Users className="h-3 w-3" />
-              AI Team
+              Team
             </button>
             <button
               onClick={() => onTabChange('chat')}
-              className={`flex-1 px-3 py-2 text-xs font-medium flex items-center justify-center gap-2 transition-colors ${
+              className={`flex-1 px-2 py-2 text-xs font-medium flex items-center justify-center gap-1 transition-colors ${
                 activeTab === 'chat' 
                   ? 'text-blue-400 border-b-2 border-blue-400 bg-slate-900/50' 
                   : 'text-slate-400 hover:text-slate-300'
@@ -71,13 +83,21 @@ const AIPanelSidebar = ({
               data-testid="persistent-chat-tab"
             >
               <MessageSquare className="h-3 w-3" />
-              Persistent Chat
-              <Shield className="h-3 w-3 text-green-400" title="Security Scanning" />
+              Chat
             </button>
           </div>
           
           {/* Tab Content */}
-          {activeTab === 'team' ? (
+          {activeTab === 'agent' ? (
+            <AutonomousAgentPanel
+              projectId={projectId}
+              currentCode={code}
+              language={language}
+              onProjectCreate={onProjectCreate}
+              onFileCreate={onFileCreate}
+              onCodeUpdate={onApplyCode}
+            />
+          ) : activeTab === 'team' ? (
             <>
               {/* Main AI Chat Panel */}
               <div className="flex-1 overflow-hidden">

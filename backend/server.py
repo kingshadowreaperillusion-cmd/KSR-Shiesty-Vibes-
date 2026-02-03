@@ -350,6 +350,14 @@ app.include_router(api_router)
 async def startup_event():
     logger.info("🚀 KSR Shiesty Vibes IDE API starting...")
     
+    # Initialize security service with database for persistent bans
+    try:
+        security_service.set_database(db)
+        await security_service.initialize()
+        logger.info("✅ Security service initialized with persistent ban storage")
+    except Exception as e:
+        logger.warning(f"⚠️ Security service initialization failed: {e}")
+    
     # Auto-bootstrap: Create default admin if no users exist
     try:
         user_count = await users_collection.count_documents({})

@@ -150,6 +150,58 @@ const Editor = () => {
     }
   };
 
+  // Agent callbacks for project and file creation
+  const handleProjectCreate = async (projectData) => {
+    try {
+      toast.loading('Creating project...', { id: 'create-project' });
+      const newProject = await projectsAPI.create({
+        name: projectData.name || 'New Project',
+        language: projectData.language || 'javascript',
+        description: projectData.description || ''
+      });
+      toast.success(`Project "${newProject.name}" created!`, { id: 'create-project' });
+      // Navigate to the new project
+      navigate(`/editor/${newProject.id}`);
+      return newProject;
+    } catch (error) {
+      console.error('Failed to create project:', error);
+      toast.error('Failed to create project', { id: 'create-project' });
+      throw error;
+    }
+  };
+
+  const handleFileCreate = async (fileData) => {
+    try {
+      const targetProjectId = fileData.projectId || projectId;
+      if (!targetProjectId) {
+        toast.error('No project to add file to');
+        return;
+      }
+      
+      const newFile = await filesAPI.create(targetProjectId, {
+        name: fileData.name || fileData.path || 'untitled.js',
+        content: fileData.content || fileData.code || ''
+      });
+      
+      toast.success(`File "${newFile.name}" created!`);
+      
+      // Reload project to get updated files list
+      await loadProject();
+      
+      // If this is the current project, select the new file
+      if (targetProjectId === projectId) {
+        setActiveFile(newFile);
+        setCode(newFile.content || '');
+      }
+      
+      return newFile;
+    } catch (error) {
+      console.error('Failed to create file:', error);
+      toast.error('Failed to create file');
+      throw error;
+    }
+  };
+
   const toggleRightPanel = (panel) => {
     const panels = { showLeviathan, showAgent, showAI, showPreview };
     const setters = {

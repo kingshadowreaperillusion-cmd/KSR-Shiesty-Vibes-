@@ -350,6 +350,31 @@ Connect your own AI service (Leviathan OS) right after login:
 - `POST /api/ai/agent/v2/reset` - Reset session
 - `GET /api/ai/agent/v2/llm-providers` - Get LLM provider info
 
+## OmniUI & Collaboration (Feb 3, 2026) ✅
+- [x] **OmniUI Component** - AI-powered UI customization
+  - Preset themes (Midnight, Ocean, Forest, Sunset, Cyberpunk, Minimal)
+  - AI Theme Designer - Describe your ideal theme and AI generates colors
+  - Layout presets (Default, Code First, Balanced, Minimal, Wide)
+  - Editor preferences (font size, tab size, line numbers, minimap, animations)
+  - Live preview mode
+- [x] **N64 Split Screen Collaboration**
+  - Create/join sessions with 6-character codes
+  - Layout options (Single, 2P Vertical, 2P Horizontal, 4P Quad)
+  - Player indicators with cursor positions
+  - Quick chat functionality
+- [x] **Project Memory Service**
+  - Stores project history for agent context
+  - Tracks tech stack, file structure, and user patterns
+  - Suggests connections between related projects
+  - Enables systems-level thinking across app ecosystem
+
+### OmniUI/Collab API Endpoints:
+- `POST /api/memory/record` - Record new project in memory
+- `GET /api/memory/history` - Get user's project history
+- `POST /api/memory/context` - Get rich context for agent
+- `GET /api/memory/related` - Find related projects
+- `POST /api/memory/connect` - Link projects together
+
 ## Session Validation Fix (Feb 3, 2026) ✅
 - [x] Token validation on app startup
 - [x] Cache prevention headers

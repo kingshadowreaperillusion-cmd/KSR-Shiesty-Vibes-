@@ -79,11 +79,5 @@ agenthub/agents/youtube/db
 # Mobile development
 android-sdk/
 frontend/node_modules/.cache/default-development/0.pack
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
+
+# Note: .env files are needed for deployment - do not block them

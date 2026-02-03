@@ -27,7 +27,15 @@ class SecurityMiddleware(BaseHTTPMiddleware):
     SKIP_ENDPOINTS = ["/health", "/api/health", "/api/ping", "/favicon.ico"]
     # Auth endpoints use custom rate limiting (handled in auth_routes)
     AUTH_ENDPOINTS = ["/api/auth/login", "/api/auth/register", "/api/auth/bootstrap"]
-    SKIP_BODY_SCAN_ENDPOINTS = ["/api/chat/", "/api/security/", "/api/auth/"]  # These handle their own content scanning
+    # Skip body scanning for endpoints that handle code content legitimately
+    SKIP_BODY_SCAN_ENDPOINTS = [
+        "/api/chat/", 
+        "/api/security/", 
+        "/api/auth/",
+        "/api/projects/",  # Project and file operations contain code
+        "/api/ai/",        # AI endpoints send code context
+        "/api/execute",    # Code execution endpoint
+    ]
     
     async def dispatch(self, request: Request, call_next):
         start_time = time.time()

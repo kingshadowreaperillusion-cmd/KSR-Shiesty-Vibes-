@@ -133,6 +133,21 @@ async def analyze_input(
     return security_service.threat_detector.analyze_input(content)
 
 
+@router.get("/brute-force-status")
+async def get_brute_force_status():
+    """Get current brute force protection status (public endpoint for status check)"""
+    return {
+        "protection_enabled": True,
+        "config": {
+            "max_failed_attempts": 5,
+            "lockout_duration_seconds": 900,
+            "ip_block_threshold": 20,
+            "ip_block_duration_seconds": 3600
+        },
+        "message": "Brute force protection is active. Accounts are locked after 5 failed attempts for 15 minutes. IPs are blocked after 20 failed attempts for 1 hour."
+    }
+
+
 @router.post("/analyze-code")
 async def analyze_code_security(
     data: dict,

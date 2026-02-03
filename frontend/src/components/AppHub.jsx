@@ -167,22 +167,13 @@ const AppHub = ({ user, onLogout }) => {
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate('/')}
-                className="text-slate-400 hover:text-white"
-              >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Dashboard
-              </Button>
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg">
                   <Store className="h-6 w-6 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-white">App Hub</h1>
-                  <p className="text-xs text-slate-400">Marketplace & Launcher</p>
+                  <h1 className="text-xl font-bold text-white">KSR Shiesty Vibes</h1>
+                  <p className="text-xs text-slate-400">App Hub & AI Builder</p>
                 </div>
               </div>
             </div>
@@ -202,10 +193,47 @@ const AppHub = ({ user, onLogout }) => {
               </div>
             </div>
             
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
+              {/* Build with AI Button */}
+              <Button
+                onClick={() => setShowAgentPanel(true)}
+                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+                data-testid="build-with-ai-btn"
+              >
+                <Wand2 className="h-4 w-4 mr-2" />
+                Build with AI
+              </Button>
+              
+              {/* My Projects */}
+              <Button
+                variant="outline"
+                onClick={() => navigate('/projects')}
+                className="border-slate-600 text-slate-300 hover:bg-slate-800"
+                data-testid="my-projects-btn"
+              >
+                <FolderOpen className="h-4 w-4 mr-2" />
+                My Projects
+              </Button>
+              
               <Badge variant="outline" className="text-purple-400 border-purple-400">
                 {myPurchases.length} Owned
               </Badge>
+              
+              {/* User Menu */}
+              {user && (
+                <div className="flex items-center gap-2 ml-2">
+                  <span className="text-sm text-slate-400">{user.username}</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={onLogout}
+                    className="text-slate-400 hover:text-red-400"
+                    data-testid="logout-btn"
+                  >
+                    <LogOut className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         </div>

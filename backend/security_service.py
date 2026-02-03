@@ -297,12 +297,46 @@ class ThreatDetector:
 
 
 class IPBlocker:
-    """IP blocking and reputation management"""
+    """IP blocking and reputation management with auto-ban and persistence"""
     
     def __init__(self):
         self.blocked_ips: Dict[str, Dict] = {}
         self.suspicious_activity: Dict[str, int] = defaultdict(int)
+        self.rate_limit_violations: Dict[str, int] = defaultdict(int)
+        self.ban_history: Dict[str, int] = defaultdict(int)  # Track how many times IP was banned
         self.auto_block_threshold = 10  # Auto-block after 10 violations
+        self._db = None  # Will be set by SecurityService
+        
+    def set_database(self, db):
+        """Set the database connection for persistent bans"""
+        self._db = db
+        
+    async def load_persistent_bans(self):
+        """Load banned IPs from database"""
+        if not self._db:
+            return
+        try:
+            bans = self._db.banned_ips.find({"active": True})
+            async for ban in bans:
+                expires = ban.get("expires")
+                if expires and datetime.utcnow() > expires:
+                    # Expired, mark as inactive
+                    await self._db.banned_ips.update_one(
+                        {"_id": ban["_id"]},
+                        {"$set": {"active": False}}
+                    )
+                else:
+                    self.blocked_ips[ban["ip"]] = {
+                        "reason": ban.get("reason", "persistent_ban"),
+                        "blocked_at": ban.get("blocked_at", datetime.utcnow().isoformat()),
+                        "expires": expires,
+                        "ban_type": ban.get("ban_type", "manual"),
+                        "threat_type": ban.get("threat_type"),
+                        "persistent": True
+                    }
+            logger.info(f"✅ Loaded {len(self.blocked_ips)} persistent IP bans")
+        except Exception as e:
+            logger.warning(f"⚠️ Failed to load persistent bans: {e}")
         
     def is_blocked(self, ip: str) -> tuple[bool, Optional[str]]:
         """Check if IP is blocked"""
@@ -315,19 +349,96 @@ class IPBlocker:
             return True, block_info.get("reason", "blocked")
         return False, None
     
-    def block_ip(self, ip: str, reason: str, duration_hours: int = 24):
-        """Block an IP address"""
+    async def auto_ban_ip(self, ip: str, reason: str, ban_type: str, threat_type: str = None):
+        """Auto-ban an IP with persistent storage"""
+        config = AUTO_BAN_CONFIG
+        
+        if not config["enabled"]:
+            return False
+        
+        # Determine ban duration based on type
+        duration_seconds = {
+            "threat": config["threat_ban_duration"],
+            "rate_limit": config["rate_limit_ban_duration"],
+            "brute_force": config["brute_force_ban_duration"],
+            "scanner": config["scanner_ban_duration"],
+        }.get(ban_type, 86400)  # Default 24 hours
+        
+        # Check if should be permanent ban
+        self.ban_history[ip] += 1
+        is_permanent = self.ban_history[ip] >= config["permanent_ban_threshold"]
+        
+        if is_permanent:
+            duration_seconds = 0  # 0 = permanent
+            reason = f"PERMANENT: {reason} (banned {self.ban_history[ip]} times)"
+        
+        # Block the IP
+        expires = None if is_permanent else datetime.utcnow() + timedelta(seconds=duration_seconds)
+        
         self.blocked_ips[ip] = {
             "reason": reason,
             "blocked_at": datetime.utcnow().isoformat(),
-            "expires": datetime.utcnow() + timedelta(hours=duration_hours) if duration_hours > 0 else None
+            "expires": expires,
+            "ban_type": ban_type,
+            "threat_type": threat_type,
+            "persistent": True,
+            "ban_count": self.ban_history[ip]
+        }
+        
+        # Persist to database
+        if self._db:
+            try:
+                await self._db.banned_ips.update_one(
+                    {"ip": ip},
+                    {
+                        "$set": {
+                            "ip": ip,
+                            "reason": reason,
+                            "blocked_at": datetime.utcnow(),
+                            "expires": expires,
+                            "ban_type": ban_type,
+                            "threat_type": threat_type,
+                            "ban_count": self.ban_history[ip],
+                            "active": True,
+                            "updated_at": datetime.utcnow()
+                        }
+                    },
+                    upsert=True
+                )
+            except Exception as e:
+                logger.warning(f"⚠️ Failed to persist ban: {e}")
+        
+        duration_str = "PERMANENT" if is_permanent else f"{duration_seconds // 3600}h"
+        logger.warning(f"🚫 AUTO-BAN: {ip} - {reason} ({ban_type}) - Duration: {duration_str}")
+        return True
+    
+    def block_ip(self, ip: str, reason: str, duration_hours: int = 24):
+        """Block an IP address (non-persistent, for backwards compatibility)"""
+        self.blocked_ips[ip] = {
+            "reason": reason,
+            "blocked_at": datetime.utcnow().isoformat(),
+            "expires": datetime.utcnow() + timedelta(hours=duration_hours) if duration_hours > 0 else None,
+            "persistent": False
         }
         logger.warning(f"🚫 IP blocked: {ip} - Reason: {reason}")
         
-    def unblock_ip(self, ip: str) -> bool:
+    async def unblock_ip(self, ip: str) -> bool:
         """Unblock an IP address"""
         if ip in self.blocked_ips:
+            # Remove from memory
             del self.blocked_ips[ip]
+            
+            # Remove from database
+            if self._db:
+                try:
+                    await self._db.banned_ips.update_one(
+                        {"ip": ip},
+                        {"$set": {"active": False, "unblocked_at": datetime.utcnow()}}
+                    )
+                except Exception as e:
+                    logger.warning(f"⚠️ Failed to persist unblock: {e}")
+            
+            logger.info(f"✅ IP unblocked: {ip}")
             return True
         return False
     
@@ -339,12 +450,54 @@ class IPBlocker:
             return True
         return False
     
+    async def record_rate_limit_violation(self, ip: str) -> bool:
+        """Record rate limit violation, auto-ban if threshold exceeded"""
+        self.rate_limit_violations[ip] += 1
+        if self.rate_limit_violations[ip] >= AUTO_BAN_CONFIG["rate_limit_violations"]:
+            await self.auto_ban_ip(ip, "Repeated rate limit violations", "rate_limit")
+            return True
+        return False
+    
+    async def record_threat(self, ip: str, threat_type: str, details: str):
+        """Record a detected threat and auto-ban"""
+        await self.auto_ban_ip(
+            ip, 
+            f"Threat detected: {threat_type} - {details}", 
+            "threat",
+            threat_type
+        )
+    
+    async def record_scanner(self, ip: str, scanner_name: str):
+        """Record detection of security scanner and auto-ban"""
+        await self.auto_ban_ip(
+            ip,
+            f"Security scanner detected: {scanner_name}",
+            "scanner",
+            "scanner"
+        )
+    
     def get_blocked_list(self) -> List[Dict]:
         """Get list of all blocked IPs"""
         return [
             {"ip": ip, **info}
             for ip, info in self.blocked_ips.items()
         ]
+    
+    def get_stats(self) -> Dict:
+        """Get blocking statistics"""
+        now = datetime.utcnow()
+        permanent = sum(1 for info in self.blocked_ips.values() if not info.get("expires"))
+        temporary = len(self.blocked_ips) - permanent
+        
+        return {
+            "total_blocked": len(self.blocked_ips),
+            "permanent_bans": permanent,
+            "temporary_bans": temporary,
+            "by_type": defaultdict(int, {
+                info.get("ban_type", "unknown"): 1 
+                for info in self.blocked_ips.values()
+            })
+        }
 
 
 class AuditLogger:

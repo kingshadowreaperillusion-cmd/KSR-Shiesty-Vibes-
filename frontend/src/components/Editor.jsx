@@ -265,6 +265,9 @@ const Editor = () => {
                 {mockLanguages.find(l => l.id === project.language)?.name}
               </p>
             </div>
+            <div className="h-6 w-px bg-slate-700" />
+            {/* Security HUD */}
+            <SecurityHUD />
           </div>
 
         <div className="flex items-center space-x-2">

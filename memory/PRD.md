@@ -64,7 +64,21 @@ A feature-rich, web-based IDE named "KSR Shiesty Vibes IDE" - a Replit-style cod
 - View/manage banned IPs
 - Threat activity logs
 
-### 6. Personal API Connection
+### 6. GitHub Integration (NEW)
+**Full Account Integration:**
+- Connect GitHub account with Personal Access Token
+- View user profile (avatar, name, public repos)
+- List all repositories (owner + collaborator)
+- Import repos as IDE projects (up to 50 files)
+- Auto-detect project language
+
+**Endpoints:**
+- `POST /api/github/connect` - Connect account, store token
+- `GET /api/github/repos?token=...` - List user's repos
+- `POST /api/github/import` - Import repo as project
+- `POST /api/github/push` - Sync project to GitHub
+
+### 7. Personal API Connection
 Connect your own AI service (Leviathan OS) right after login:
 - Modal appears on first login (can skip)
 - "Connect API" button always available in Dashboard header

@@ -1,8 +1,11 @@
 """
 AI Team Routes for KSR Shiesty Vibes IDE
 Phase 3, 4 & 5: Smart routing, model pools, analytics, orchestration
+Phase 6: Autonomous Agent
 """
 
+import re
+import logging
 from fastapi import APIRouter, HTTPException, Depends
 from typing import Optional
 

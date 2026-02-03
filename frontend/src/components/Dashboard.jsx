@@ -68,6 +68,7 @@ const Dashboard = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [showAPIModal, setShowAPIModal] = useState(false);
+  const [showTimeline, setShowTimeline] = useState(false);
   const [newProject, setNewProject] = useState({
     name: '',
     language: 'javascript',

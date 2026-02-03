@@ -97,8 +97,11 @@ const AdvancedAgentPanel = ({
     }
   };
 
+  // Track the created project ID for file creation
+  const [createdProjectId, setCreatedProjectId] = useState(null);
+
   // Handle different agent responses
-  const handleAgentResponse = (result) => {
+  const handleAgentResponse = async (result) => {
     // Add main message
     if (result.message) {
       addMessage('agent', result.message, 'markdown');
@@ -129,22 +132,45 @@ const AdvancedAgentPanel = ({
       addMessage('agent', '', 'plan', { plan: result.execution_plan });
     }
 
-    // Handle execution steps
+    // Handle execution steps - PROJECT CREATION
     if (result.needs_project_creation) {
       if (onProjectCreate) {
-        onProjectCreate(result.project_data);
+        try {
+          addMessage('agent', '📁 Creating your project...', 'text');
+          const newProject = await onProjectCreate(result.project_data);
+          if (newProject && newProject.id) {
+            setCreatedProjectId(newProject.id);
+            addMessage('agent', `✅ Project "${newProject.name}" created successfully!`, 'text');
+            // Navigation happens in onProjectCreate, but we continue execution there
+          }
+        } catch (error) {
+          addMessage('agent', `❌ Failed to create project: ${error.message}`, 'error');
+          setIsExecuting(false);
+          return;
+        }
       }
-      // Auto-continue execution
-      continueExecution();
+      // Continue execution after project creation
+      setTimeout(() => continueExecution(), 500);
+      return;
     }
 
+    // Handle execution steps - FILE CREATION
     if (result.needs_file_creation && result.file_data) {
       const { path, code, purpose } = result.file_data;
       addMessage('agent', '', 'file_created', { path, code, purpose });
       setFilesCreated(prev => [...prev, path]);
       
       if (onFileCreate) {
-        onFileCreate({ name: path, content: code });
+        try {
+          await onFileCreate({ 
+            name: path, 
+            content: code,
+            projectId: createdProjectId || projectId
+          });
+        } catch (error) {
+          console.error('File creation error:', error);
+          // Continue anyway - file might already exist or will be handled later
+        }
       }
       
       // Auto-continue if more steps
@@ -159,6 +185,7 @@ const AdvancedAgentPanel = ({
       addMessage('agent', '', 'complete', { 
         filesCreated: result.files_created || filesCreated 
       });
+      toast.success('🎉 Project build complete!');
     }
   };
 

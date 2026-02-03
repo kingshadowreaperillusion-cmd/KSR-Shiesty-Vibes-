@@ -204,6 +204,17 @@ const Dashboard = () => {
             <span className="text-sm text-slate-400">Your Elite AI Coding Environment</span>
           </div>
           <div className="flex items-center space-x-3">
+            {/* Project Timeline Button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowTimeline(true)}
+              className="text-orange-400 hover:text-orange-300 hover:bg-orange-500/10"
+              data-testid="timeline-btn"
+            >
+              <Layers className="h-4 w-4 mr-2" />
+              Timeline
+            </Button>
             {/* App Hub Button */}
             <Button
               variant="ghost"

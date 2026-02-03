@@ -1,9 +1,10 @@
 import React from 'react';
-import { Users, MessageSquare, Shield, PanelRightClose, PanelRightOpen } from 'lucide-react';
+import { Users, MessageSquare, Shield, PanelRightClose, PanelRightOpen, Brain } from 'lucide-react';
 import AITeamPanel from '../AITeamPanel';
 import PersistentChatPanel from '../PersistentChatPanel';
 import OrchestrationPanel from '../OrchestrationPanel';
 import CodeReviewPanel from '../CodeReviewPanel';
+import AutonomousAgentPanel from '../AutonomousAgentPanel';
 
 const AIPanelSidebar = ({
   code,
@@ -17,6 +18,8 @@ const AIPanelSidebar = ({
   onTabChange,
   onApplyCode,
   onFilesChange,
+  onProjectCreate,
+  onFileCreate,
 }) => {
   return (
     <div 

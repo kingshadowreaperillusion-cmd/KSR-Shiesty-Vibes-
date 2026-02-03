@@ -54,7 +54,8 @@ export const authAPI = {
 export const projectsAPI = {
   getAll: async () => {
     const response = await axios.get(`${API}/projects`);
-    return response.data.projects;
+    // API returns array directly, not { projects: [...] }
+    return Array.isArray(response.data) ? response.data : (response.data.projects || []);
   },
   getById: async (id) => {
     const response = await axios.get(`${API}/projects/${id}`);

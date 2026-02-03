@@ -60,8 +60,8 @@ ai_settings_collection = db.ai_settings
 chat_service = ChatService(db)
 auth_service = AdvancedAuthService(db)
 
-# Whitelist mode
-WHITELIST_ENABLED = True
+# Whitelist mode - can be disabled via environment variable for initial setup
+WHITELIST_ENABLED = os.environ.get('WHITELIST_ENABLED', 'false').lower() == 'true'
 
 # ============= Initialize Route Dependencies =============
 

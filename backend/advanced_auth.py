@@ -396,23 +396,42 @@ class AdvancedAuthService:
         return result.modified_count > 0
     
     async def send_email_invite(self, email: str, inviter_username: str, inviter_id: str) -> Dict:
-        """Send an email invitation"""
+        """Send an email invitation with both link and invite code"""
         token = secrets.token_urlsafe(32)
         expires_at = datetime.utcnow() + timedelta(days=7)
         
-        invite = {
+        # Generate an invite code for this email invite
+        invite_code = f"KSR-{secrets.token_hex(4).upper()}-{secrets.token_hex(4).upper()}"
+        
+        # Store the email invite
+        email_invite = {
             "id": str(uuid.uuid4()),
             "email": email,
             "token": token,
+            "invite_code": invite_code,
             "created_by": inviter_id,
             "created_at": datetime.utcnow(),
             "expires_at": expires_at,
             "used": False
         }
         
-        await self.email_invites.insert_one(invite)
+        await self.email_invites.insert_one(email_invite)
         
-        # Send invite email
+        # Also create an invite code entry
+        code_entry = {
+            "code": invite_code,
+            "created_by": inviter_id,
+            "created_at": datetime.utcnow(),
+            "expires_at": expires_at,
+            "max_uses": 1,
+            "uses": 0,
+            "used_by": [],
+            "is_active": True,
+            "email_linked": email
+        }
+        await self.invites.insert_one(code_entry)
+        
+        # Send invite email with both link and code
         invite_link = f"{APP_URL}/register?invite={token}"
         
         try:
@@ -422,11 +441,11 @@ class AdvancedAuthService:
                     "from": SENDER_EMAIL,
                     "to": [email],
                     "subject": f"🔑 You're Invited to {APP_NAME}",
-                    "html": get_invite_email_html(inviter_username, invite_link)
+                    "html": get_invite_email_html(inviter_username, invite_link, invite_code)
                 }
             )
-            logger.info(f"Invite email sent to {email}")
-            return {"success": True, "message": f"Invitation sent to {email}"}
+            logger.info(f"Invite email sent to {email} with code {invite_code}")
+            return {"success": True, "message": f"Invitation sent to {email}", "invite_code": invite_code}
         except Exception as e:
             logger.error(f"Failed to send invite email: {e}")
             return {"success": False, "error": str(e)}

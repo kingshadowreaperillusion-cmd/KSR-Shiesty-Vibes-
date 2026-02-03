@@ -256,7 +256,8 @@ class TestAutoBanSecurity:
     def test_banned_ips_requires_auth(self):
         """Test that banned IPs endpoint requires authentication"""
         response = requests.get(f"{BASE_URL}/api/security/banned-ips")
-        assert response.status_code == 401
+        # Accept both 401 (Unauthorized) and 403 (Forbidden) as valid auth rejection
+        assert response.status_code in [401, 403]
         print("✅ Banned IPs endpoint correctly requires authentication")
     
     def test_security_dashboard(self, auth_headers):

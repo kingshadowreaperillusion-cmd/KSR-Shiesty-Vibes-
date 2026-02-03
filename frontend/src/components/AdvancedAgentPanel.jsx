@@ -141,7 +141,17 @@ const AdvancedAgentPanel = ({
           if (newProject && newProject.id) {
             setCreatedProjectId(newProject.id);
             addMessage('agent', `✅ Project "${newProject.name}" created successfully!`, 'text');
-            // Navigation happens in onProjectCreate, but we continue execution there
+            
+            // Store session info in localStorage so editor can continue
+            localStorage.setItem('agent_session', JSON.stringify({
+              sessionId: sessionId,
+              projectId: newProject.id,
+              projectName: newProject.name
+            }));
+            
+            // Continue execution to generate files
+            setTimeout(() => continueExecution(), 500);
+            return;
           }
         } catch (error) {
           addMessage('agent', `❌ Failed to create project: ${error.message}`, 'error');
@@ -149,7 +159,7 @@ const AdvancedAgentPanel = ({
           return;
         }
       }
-      // Continue execution after project creation
+      // If no onProjectCreate callback, just continue
       setTimeout(() => continueExecution(), 500);
       return;
     }

@@ -254,19 +254,20 @@ Connect your own AI service (Leviathan OS) right after login:
   - LIVE indicator
 - [x] **Email invites now include invite code** for copy/paste convenience
 
+## Backend Refactor Complete (Feb 3, 2026)
+- [x] **Refactored server.py** - Monolithic 2000+ lines → modular route files
+- Modular routes: auth, projects, AI, chat, security, github, collab, omniui
+- Clean separation of concerns
+- All tests passing (18 tests, 100% success rate)
+
 ## Backlog / Future
-- [ ] **Frontend Auth UI Components** - Login/register forms with invite, PIN, passkey support
-- [ ] **App Hub/Launcher** - Central gateway to all apps with unified auth
+- [ ] **App Hub/Launcher (P1)** - Central gateway to all apps with unified auth
+- [ ] **End-to-end GitHub sync testing (P2)** - Test with real PAT
+- [ ] **Refactor Editor.jsx (P1)** - Break down 600+ line component
 - [ ] Live Collaboration (N64 split-screen, invite links, sync controls)
 - [ ] OmniUI (AI-powered UI customization wizard)
-- [ ] Speed Dial functionality
-- [ ] Refactor server.py (1700+ lines → modular routes)
-- [ ] Refactor Editor.jsx into smaller components
-- [ ] End-to-end GitHub sync testing with real token
-- [ ] Real-time collaboration (live cursors, presence)
-- [ ] AI Team Phase 6+ (advanced learning, fine-tuning)
 - [ ] Voice commands integration
-- [ ] Mobile responsive improvements
-- [ ] Plugin/extension system
 - [ ] Custom iris scanning via camera + ML
+- [ ] Plugin/extension system
+- [ ] AI Team Phase 6+ (advanced learning)
 

@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 # ============= Security Configuration =============
 RATE_LIMITS = {
     "default": {"requests": 200, "window": 60},   # 200 req/min
-    "auth": {"requests": 20, "window": 60},       # 20 login attempts/min (more lenient)
+    "auth": {"requests": 50, "window": 60},       # 50 login attempts/min (lenient for testing)
     "ai": {"requests": 60, "window": 60},         # 60 AI requests/min
     "code_exec": {"requests": 30, "window": 60},  # 30 code executions/min
 }

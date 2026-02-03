@@ -30,29 +30,33 @@ function AppRoutes({ user, onLogin, onLogout }) {
       <Routes>
         <Route
           path="/login"
-          element={user ? <Navigate to="/" /> : <Login onLogin={onLogin} />}
+          element={user ? <Navigate to="/hub" /> : <Login onLogin={onLogin} />}
         />
         <Route
           path="/"
-          element={user ? <Dashboard user={user} onLogout={onLogout} /> : <Navigate to="/login" />}
+          element={user ? <Navigate to="/hub" /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/hub"
+          element={user ? <AppHub user={user} onLogout={onLogout} /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/hub/*"
+          element={user ? <AppHub user={user} onLogout={onLogout} /> : <Navigate to="/login" />}
         />
         <Route
           path="/editor/:projectId"
           element={user ? <Editor user={user} /> : <Navigate to="/login" />}
         />
         <Route
+          path="/projects"
+          element={user ? <Dashboard user={user} onLogout={onLogout} /> : <Navigate to="/login" />}
+        />
+        <Route
           path="/security"
           element={user ? <SecurityDashboard /> : <Navigate to="/login" />}
         />
-        <Route
-          path="/hub"
-          element={user ? <AppHub /> : <Navigate to="/login" />}
-        />
-        <Route
-          path="/hub/*"
-          element={user ? <AppHub /> : <Navigate to="/login" />}
-        />
-        <Route path="*" element={<Navigate to="/" />} />
+        <Route path="*" element={<Navigate to="/hub" />} />
       </Routes>
       
       {/* Command Box */}

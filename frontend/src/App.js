@@ -5,6 +5,7 @@ import Dashboard from './components/Dashboard';
 import Editor from './components/Editor';
 import Login from './components/Login';
 import SecurityDashboard from './components/SecurityDashboard';
+import AppHub from './components/AppHub';
 import { Toaster } from 'sonner';
 import { CommandProvider, useCommandHandler } from './components/CommandHandler';
 import CommandBox from './components/CommandBox';

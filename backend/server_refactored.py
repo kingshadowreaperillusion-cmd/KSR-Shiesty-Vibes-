@@ -40,6 +40,7 @@ from routes.github_routes import router as github_router
 
 # Import models for code execution
 from models import CodeExecute, ExecutionResult
+from auth import get_current_user
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)

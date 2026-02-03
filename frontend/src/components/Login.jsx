@@ -106,6 +106,7 @@ const Login = ({ onLogin }) => {
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   className="bg-slate-800 border-slate-700 text-white pr-10"
+                  data-testid="password-input"
                 />
                 <button
                   type="button"

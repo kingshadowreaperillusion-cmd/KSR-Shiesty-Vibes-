@@ -85,19 +85,24 @@ async def block_ip(
     ip = data.get("ip")
     reason = data.get("reason", "manual_block")
     duration = data.get("duration_hours", 24)
+    permanent = data.get("permanent", False)
     
     if not ip:
         raise HTTPException(status_code=400, detail="IP address is required")
     
-    security_service.ip_blocker.block_ip(ip, reason, duration)
+    if permanent:
+        await security_service.ip_blocker.auto_ban_ip(ip, f"Manual permanent ban: {reason}", "manual")
+    else:
+        security_service.ip_blocker.block_ip(ip, reason, duration)
+    
     security_service.audit_logger.log(
         "manual_ip_block", 
-        {"ip": ip, "reason": reason, "duration": duration},
+        {"ip": ip, "reason": reason, "duration": duration, "permanent": permanent},
         "info",
         user_id=current_user.get("id")
     )
     
-    return {"success": True, "message": f"IP {ip} blocked for {duration} hours"}
+    return {"success": True, "message": f"IP {ip} blocked {'permanently' if permanent else f'for {duration} hours'}"}
 
 
 @router.post("/unblock-ip")
@@ -110,7 +115,7 @@ async def unblock_ip(
     if not ip:
         raise HTTPException(status_code=400, detail="IP address is required")
     
-    success = security_service.ip_blocker.unblock_ip(ip)
+    success = await security_service.ip_blocker.unblock_ip(ip)
     if success:
         security_service.audit_logger.log(
             "manual_ip_unblock",
@@ -121,6 +126,43 @@ async def unblock_ip(
         return {"success": True, "message": f"IP {ip} unblocked"}
     
     raise HTTPException(status_code=404, detail="IP not found in block list")
+
+
+@router.get("/banned-ips")
+async def get_banned_ips(current_user: dict = Depends(get_current_user)):
+    """Get all banned IPs with details"""
+    blocked_list = security_service.ip_blocker.get_blocked_list()
+    stats = security_service.ip_blocker.get_stats()
+    
+    return {
+        "banned_ips": blocked_list,
+        "stats": stats,
+        "auto_ban_config": {
+            "threat_ban_duration_days": 7,
+            "rate_limit_ban_duration_hours": 24,
+            "brute_force_ban_duration_days": 3,
+            "scanner_ban_duration_days": 30,
+            "permanent_ban_after_bans": 3
+        }
+    }
+
+
+@router.get("/auto-ban-config")
+async def get_auto_ban_config():
+    """Get current auto-ban configuration (public)"""
+    from security_service import AUTO_BAN_CONFIG
+    return {
+        "enabled": AUTO_BAN_CONFIG["enabled"],
+        "config": {
+            "threat_ban_duration": f"{AUTO_BAN_CONFIG['threat_ban_duration'] // 86400} days",
+            "rate_limit_violations_before_ban": AUTO_BAN_CONFIG["rate_limit_violations"],
+            "rate_limit_ban_duration": f"{AUTO_BAN_CONFIG['rate_limit_ban_duration'] // 3600} hours",
+            "brute_force_ban_duration": f"{AUTO_BAN_CONFIG['brute_force_ban_duration'] // 86400} days",
+            "scanner_ban_duration": f"{AUTO_BAN_CONFIG['scanner_ban_duration'] // 86400} days",
+            "permanent_ban_after": f"{AUTO_BAN_CONFIG['permanent_ban_threshold']} temporary bans"
+        },
+        "message": "Auto-ban is active. Malicious IPs are automatically banned based on threat detection."
+    }
 
 
 @router.post("/analyze-input")

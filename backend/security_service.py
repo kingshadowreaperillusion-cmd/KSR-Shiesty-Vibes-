@@ -334,7 +334,7 @@ class IPBlocker:
         
     async def load_persistent_bans(self):
         """Load banned IPs from database"""
-        if not self._db:
+        if self._db is None:
             return
         try:
             bans = self._db.banned_ips.find({"active": True})

@@ -45,6 +45,9 @@ ai_settings_collection = db.ai_settings
 # Initialize Chat Service
 chat_service = ChatService(db)
 
+# Initialize Advanced Auth Service
+auth_service = AdvancedAuthService(db)
+
 # Create the main app
 app = FastAPI(title="KSR Shiesty Vibes IDE API")
 

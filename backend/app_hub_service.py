@@ -178,6 +178,8 @@ class AppHubService:
             {"$inc": {"downloads": 1}}
         )
         
+        # Remove MongoDB _id before returning
+        purchase.pop("_id", None)
         return purchase
     
     async def create_payment_transaction(self, user_id: str, app_id: str, 

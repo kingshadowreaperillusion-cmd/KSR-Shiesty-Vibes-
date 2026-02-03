@@ -44,6 +44,8 @@ const Editor = () => {
   const [consoleHeight, setConsoleHeight] = useState(200);
   const [showAITeam, setShowAITeam] = useState(true); // AI Team panel on by default
   const [aiPanelCollapsed, setAiPanelCollapsed] = useState(false);
+  const [aiPanelTab, setAiPanelTab] = useState('team'); // 'team' or 'chat'
+  const [selectedAgent, setSelectedAgent] = useState('emperor'); // Default to Emperor
 
   useEffect(() => {
     loadProject();

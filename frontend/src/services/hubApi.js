@@ -62,10 +62,11 @@ export const hubAPI = {
   },
   
   // PayPal Payments
-  createPayPalOrder: async (appId, tierId) => {
+  createPayPalOrder: async (appId, tierId, originUrl) => {
     const response = await axios.post(`${API}/payments/paypal/create-order`, {
       app_id: appId,
-      tier_id: tierId
+      tier_id: tierId,
+      origin_url: originUrl
     });
     return response.data;
   },

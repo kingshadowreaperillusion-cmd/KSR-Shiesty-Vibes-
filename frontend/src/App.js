@@ -44,6 +44,14 @@ function AppRoutes({ user, onLogin, onLogout }) {
           path="/security"
           element={user ? <SecurityDashboard /> : <Navigate to="/login" />}
         />
+        <Route
+          path="/hub"
+          element={user ? <AppHub /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/hub/*"
+          element={user ? <AppHub /> : <Navigate to="/login" />}
+        />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
       

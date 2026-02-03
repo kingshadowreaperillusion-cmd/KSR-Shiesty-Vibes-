@@ -13,7 +13,7 @@ import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
 import { Progress } from './ui/progress';
 import { toast } from 'sonner';
-import api from '../services/api';
+import { api } from '../services/api';
 
 // Phase icons and colors
 const PHASE_CONFIG = {

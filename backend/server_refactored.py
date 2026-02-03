@@ -135,7 +135,6 @@ async def execute_code(code_data: CodeExecute):
 @api_router.get("/settings")
 async def get_settings(current_user: dict = Depends(get_current_user)):
     """Get AI settings for user"""
-    from auth import get_current_user
     settings = await ai_settings_collection.find_one(
         {"user_id": current_user['id']},
         {"_id": 0}
@@ -154,7 +153,6 @@ async def get_settings(current_user: dict = Depends(get_current_user)):
 @api_router.put("/settings")
 async def update_settings(settings_data: dict, current_user: dict = Depends(get_current_user)):
     """Update AI settings"""
-    from auth import get_current_user
     await ai_settings_collection.update_one(
         {"user_id": current_user['id']},
         {"$set": {**settings_data, "updated_at": datetime.utcnow()}},

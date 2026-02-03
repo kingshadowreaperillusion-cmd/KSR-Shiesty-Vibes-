@@ -59,7 +59,6 @@ ai_settings_collection = db.ai_settings
 
 chat_service = ChatService(db)
 auth_service = AdvancedAuthService(db)
-keep_alive_worker = KeepAliveWorker()
 
 # Whitelist mode
 WHITELIST_ENABLED = True

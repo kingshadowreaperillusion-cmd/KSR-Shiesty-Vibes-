@@ -203,12 +203,35 @@ Connect your own AI service (Leviathan OS) right after login:
 - Recommendations provided for each vulnerability
 - Real-time request monitoring and rate limiting
 
+## Advanced Authentication System (Feb 3, 2026)
+- [x] **Email Verification** - Resend integration (noreply@shadowcitadel.black)
+- [x] **Password Reset Flow** - Secure email-based reset with tokens
+- [x] **Whitelist-Only Registration** - Invite codes required (KSR-XXXX-XXXX format)
+- [x] **Email Invitations** - Send invite links to specific emails
+- [x] **PIN Authentication** - 4-8 digit backup auth (5 attempts, 30min lockout)
+- [x] **WebAuthn/Passkey Support** - Device biometrics (Face ID, Touch ID, fingerprint)
+- [x] **Security Alerts** - Email notifications for password changes, suspicious activity
+- [x] **Invite Management** - Generate, list, deactivate invite codes
+
+### Auth API Endpoints:
+- `POST /api/auth/verify-email` - Verify email with token
+- `POST /api/auth/forgot-password` - Request password reset
+- `POST /api/auth/reset-password` - Reset password with token
+- `POST /api/auth/pin/setup` - Set up PIN
+- `POST /api/auth/pin/verify` - Verify PIN
+- `POST /api/auth/passkey/register` - Register WebAuthn credential
+- `GET /api/auth/passkey/credentials` - List passkeys
+- `POST /api/auth/invite/generate` - Generate invite code
+- `POST /api/auth/invite/send-email` - Send email invitation
+- `GET /api/auth/whitelist/status` - Get whitelist stats
+
 ## Backlog / Future
 - [ ] **Comprehensive Security Dashboard UI** - Visual monitoring interface
+- [ ] **Frontend Auth UI Components** - Login/register forms with invite, PIN, passkey support
 - [ ] Live Collaboration (N64 split-screen, invite links, sync controls)
 - [ ] OmniUI (AI-powered UI customization wizard)
 - [ ] Speed Dial functionality
-- [ ] Refactor server.py (1500+ lines → modular routes)
+- [ ] Refactor server.py (1700+ lines → modular routes)
 - [ ] Refactor Editor.jsx into smaller components
 - [ ] End-to-end GitHub sync testing with real token
 - [ ] Real-time collaboration (live cursors, presence)

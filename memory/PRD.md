@@ -222,12 +222,29 @@ Connect your own AI service (Leviathan OS) right after login:
 - `POST /api/auth/passkey/register` - Register WebAuthn credential
 - `GET /api/auth/passkey/credentials` - List passkeys
 - `POST /api/auth/invite/generate` - Generate invite code
-- `POST /api/auth/invite/send-email` - Send email invitation
+- `POST /api/auth/invite/send-email` - Send email invitation (now includes invite code in email)
 - `GET /api/auth/whitelist/status` - Get whitelist stats
 
+## Security Dashboard UI (Feb 3, 2026) ✅
+- [x] **Security HUD** - Mini health indicator in Editor header
+  - Live pulse animation
+  - Health score (0-100)
+  - Request count
+  - Threat & alert badges
+  - Click to navigate to full dashboard
+- [x] **Full Security Dashboard** (`/security` route)
+  - AI Guardian health gauge (animated ring)
+  - Real-time metrics cards (requests, blocked, threats, auth failures)
+  - Tab navigation: Overview, Threats, Blocked, Audit
+  - Blocked IPs management (block/unblock)
+  - Audit log viewer with filtering
+  - Grid background with scan line animation
+  - LIVE indicator
+- [x] **Email invites now include invite code** for copy/paste convenience
+
 ## Backlog / Future
-- [ ] **Comprehensive Security Dashboard UI** - Visual monitoring interface
 - [ ] **Frontend Auth UI Components** - Login/register forms with invite, PIN, passkey support
+- [ ] **App Hub/Launcher** - Central gateway to all apps with unified auth
 - [ ] Live Collaboration (N64 split-screen, invite links, sync controls)
 - [ ] OmniUI (AI-powered UI customization wizard)
 - [ ] Speed Dial functionality
@@ -239,3 +256,5 @@ Connect your own AI service (Leviathan OS) right after login:
 - [ ] Voice commands integration
 - [ ] Mobile responsive improvements
 - [ ] Plugin/extension system
+- [ ] Custom iris scanning via camera + ML
+

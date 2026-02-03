@@ -70,6 +70,7 @@ init_auth_routes(users_collection, auth_service, security_service, WHITELIST_ENA
 init_project_routes(projects_collection, db)
 init_security_routes(security_service, file_scanner)
 init_chat_routes(chat_service, file_scanner, security_service)
+init_app_hub_routes(db)
 
 # Initialize Autonomous Agent
 from routes.ai_routes import init_autonomous_agent

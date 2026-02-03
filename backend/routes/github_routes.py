@@ -87,16 +87,147 @@ async def sync_to_github(
         raise HTTPException(status_code=500, detail=result.get('error', 'Sync failed'))
 
 
+@router.post("/connect")
+async def connect_github(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Connect GitHub account and get user profile"""
+    token = data.get('token')
+    if not token:
+        raise HTTPException(status_code=400, detail="Token is required")
+    
+    github = create_github_service(token)
+    user_info = await github.verify_token()
+    
+    if user_info:
+        # Store token in user's settings (in production, encrypt this)
+        from motor.motor_asyncio import AsyncIOMotorClient
+        import os
+        
+        MONGO_URL = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
+        DB_NAME = os.environ.get('DB_NAME', 'replit_clone')
+        client = AsyncIOMotorClient(MONGO_URL)
+        db = client[DB_NAME]
+        
+        # Update user with GitHub info
+        await db.users.update_one(
+            {"id": current_user["id"]},
+            {
+                "$set": {
+                    "github_connected": True,
+                    "github_username": user_info.get("login"),
+                    "github_avatar": user_info.get("avatar_url"),
+                    "github_token": token  # In production, encrypt this!
+                }
+            }
+        )
+        
+        return {
+            "success": True,
+            "user": {
+                "login": user_info.get("login"),
+                "name": user_info.get("name"),
+                "avatar_url": user_info.get("avatar_url"),
+                "public_repos": user_info.get("public_repos"),
+                "followers": user_info.get("followers"),
+                "html_url": user_info.get("html_url")
+            }
+        }
+    else:
+        raise HTTPException(status_code=401, detail="Invalid GitHub token")
+
+
 @router.get("/repos")
 async def list_user_repos(
     token: str,
+    page: int = 1,
     current_user: dict = Depends(get_current_user)
 ):
     """List user's GitHub repositories"""
     github = create_github_service(token)
-    repos = await github.list_repos()
+    repos = await github.get_user_repos(per_page=30, page=page)
     
     return {
         "success": True,
-        "repos": repos
+        "repos": repos,
+        "page": page
+    }
+
+
+@router.post("/import")
+async def import_repo(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Import a GitHub repository as a new project"""
+    token = data.get('token')
+    repo_url = data.get('repo_url')
+    
+    if not token or not repo_url:
+        raise HTTPException(status_code=400, detail="Token and repo_url are required")
+    
+    github = create_github_service(token)
+    
+    # Parse repo URL
+    try:
+        # Handle various URL formats
+        repo_url = repo_url.rstrip('/')
+        if repo_url.endswith('.git'):
+            repo_url = repo_url[:-4]
+        parts = repo_url.split('/')
+        owner, repo = parts[-2], parts[-1]
+    except:
+        raise HTTPException(status_code=400, detail="Invalid repository URL")
+    
+    # Import the repo
+    result = await github.import_repo_as_project(owner, repo)
+    
+    if not result.get("success"):
+        raise HTTPException(status_code=404, detail=result.get("error", "Import failed"))
+    
+    # Create project in database
+    from motor.motor_asyncio import AsyncIOMotorClient
+    import os
+    import uuid
+    from datetime import datetime, timezone
+    
+    MONGO_URL = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
+    DB_NAME = os.environ.get('DB_NAME', 'replit_clone')
+    client = AsyncIOMotorClient(MONGO_URL)
+    db = client[DB_NAME]
+    
+    project_data = result["project"]
+    project_id = str(uuid.uuid4())
+    
+    # Add file IDs
+    for file in project_data["files"]:
+        file["id"] = str(uuid.uuid4())
+    
+    new_project = {
+        "id": project_id,
+        "user_id": current_user["id"],
+        "name": project_data["name"],
+        "description": project_data.get("description", ""),
+        "language": project_data["language"],
+        "files": project_data["files"],
+        "github_url": project_data.get("github_url"),
+        "github_repo": project_data.get("github_repo"),
+        "github_branch": project_data.get("default_branch", "main"),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "imported_from_github": True
+    }
+    
+    await db.projects.insert_one(new_project)
+    
+    return {
+        "success": True,
+        "project": {
+            "id": project_id,
+            "name": new_project["name"],
+            "language": new_project["language"],
+            "file_count": len(new_project["files"]),
+            "github_repo": new_project.get("github_repo")
+        },
+        "message": f"Imported {len(project_data['files'])} files from {owner}/{repo}"
     }

@@ -363,3 +363,160 @@ async def code_review_endpoint(
     
     return {"success": True, "review": review}
 
+
+# ============= Autonomous Agent Endpoints =============
+
+from autonomous_agent import AutonomousAgent, get_code_generation_prompt
+
+# Initialize the autonomous agent (will be properly initialized in server.py)
+autonomous_agent = None
+
+def init_autonomous_agent(ai_service, db):
+    global autonomous_agent
+    autonomous_agent = AutonomousAgent(ai_service, db)
+
+
+@router.post("/agent/chat")
+async def agent_chat(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Main autonomous agent chat endpoint.
+    Handles intent classification, question asking, and task execution.
+    """
+    if autonomous_agent is None:
+        raise HTTPException(status_code=500, detail="Autonomous agent not initialized")
+    
+    message = data.get("message", "")
+    session_id = data.get("session_id")
+    current_code = data.get("current_code")
+    project_id = data.get("project_id")
+    
+    if not message:
+        raise HTTPException(status_code=400, detail="Message is required")
+    
+    result = await autonomous_agent.process_message(
+        user_id=current_user["id"],
+        message=message,
+        session_id=session_id,
+        current_code=current_code,
+        project_id=project_id
+    )
+    
+    return {"success": True, **result}
+
+
+@router.post("/agent/execute-step")
+async def agent_execute_step(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Execute the next step in the agent's plan.
+    Called after user confirms or after AI generates code.
+    """
+    if autonomous_agent is None:
+        raise HTTPException(status_code=500, detail="Autonomous agent not initialized")
+    
+    session_id = data.get("session_id")
+    ai_response = data.get("ai_response")  # Generated code from GPT
+    
+    if not session_id:
+        raise HTTPException(status_code=400, detail="Session ID is required")
+    
+    session = autonomous_agent.sessions.get(session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    if ai_response:
+        result = await autonomous_agent.generate_code_for_step(session_id, {}, ai_response)
+    else:
+        result = await autonomous_agent.execute_next_step(session)
+    
+    return {"success": True, **result}
+
+
+@router.get("/agent/session/{session_id}")
+async def get_agent_session(
+    session_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get the status of an agent session"""
+    if autonomous_agent is None:
+        raise HTTPException(status_code=500, detail="Autonomous agent not initialized")
+    
+    status = autonomous_agent.get_session_status(session_id)
+    
+    if "error" in status:
+        raise HTTPException(status_code=404, detail=status["error"])
+    
+    return {"success": True, **status}
+
+
+@router.post("/agent/reset")
+async def reset_agent_session(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Reset an agent session"""
+    if autonomous_agent is None:
+        raise HTTPException(status_code=500, detail="Autonomous agent not initialized")
+    
+    session_id = data.get("session_id")
+    if not session_id:
+        raise HTTPException(status_code=400, detail="Session ID is required")
+    
+    success = autonomous_agent.reset_session(session_id)
+    
+    return {"success": success, "message": "Session reset" if success else "Session not found"}
+
+
+@router.post("/agent/generate-code")
+async def agent_generate_code(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Generate code using GPT for the autonomous agent.
+    Called by frontend when agent requests code generation.
+    """
+    template = data.get("template")
+    context = data.get("context", {})
+    filename = data.get("filename", "code")
+    language = data.get("language", "javascript")
+    
+    # Get the prompt for this template
+    prompt = get_code_generation_prompt(template, context)
+    
+    # Add filename context
+    full_prompt = f"Generate code for file: {filename}\n\n{prompt}"
+    
+    # Use the AI service to generate code
+    try:
+        response = await send_ai_message_internal(
+            user_id=current_user["id"],
+            ai_type="dooski",  # Use the code expert
+            message=full_prompt,
+            code_context=context.get("current_code", ""),
+            session_id=f"agent_gen_{current_user['id']}"
+        )
+        
+        # Extract code from response
+        code = response.get("message", "")
+        
+        # Try to extract code block if present
+        code_match = re.search(r'```(?:\w+)?\n([\s\S]*?)```', code)
+        if code_match:
+            code = code_match.group(1)
+        
+        return {
+            "success": True,
+            "code": code,
+            "filename": filename,
+            "language": language
+        }
+    except Exception as e:
+        logger.error(f"Code generation failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Code generation failed: {str(e)}")
+

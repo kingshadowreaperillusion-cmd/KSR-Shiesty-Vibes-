@@ -37,16 +37,171 @@ class GitHubService:
             return parts[-2], parts[-1]
         raise ValueError("Invalid GitHub repository URL")
     
-    async def verify_token(self) -> bool:
-        """Verify that the GitHub token is valid"""
+    async def verify_token(self) -> Dict:
+        """Verify that the GitHub token is valid and return user info"""
         async with httpx.AsyncClient() as client:
             response = await client.get(
                 f"{GITHUB_API_BASE}/user",
                 headers=self.headers
             )
-            return response.status_code == 200
+            if response.status_code == 200:
+                return response.json()
+            return None
     
+    async def get_user_repos(self, per_page: int = 100, page: int = 1, sort: str = "updated") -> List[Dict]:
+        """Get all repositories for the authenticated user"""
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                f"{GITHUB_API_BASE}/user/repos",
+                headers=self.headers,
+                params={
+                    "per_page": per_page,
+                    "page": page,
+                    "sort": sort,
+                    "direction": "desc",
+                    "affiliation": "owner,collaborator"
+                }
+            )
+            if response.status_code == 200:
+                repos = response.json()
+                # Format repos for frontend
+                return [
+                    {
+                        "id": repo["id"],
+                        "name": repo["name"],
+                        "full_name": repo["full_name"],
+                        "description": repo.get("description"),
+                        "html_url": repo["html_url"],
+                        "clone_url": repo["clone_url"],
+                        "language": repo.get("language"),
+                        "private": repo["private"],
+                        "default_branch": repo.get("default_branch", "main"),
+                        "updated_at": repo.get("updated_at"),
+                        "stargazers_count": repo.get("stargazers_count", 0),
+                        "forks_count": repo.get("forks_count", 0),
+                        "size": repo.get("size", 0)
+                    }
+                    for repo in repos
+                ]
+            logger.error(f"Failed to get repos: {response.text}")
+            return []
+    
+    async def get_repo_contents(self, owner: str, repo: str, path: str = "", branch: str = None) -> List[Dict]:
+        """Get contents of a repository directory"""
+        params = {}
+        if branch:
+            params["ref"] = branch
+            
+        async with httpx.AsyncClient() as client:
+            url = f"{GITHUB_API_BASE}/repos/{owner}/{repo}/contents/{path}"
+            response = await client.get(url, headers=self.headers, params=params)
+            
+            if response.status_code == 200:
+                return response.json()
+            logger.error(f"Failed to get contents: {response.text}")
+            return []
+    
+    async def get_file_content(self, owner: str, repo: str, path: str, branch: str = None) -> Optional[str]:
+        """Get content of a single file"""
+        params = {}
+        if branch:
+            params["ref"] = branch
+            
+        async with httpx.AsyncClient() as client:
+            url = f"{GITHUB_API_BASE}/repos/{owner}/{repo}/contents/{path}"
+            response = await client.get(url, headers=self.headers, params=params)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("encoding") == "base64":
+                    import base64
+                    return base64.b64decode(data["content"]).decode("utf-8")
+                return data.get("content")
+            return None
+    
+    async def import_repo_as_project(self, owner: str, repo: str, branch: str = None) -> Dict:
+        """
+        Import a GitHub repository as a project.
+        Returns project structure with files.
+        """
+        repo_info = await self.get_repo_info(owner, repo)
+        if not repo_info:
+            return {"success": False, "error": f"Repository {owner}/{repo} not found"}
+        
+        if not branch:
+            branch = repo_info.get("default_branch", "main")
+        
+        # Get all files from the repo
+        files = []
+        contents = await self.get_repo_contents(owner, repo, "", branch)
+        
+        # Process contents recursively (up to 50 files for now)
+        processed = 0
+        max_files = 50
+        
+        async def process_item(item, base_path=""):
+            nonlocal processed
+            if processed >= max_files:
+                return
+            
+            if item["type"] == "file":
+                # Skip binary files and large files
+                if item.get("size", 0) > 100000:  # 100KB limit
+                    return
+                if any(item["name"].endswith(ext) for ext in [".png", ".jpg", ".gif", ".ico", ".woff", ".ttf", ".pdf", ".zip"]):
+                    return
+                
+                content = await self.get_file_content(owner, repo, item["path"], branch)
+                if content:
+                    files.append({
+                        "name": item["name"],
+                        "path": item["path"],
+                        "content": content
+                    })
+                    processed += 1
+            elif item["type"] == "dir" and processed < max_files:
+                # Get directory contents
+                dir_contents = await self.get_repo_contents(owner, repo, item["path"], branch)
+                for sub_item in dir_contents:
+                    await process_item(sub_item, item["path"])
+        
+        if isinstance(contents, list):
+            for item in contents:
+                await process_item(item)
+        
+        # Detect language
+        language = repo_info.get("language", "javascript")
+        language_map = {
+            "JavaScript": "javascript",
+            "TypeScript": "javascript",
+            "Python": "python",
+            "HTML": "html",
+            "Java": "java",
+            "C++": "cpp",
+            "Go": "go",
+            "Rust": "rust",
+            "Ruby": "ruby",
+            "PHP": "php"
+        }
+        language = language_map.get(language, "javascript").lower()
+        
+        return {
+            "success": True,
+            "project": {
+                "name": repo_info["name"],
+                "description": repo_info.get("description", ""),
+                "language": language,
+                "github_url": repo_info["html_url"],
+                "github_repo": f"{owner}/{repo}",
+                "default_branch": branch,
+                "files": files
+            },
+            "file_count": len(files),
+            "truncated": processed >= max_files
+        }
+
     async def get_repo_info(self, owner: str, repo: str) -> Optional[Dict]:
+        """Get repository information"""
         """Get repository information"""
         async with httpx.AsyncClient() as client:
             response = await client.get(

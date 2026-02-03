@@ -260,6 +260,13 @@ class AdvancedAutonomousAgent:
         self.projects_collection = db.projects
         self.agent_sessions_collection = db.agent_sessions
         
+        # Import project memory service
+        try:
+            from project_memory_service import get_project_memory
+            self.memory_service = get_project_memory()
+        except:
+            self.memory_service = None
+        
     def create_session(self, user_id: str) -> Dict:
         """Create a new agent session with professional workflow"""
         session_id = f"agent_{uuid.uuid4().hex[:12]}"

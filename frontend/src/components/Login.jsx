@@ -143,6 +143,7 @@ const Login = ({ onLogin }) => {
               type="submit"
               disabled={isLoading}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+              data-testid="login-button"
             >
               {isLoading ? 'Please wait...' : (isLogin ? 'Login' : 'Sign Up')}
             </Button>

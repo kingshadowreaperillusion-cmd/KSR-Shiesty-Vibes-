@@ -8,12 +8,16 @@ class User(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     username: str
     password_hash: str
+    email: Optional[str] = None
+    email_verified: bool = False
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
 
 class UserCreate(BaseModel):
     username: str
     password: str
+    email: Optional[str] = None
+    invite_code: Optional[str] = None
 
 class UserLogin(BaseModel):
     username: str
@@ -23,6 +27,8 @@ class UserResponse(BaseModel):
     id: str
     username: str
     created_at: datetime
+    email: Optional[str] = None
+    email_verified: Optional[bool] = None
 
 # File Models
 class File(BaseModel):

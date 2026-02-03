@@ -64,6 +64,8 @@ class AppHubService:
         app_dict["updated_at"] = datetime.now(timezone.utc)
         
         await self.apps_collection.insert_one(app_dict)
+        # Remove MongoDB _id before returning
+        app_dict.pop("_id", None)
         return app_dict
     
     async def update_app(self, app_id: str, updates: Dict[str, Any], user_id: str) -> Optional[Dict]:

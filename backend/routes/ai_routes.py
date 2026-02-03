@@ -370,13 +370,21 @@ async def code_review_endpoint(
 # ============= Autonomous Agent Endpoints =============
 
 from autonomous_agent import AutonomousAgent, get_code_generation_prompt
+from advanced_autonomous_agent import (
+    AdvancedAutonomousAgent, 
+    init_advanced_agent as init_adv_agent,
+    get_advanced_agent
+)
 
 # Initialize the autonomous agent (will be properly initialized in server.py)
 autonomous_agent = None
+_advanced_agent = None
 
 def init_autonomous_agent(ai_service, db):
-    global autonomous_agent
+    global autonomous_agent, _advanced_agent
     autonomous_agent = AutonomousAgent(ai_service, db)
+    # Also initialize the advanced agent
+    _advanced_agent = init_adv_agent(ai_service, db)
 
 
 @router.post("/agent/chat")

@@ -317,9 +317,27 @@ Connect your own AI service (Leviathan OS) right after login:
 - Clean separation of concerns
 - All tests passing (18 tests, 100% success rate)
 
+## App Hub/Launcher (Feb 3, 2026) ✅
+- [x] **App Hub Backend** - Complete marketplace API with app listings, categories, purchases
+- [x] **Stripe Integration** - Checkout sessions for paid tiers, webhook support
+- [x] **PayPal Integration** - Order creation and capture via REST API (sandbox)
+- [x] **Coinbase Commerce** - Charge creation (requires valid API key from user)
+- [x] **Free Tier Support** - Auto-purchase for $0 tiers
+- [x] **App Hub Frontend** - Full UI with categories, search, filtering, app details, payment dialogs
+- [x] **Purchase Tracking** - "Owned" badges, My Purchases section
+
+### App Hub API Endpoints:
+- `GET /api/hub/apps` - List apps with filtering (category, featured, search)
+- `GET /api/hub/apps/{id}` - Get app details
+- `GET /api/hub/categories` - List categories
+- `GET /api/hub/my-purchases` - User's purchased apps
+- `POST /api/hub/payments/stripe/checkout` - Create Stripe checkout
+- `POST /api/hub/payments/paypal/create-order` - Create PayPal order
+- `POST /api/hub/payments/coinbase/create-charge` - Create crypto charge
+
 ## Backlog / Future
-- [ ] **App Hub/Launcher (P1)** - Central gateway to all apps with unified auth
 - [ ] **End-to-end GitHub sync testing (P2)** - Test with real PAT
+- [ ] **Autonomous Agent Code Execution (P1)** - Actually create files and write code from agent plans
 - [ ] Live Collaboration (N64 split-screen, invite links, sync controls)
 - [ ] OmniUI (AI-powered UI customization wizard)
 - [ ] Voice commands integration

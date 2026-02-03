@@ -396,7 +396,7 @@ Be thorough but practical. Focus on what's actually needed."""
             intent_response = await self.ai_service(
                 user_id=session["user_id"],
                 ai_type="king",  # Use the architect for analysis
-                message=intent_prompt,
+                user_message=intent_prompt,
                 session_id=f"{session['id']}_intent"
             )
             

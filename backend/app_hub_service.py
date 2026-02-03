@@ -292,6 +292,7 @@ async def seed_sample_apps(db, creator_id: str = None):
     for app_data in SAMPLE_APPS:
         existing = await service.get_app_by_slug(app_data["slug"])
         if not existing:
-            app_data["creator_id"] = creator_id
-            await service.create_app(app_data, creator_id or "system")
+            # Create a copy to avoid modifying the original
+            data_copy = {k: v for k, v in app_data.items() if k != "creator_id"}
+            await service.create_app(data_copy, creator_id or "system")
             logger.info(f"✅ Seeded app: {app_data['name']}")

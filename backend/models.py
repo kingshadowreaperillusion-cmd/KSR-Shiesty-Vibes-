@@ -33,10 +33,14 @@ class UserResponse(BaseModel):
 # File Models
 class File(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    project_id: Optional[str] = None  # For database storage
     name: str
-    type: str  # "file" or "folder"
+    type: str = "file"  # "file" or "folder" - default to file
     content: Optional[str] = None
     children: Optional[List['File']] = None
+    parent_id: Optional[str] = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
 
 class FileCreate(BaseModel):
     name: str

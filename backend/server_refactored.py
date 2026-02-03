@@ -24,8 +24,8 @@ from chat_service import ChatService, file_scanner
 from advanced_auth import AdvancedAuthService
 from code_execution import code_executor
 from github_service import create_github_service
-from collaboration import CollaborationManager
-from omniui import OmniUIManager
+import collaboration
+import omniui
 from keep_alive import KeepAliveWorker
 
 # Import route modules

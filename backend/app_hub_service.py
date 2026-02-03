@@ -201,6 +201,8 @@ class AppHubService:
         }
         
         await self.payment_transactions.insert_one(transaction)
+        # Remove MongoDB _id before returning
+        transaction.pop("_id", None)
         return transaction
     
     async def update_transaction_status(self, session_id: str, status: str, 

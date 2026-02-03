@@ -653,7 +653,7 @@ const AppHub = ({ user, onLogout }) => {
                     return;
                   }
                   
-                  await projectsAPI.createFile(targetProjectId, {
+                  await filesAPI.create(targetProjectId, {
                     name: fileData.name || fileData.path || 'untitled.js',
                     content: fileData.content || fileData.code || '',
                     type: 'file'

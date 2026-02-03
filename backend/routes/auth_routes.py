@@ -139,6 +139,41 @@ async def login(credentials: UserLogin, request: Request):
     return Token(access_token=access_token, user=user_response)
 
 
+@router.post("/bootstrap")
+async def bootstrap_admin():
+    """
+    Bootstrap the first admin user if no users exist.
+    This endpoint only works when the database is empty.
+    """
+    # Check if any users exist
+    user_count = await users_collection.count_documents({})
+    
+    if user_count > 0:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Bootstrap not allowed - users already exist"
+        )
+    
+    # Create the default admin user
+    admin_user = User(
+        username="kingshadowreaper",
+        password_hash=get_password_hash("KSR2024!")
+    )
+    
+    user_dict = admin_user.dict()
+    user_dict["is_admin"] = True
+    
+    await users_collection.insert_one(user_dict)
+    
+    logger.info("✅ Bootstrap complete - admin user created")
+    
+    return {
+        "success": True,
+        "message": "Admin user 'kingshadowreaper' created successfully",
+        "username": "kingshadowreaper"
+    }
+
+
 @router.get("/me", response_model=UserResponse)
 async def get_me(current_user: dict = Depends(get_current_user)):
     """Get current user info"""

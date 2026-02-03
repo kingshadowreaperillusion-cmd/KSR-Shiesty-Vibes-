@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { mockLanguages } from '../mock';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Plus, Code2, Clock, Search, Loader2, Gamepad2, Globe, FileCode, Sparkles, Brain, Settings, Store } from 'lucide-react';
+import { Plus, Code2, Clock, Search, Loader2, Gamepad2, Globe, FileCode, Sparkles, Brain, Settings, Store, Layers } from 'lucide-react';
 import { Input } from './ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Label } from './ui/label';
@@ -18,6 +18,7 @@ import TeamBanner from './TeamBanner';
 import CommandButton from './CommandButton';
 import APIConnectionModal from './APIConnectionModal';
 import GitHubIntegration from './GitHubIntegration';
+import ProjectTimeline from './ProjectTimeline';
 
 // Project Templates
 const TEMPLATES = [

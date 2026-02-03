@@ -549,7 +549,7 @@ Consider how this might integrate with other systems in a larger ecosystem."""
             arch_response = await self.ai_service(
                 user_id=session["user_id"],
                 ai_type="king",  # Architect agent
-                message=architecture_prompt,
+                user_message=architecture_prompt,
                 session_id=f"{session['id']}_arch"
             )
             

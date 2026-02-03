@@ -16,9 +16,17 @@ logger = logging.getLogger(__name__)
 # ============= Security Configuration =============
 RATE_LIMITS = {
     "default": {"requests": 200, "window": 60},   # 200 req/min
-    "auth": {"requests": 50, "window": 60},       # 50 login attempts/min (lenient for testing)
+    "auth": {"requests": 10, "window": 60},       # 10 login attempts/min per IP
     "ai": {"requests": 60, "window": 60},         # 60 AI requests/min
     "code_exec": {"requests": 30, "window": 60},  # 30 code executions/min
+}
+
+# Brute force protection settings
+BRUTE_FORCE_CONFIG = {
+    "max_failed_attempts": 5,      # Lock after 5 failed attempts
+    "lockout_duration": 900,       # 15 minute lockout
+    "ip_block_threshold": 20,      # Block IP after 20 failed attempts across all accounts
+    "ip_block_duration": 3600,     # 1 hour IP block
 }
 
 BLOCKED_PATTERNS = [

@@ -839,17 +839,13 @@ If it's a config file (JSON, etc), output valid syntax."""
                 session_id=f"{session['id']}_code_{file_path.replace('/', '_')}"
             )
             
-            logger.info(f"Code generation response keys: {response.keys() if response else 'None'}")
-            
-            code = response.get("message", "")
-            
-            logger.info(f"Raw code length: {len(code)}")
+            # Response can have 'message' or 'response' key depending on the AI service
+            code = response.get("message") or response.get("response", "")
             
             # Extract code from markdown blocks if present
             code_match = re.search(r'```(?:\w+)?\n([\s\S]*?)```', code)
             if code_match:
                 code = code_match.group(1)
-                logger.info(f"Extracted from code block, new length: {len(code)}")
             
             # Clean up
             code = code.strip()

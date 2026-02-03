@@ -29,6 +29,8 @@ const EditorHeader = ({
   onToggleTerminal,
   onRun,
   onShare,
+  onOpenOmniUI,
+  onOpenSplitScreen,
 }) => {
   const navigate = useNavigate();
 

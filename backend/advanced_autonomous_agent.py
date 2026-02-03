@@ -835,7 +835,7 @@ If it's a config file (JSON, etc), output valid syntax."""
             response = await self.ai_service(
                 user_id=session["user_id"],
                 ai_type="dooski",  # Code expert
-                message=code_prompt,
+                user_message=code_prompt,
                 session_id=f"{session['id']}_code_{file_path.replace('/', '_')}"
             )
             

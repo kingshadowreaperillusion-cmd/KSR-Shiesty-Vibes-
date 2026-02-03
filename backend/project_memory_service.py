@@ -53,12 +53,13 @@ class ProjectMemoryService:
         }
         
         result = await self.memories_collection.insert_one(memory)
-        memory["_id"] = str(result.inserted_id)
-        del memory["_id"] if "_id" in memory else None
+        
+        # Return without _id
+        memory_copy = {k: v for k, v in memory.items() if k != "_id"}
         
         return {
             "id": str(result.inserted_id),
-            **{k: v for k, v in memory.items() if k != "_id"}
+            **memory_copy
         }
     
     async def get_user_project_history(

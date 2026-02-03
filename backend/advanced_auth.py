@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 resend.api_key = os.environ.get('RESEND_API_KEY')
 SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'noreply@shadowcitadel.black')
 APP_NAME = "KSR Shiesty Vibes IDE"
-APP_URL = os.environ.get('APP_URL', 'https://ksr-webide.preview.emergentagent.com')
+APP_URL = os.environ.get('APP_URL', 'https://vibe-coder-18.preview.emergentagent.com')
 
 
 # ============= Pydantic Models =============

@@ -14,6 +14,7 @@ import AITeamPanel from './AITeamPanel';
 import PersistentChatPanel from './PersistentChatPanel';
 import OrchestrationPanel from './OrchestrationPanel';
 import CodeReviewPanel from './CodeReviewPanel';
+import SecurityHUD from './SecurityHUD';
 import TeamDedication from './TeamDedication';
 import DraftsManager from './DraftsManager';
 import GitHubSync from './GitHubSync';

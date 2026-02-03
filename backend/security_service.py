@@ -29,6 +29,17 @@ BRUTE_FORCE_CONFIG = {
     "ip_block_duration": 3600,     # 1 hour IP block
 }
 
+# Auto-ban configuration
+AUTO_BAN_CONFIG = {
+    "enabled": True,
+    "threat_ban_duration": 86400 * 7,    # 7 days for detected threats (SQL injection, XSS, etc.)
+    "rate_limit_violations": 5,           # Auto-ban after 5 rate limit violations
+    "rate_limit_ban_duration": 86400,     # 24 hours for rate limit abusers
+    "brute_force_ban_duration": 86400 * 3, # 3 days for brute force attackers
+    "scanner_ban_duration": 86400 * 30,   # 30 days for security scanners
+    "permanent_ban_threshold": 3,          # Permanent ban after 3 temporary bans
+}
+
 BLOCKED_PATTERNS = [
     # SQL Injection patterns
     r"(\b(union|select|insert|update|delete|drop|create|alter|exec|execute)\b.*\b(from|into|table|database)\b)",

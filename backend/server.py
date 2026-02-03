@@ -74,6 +74,9 @@ init_security_routes(security_service, file_scanner)
 init_chat_routes(chat_service, file_scanner, security_service)
 init_app_hub_routes(db)
 
+# Initialize Project Memory Service
+init_project_memory(db)
+
 # Initialize Autonomous Agent
 from routes.ai_routes import init_autonomous_agent
 from ai_service import get_ai_response

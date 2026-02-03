@@ -58,15 +58,29 @@ const AIPanelSidebar = ({
                   : 'text-slate-400 hover:text-slate-300'
               }`}
               data-testid="autonomous-agent-tab"
+              title="Pro Agent - 20 Year Experience Mode"
+            >
+              <Sparkles className="h-3 w-3" />
+              Pro
+            </button>
+            <button
+              onClick={() => onTabChange('simple')}
+              className={`flex-1 px-2 py-2 text-xs font-medium flex items-center justify-center gap-1 transition-colors ${
+                activeTab === 'simple' 
+                  ? 'text-purple-400 border-b-2 border-purple-400 bg-slate-900/50' 
+                  : 'text-slate-400 hover:text-slate-300'
+              }`}
+              data-testid="simple-agent-tab"
+              title="Quick Agent"
             >
               <Brain className="h-3 w-3" />
-              Agent
+              Quick
             </button>
             <button
               onClick={() => onTabChange('team')}
               className={`flex-1 px-2 py-2 text-xs font-medium flex items-center justify-center gap-1 transition-colors ${
                 activeTab === 'team' 
-                  ? 'text-purple-400 border-b-2 border-purple-400 bg-slate-900/50' 
+                  ? 'text-blue-400 border-b-2 border-blue-400 bg-slate-900/50' 
                   : 'text-slate-400 hover:text-slate-300'
               }`}
               data-testid="ai-team-tab"
@@ -78,7 +92,7 @@ const AIPanelSidebar = ({
               onClick={() => onTabChange('chat')}
               className={`flex-1 px-2 py-2 text-xs font-medium flex items-center justify-center gap-1 transition-colors ${
                 activeTab === 'chat' 
-                  ? 'text-blue-400 border-b-2 border-blue-400 bg-slate-900/50' 
+                  ? 'text-green-400 border-b-2 border-green-400 bg-slate-900/50' 
                   : 'text-slate-400 hover:text-slate-300'
               }`}
               data-testid="persistent-chat-tab"
@@ -90,6 +104,15 @@ const AIPanelSidebar = ({
           
           {/* Tab Content */}
           {activeTab === 'agent' ? (
+            <AdvancedAgentPanel
+              projectId={projectId}
+              currentCode={code}
+              language={language}
+              onProjectCreate={onProjectCreate}
+              onFileCreate={onFileCreate}
+              onCodeUpdate={onApplyCode}
+            />
+          ) : activeTab === 'simple' ? (
             <AutonomousAgentPanel
               projectId={projectId}
               currentCode={code}

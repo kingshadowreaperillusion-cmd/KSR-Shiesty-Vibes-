@@ -171,17 +171,41 @@ Output ONLY the JSON, no explanations.`
       });
 
       const text = response.data.response || response.data.message || '';
+      console.log('AI response:', text);
+      
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       
       if (jsonMatch) {
-        const colors = JSON.parse(jsonMatch[0]);
-        setCustomColors(colors);
-        setPreviewMode(true);
-        toast.success('AI theme generated! Preview is active.');
+        try {
+          const colors = JSON.parse(jsonMatch[0]);
+          // Validate that all required keys are present and are valid hex colors
+          const requiredKeys = ['bg', 'surface', 'primary', 'secondary', 'accent', 'text', 'muted'];
+          const hexRegex = /^#[0-9A-Fa-f]{6}$/;
+          
+          const validColors = {};
+          for (const key of requiredKeys) {
+            if (colors[key] && hexRegex.test(colors[key])) {
+              validColors[key] = colors[key];
+            } else {
+              // Use fallback from current theme
+              validColors[key] = customColors[key] || PRESET_THEMES.midnight.colors[key];
+            }
+          }
+          
+          setCustomColors(validColors);
+          setPreviewMode(true);
+          toast.success('AI theme generated! Preview is active.');
+        } catch (parseError) {
+          console.error('JSON parse error:', parseError);
+          toast.error('Failed to parse theme colors');
+        }
+      } else {
+        console.error('No JSON found in response:', text);
+        toast.error('AI did not return valid theme colors');
       }
     } catch (error) {
       console.error('AI theme generation failed:', error);
-      toast.error('Failed to generate theme');
+      toast.error(`Failed to generate theme: ${error.message || 'Unknown error'}`);
     } finally {
       setIsGenerating(false);
     }

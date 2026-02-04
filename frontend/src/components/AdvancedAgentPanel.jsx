@@ -829,6 +829,16 @@ const AdvancedAgentPanel = ({
           </div>
         )}
         
+        {/* Live transcript display */}
+        {isListening && transcript && (
+          <div className="bg-purple-900/30 border border-purple-500/30 rounded-lg px-3 py-2 mb-2">
+            <p className="text-sm text-purple-300 flex items-center gap-2">
+              <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+              {transcript}
+            </p>
+          </div>
+        )}
+        
         <div className="flex gap-2">
           {/* Hidden file input */}
           <input
@@ -853,13 +863,34 @@ const AdvancedAgentPanel = ({
             <Paperclip className="h-5 w-5" />
           </Button>
           
+          {/* Voice input button */}
+          {isSupported && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={toggleListening}
+              className={`transition-colors ${
+                isListening 
+                  ? 'text-red-400 hover:text-red-300 bg-red-500/20 animate-pulse' 
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+              }`}
+              title={isListening ? 'Stop listening' : 'Voice input - speak your request'}
+              data-testid="voice-input-btn"
+            >
+              {isListening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+            </Button>
+          )}
+          
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={
-              currentQuestion 
-                ? "Answer the question or type 'skip'..." 
-                : "Describe what you want to build... (paste code from Claude/ChatGPT)"
+              isListening
+                ? "Listening... speak now"
+                : currentQuestion 
+                  ? "Answer the question or type 'skip'..." 
+                  : "Describe what you want to build... (or click 🎤 to speak)"
             }
             className="flex-1 bg-slate-900 border-slate-700 text-white resize-none"
             rows={2}

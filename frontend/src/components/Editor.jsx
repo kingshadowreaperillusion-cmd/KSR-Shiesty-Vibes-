@@ -293,6 +293,7 @@ const Editor = () => {
         onShare={handleShare}
         onOpenOmniUI={() => setShowOmniUI(true)}
         onOpenSplitScreen={() => setShowSplitScreen(true)}
+        onOpenVoiceAssistant={() => setShowVoiceAssistant(true)}
       />
 
       {/* OmniUI Modal */}
@@ -300,7 +301,7 @@ const Editor = () => {
         isOpen={showOmniUI} 
         onClose={() => setShowOmniUI(false)}
         onApplyTheme={(theme) => {
-          console.log('Theme applied:', theme);
+          applyVoiceThemeChanges(theme);
           toast.success('Theme applied!');
         }}
       />
@@ -314,6 +315,14 @@ const Editor = () => {
         onLayoutChange={(layout) => {
           console.log('Layout changed:', layout);
         }}
+      />
+      
+      {/* Voice UI Assistant */}
+      <VoiceAssistant
+        isOpen={showVoiceAssistant}
+        onClose={() => setShowVoiceAssistant(false)}
+        currentTheme={currentTheme}
+        onApplyChanges={applyVoiceThemeChanges}
       />
 
       {/* Main Content */}

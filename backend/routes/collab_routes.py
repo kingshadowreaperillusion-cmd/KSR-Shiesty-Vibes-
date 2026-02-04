@@ -1,25 +1,16 @@
 """
-Collaboration Routes - Live collaboration system
+Collaboration Routes - Live collaboration with WebSocket support
 """
 
-from fastapi import APIRouter, HTTPException, Depends
-from datetime import datetime
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect, HTTPException, Depends
 import logging
 
 from auth import get_current_user
+from collab_service import get_collab_manager
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/collab", tags=["Collaboration"])
-
-# These will be injected from main server
-collaboration_manager = None
-
-
-def init_collab_routes(collab_mgr):
-    """Initialize route dependencies"""
-    global collaboration_manager
-    collaboration_manager = collab_mgr
 
 
 @router.post("/session/create")
@@ -29,151 +20,188 @@ async def create_collab_session(
 ):
     """Create a new collaboration session"""
     project_id = data.get("project_id")
-    layout = data.get("layout", "single")
+    if not project_id:
+        raise HTTPException(status_code=400, detail="Project ID required")
     
-    session = await collaboration_manager.create_session(
-        project_id=project_id,
+    manager = get_collab_manager()
+    session, code = manager.create_session(
         host_id=current_user["id"],
-        layout=layout
+        project_id=project_id
     )
-    return {"success": True, "session": session}
+    
+    return {
+        "success": True,
+        "session_id": session.id,
+        "code": code,
+        "message": f"Share this code with collaborators: {code}"
+    }
 
 
-@router.post("/invite/create")
-async def create_invite(
+@router.post("/session/join")
+async def join_collab_session_http(
     data: dict,
     current_user: dict = Depends(get_current_user)
 ):
-    """Create an invite link for collaboration"""
-    session_id = data.get("session_id")
+    """Join an existing collaboration session by code (HTTP endpoint for initial join)"""
+    code = data.get("code", "").upper().strip()
+    if not code or len(code) != 6:
+        raise HTTPException(status_code=400, detail="Valid 6-character code required")
     
-    invite = await collaboration_manager.create_invite(
-        session_id=session_id,
-        inviter_id=current_user["id"]
-    )
-    return {"success": True, "invite": invite}
-
-
-@router.post("/join/{invite_code}")
-async def join_session(
-    invite_code: str,
-    current_user: dict = Depends(get_current_user)
-):
-    """Join a collaboration session via invite code"""
-    result = await collaboration_manager.join_session(
-        invite_code=invite_code,
-        user_id=current_user["id"],
-        username=current_user.get("username", "Guest")
-    )
+    manager = get_collab_manager()
+    session = manager.get_session_by_code(code)
     
-    if not result.get("success"):
-        raise HTTPException(status_code=400, detail=result.get("error", "Failed to join"))
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found. Check the code and try again.")
     
-    return result
-
-
-@router.post("/invite-ai")
-async def invite_ai_collaborator(
-    data: dict,
-    current_user: dict = Depends(get_current_user)
-):
-    """Invite an AI agent to the collaboration session"""
-    session_id = data.get("session_id")
-    ai_type = data.get("ai_type", "dooski")
+    if len(session.participants) >= 4:
+        raise HTTPException(status_code=400, detail="Session is full (max 4 collaborators)")
     
-    result = await collaboration_manager.add_ai_collaborator(
-        session_id=session_id,
-        ai_type=ai_type,
-        invited_by=current_user["id"]
-    )
-    return result
-
-
-@router.post("/kick")
-async def kick_participant(
-    data: dict,
-    current_user: dict = Depends(get_current_user)
-):
-    """Kick a participant from the session (host only)"""
-    session_id = data.get("session_id")
-    participant_id = data.get("participant_id")
-    
-    result = await collaboration_manager.kick_participant(
-        session_id=session_id,
-        participant_id=participant_id,
-        kicked_by=current_user["id"]
-    )
-    return result
+    return {
+        "success": True,
+        "session_id": session.id,
+        "project_id": session.project_id,
+        "participants": list(session.participants.values()),
+        "layout": session.layout,
+        "host_id": session.host_id
+    }
 
 
 @router.get("/session/{session_id}")
-async def get_session(
+async def get_session_info(
     session_id: str,
     current_user: dict = Depends(get_current_user)
 ):
-    """Get collaboration session details"""
-    session = await collaboration_manager.get_session(session_id)
+    """Get information about a session"""
+    manager = get_collab_manager()
+    session = manager.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
     
-    return {"success": True, "session": session}
+    return {
+        "success": True,
+        "session": session.to_dict(),
+        "code_state": session.code_state,
+        "chat_history": session.chat_history[-50:]
+    }
 
 
-@router.post("/session/{session_id}/control")
-async def session_control(
+@router.post("/session/{session_id}/leave")
+async def leave_collab_session(
     session_id: str,
-    data: dict,
     current_user: dict = Depends(get_current_user)
 ):
-    """Control session settings (sync, layout, etc.)"""
-    action = data.get("action")
-    params = data.get("params", {})
+    """Leave a collaboration session"""
+    manager = get_collab_manager()
+    session = manager.get_session(session_id)
     
-    if action == "sync_toggle":
-        result = await collaboration_manager.toggle_sync(
-            session_id=session_id,
-            user_id=current_user["id"],
-            sync_enabled=params.get("enabled", True)
-        )
-    elif action == "change_layout":
-        result = await collaboration_manager.change_layout(
-            session_id=session_id,
-            user_id=current_user["id"],
-            layout=params.get("layout", "split_2")
-        )
-    elif action == "transfer_host":
-        result = await collaboration_manager.transfer_host(
-            session_id=session_id,
-            current_host=current_user["id"],
-            new_host=params.get("new_host_id")
-        )
-    else:
-        raise HTTPException(status_code=400, detail="Unknown action")
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
     
-    return result
+    await manager.leave_session(session, current_user["id"])
+    
+    return {"success": True, "message": "Left session"}
 
 
 @router.delete("/session/{session_id}")
-async def end_session(
+async def end_collab_session(
     session_id: str,
     current_user: dict = Depends(get_current_user)
 ):
     """End a collaboration session (host only)"""
-    result = await collaboration_manager.end_session(
-        session_id=session_id,
-        ended_by=current_user["id"]
-    )
-    return result
-
-
-@router.get("/ai-collaborators")
-async def get_ai_collaborators():
-    """Get available AI collaborators"""
-    return {"collaborators": collaboration_manager.get_ai_collaborators()}
+    manager = get_collab_manager()
+    session = manager.get_session(session_id)
+    
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    if session.host_id != current_user["id"]:
+        raise HTTPException(status_code=403, detail="Only the host can end the session")
+    
+    await manager.close_session(session)
+    
+    return {"success": True, "message": "Session ended"}
 
 
 @router.get("/layouts")
-async def get_layouts():
+async def get_available_layouts():
     """Get available collaboration layouts"""
-    return {"layouts": collaboration_manager.get_available_layouts()}
+    return {
+        "layouts": [
+            {"id": "single", "name": "Single View", "description": "One shared screen", "max_users": 4},
+            {"id": "split_2", "name": "Split Screen (2)", "description": "Side by side views", "max_users": 2},
+            {"id": "split_4", "name": "Quad View (4)", "description": "N64-style 4-player split", "max_users": 4},
+            {"id": "focus", "name": "Focus Mode", "description": "One driver, others watch", "max_users": 4}
+        ]
+    }
+
+
+@router.websocket("/ws/{session_id}")
+async def collab_websocket(websocket: WebSocket, session_id: str):
+    """WebSocket endpoint for real-time collaboration"""
+    await websocket.accept()
+    
+    manager = get_collab_manager()
+    session = manager.get_session(session_id)
+    
+    if not session:
+        await websocket.send_json({"type": "error", "message": "Session not found"})
+        await websocket.close()
+        return
+    
+    user_id = None
+    
+    try:
+        # First message should be authentication
+        auth_data = await websocket.receive_json()
+        
+        if auth_data.get("type") != "auth":
+            await websocket.send_json({"type": "error", "message": "Authentication required. Send {type: 'auth', user_id, username}"})
+            await websocket.close()
+            return
+        
+        user_id = auth_data.get("user_id")
+        username = auth_data.get("username", "Anonymous")
+        color = auth_data.get("color")
+        
+        if not user_id:
+            await websocket.send_json({"type": "error", "message": "User ID required"})
+            await websocket.close()
+            return
+        
+        # Join the session
+        success = await manager.join_session(session, user_id, username, websocket, color)
+        
+        if not success:
+            await websocket.send_json({"type": "error", "message": "Session is full (max 4 collaborators)"})
+            await websocket.close()
+            return
+        
+        # Send initial state to the new participant
+        await websocket.send_json({
+            "type": "connected",
+            "session_id": session.id,
+            "project_id": session.project_id,
+            "host_id": session.host_id,
+            "is_host": user_id == session.host_id,
+            "participants": list(session.participants.values()),
+            "layout": session.layout,
+            "code_state": session.code_state,
+            "cursors": {uid: session.cursors.get(uid, {}) for uid in session.participants if uid != user_id},
+            "chat_history": session.chat_history[-50:]
+        })
+        
+        logger.info(f"User {username} ({user_id}) connected to session {session_id}")
+        
+        # Listen for messages
+        while True:
+            data = await websocket.receive_json()
+            await manager.handle_message(session, user_id, data)
+    
+    except WebSocketDisconnect:
+        logger.info(f"WebSocket disconnected for user {user_id}")
+    except Exception as e:
+        logger.error(f"WebSocket error for user {user_id}: {e}")
+    finally:
+        if user_id and session:
+            await manager.leave_session(session, user_id)

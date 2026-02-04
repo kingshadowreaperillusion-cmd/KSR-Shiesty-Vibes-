@@ -83,10 +83,115 @@ const AdvancedAgentPanel = ({
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
 
+  // Load persisted session on mount
+  useEffect(() => {
+    if (persistSession) {
+      const savedSession = localStorage.getItem('agent_conversation');
+      if (savedSession) {
+        try {
+          const { messages: savedMessages, sessionId: savedSessionId, phase } = JSON.parse(savedSession);
+          if (savedMessages?.length > 0) {
+            setMessages(savedMessages);
+            setSessionId(savedSessionId);
+            setCurrentPhase(phase || 'discovery');
+          }
+        } catch (e) {
+          console.error('Failed to restore session:', e);
+        }
+      }
+    }
+  }, [persistSession]);
+
+  // Save session when messages change
+  useEffect(() => {
+    if (persistSession && messages.length > 0) {
+      localStorage.setItem('agent_conversation', JSON.stringify({
+        messages,
+        sessionId,
+        phase: currentPhase
+      }));
+    }
+  }, [messages, sessionId, currentPhase, persistSession]);
+
   // Auto-scroll
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // File upload handler
+  const handleFileSelect = useCallback((e) => {
+    const files = Array.from(e.target.files || []);
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    const allowedTypes = [
+      'image/png', 'image/jpeg', 'image/gif', 'image/webp',
+      'text/plain', 'text/javascript', 'text/html', 'text/css',
+      'application/json', 'application/javascript',
+      'text/x-python', 'text/x-java', 'text/x-c', 'text/x-cpp'
+    ];
+
+    const validFiles = files.filter(file => {
+      if (file.size > maxSize) {
+        toast.error(`${file.name} is too large (max 5MB)`);
+        return false;
+      }
+      // Allow common code files by extension
+      const ext = file.name.split('.').pop()?.toLowerCase();
+      const codeExtensions = ['js', 'jsx', 'ts', 'tsx', 'py', 'java', 'c', 'cpp', 'h', 'css', 'html', 'json', 'md', 'txt', 'sql', 'rb', 'go', 'rs', 'php'];
+      if (codeExtensions.includes(ext) || allowedTypes.includes(file.type) || file.type.startsWith('image/')) {
+        return true;
+      }
+      toast.error(`${file.name} type not supported`);
+      return false;
+    });
+
+    validFiles.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target?.result;
+        const isImage = file.type.startsWith('image/');
+        
+        setAttachments(prev => [...prev, {
+          id: Date.now() + Math.random(),
+          name: file.name,
+          type: isImage ? 'image' : 'code',
+          content: isImage ? content : content,
+          size: file.size,
+          mimeType: file.type
+        }]);
+      };
+      
+      if (file.type.startsWith('image/')) {
+        reader.readAsDataURL(file);
+      } else {
+        reader.readAsText(file);
+      }
+    });
+
+    // Reset input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }, []);
+
+  // Remove attachment
+  const removeAttachment = (id) => {
+    setAttachments(prev => prev.filter(a => a.id !== id));
+  };
+
+  // Clear conversation
+  const clearConversation = () => {
+    setMessages([]);
+    setSessionId(null);
+    setCurrentPhase('discovery');
+    setAttachments([]);
+    setFilesCreated([]);
+    setExecutionPlan([]);
+    setSystemDesign(null);
+    if (persistSession) {
+      localStorage.removeItem('agent_conversation');
+    }
+    toast.success('Conversation cleared');
+  };
 
   // Add message to chat
   const addMessage = (role, content, type = 'text', data = null) => {
@@ -104,14 +209,34 @@ const AdvancedAgentPanel = ({
   const sendMessage = async (message = input) => {
     if (!message.trim() || isProcessing) return;
 
-    const userMessage = message.trim();
+    // Sanitize input for security
+    const { text: sanitizedMessage, hasSuspicious } = sanitizeInput(message.trim());
+    
+    if (hasSuspicious) {
+      toast.warning('Some potentially unsafe patterns were detected in your input');
+    }
+
     setInput('');
-    addMessage('user', userMessage);
+    
+    // Include attachments in the message
+    let fullMessage = sanitizedMessage;
+    if (attachments.length > 0) {
+      const attachmentSummary = attachments.map(a => {
+        if (a.type === 'code') {
+          return `\n\n--- Attached File: ${a.name} ---\n${a.content}\n--- End File ---`;
+        }
+        return `\n[Attached Image: ${a.name}]`;
+      }).join('');
+      fullMessage += attachmentSummary;
+    }
+    
+    addMessage('user', sanitizedMessage, 'text', { attachments: attachments.length > 0 ? attachments : null });
+    setAttachments([]); // Clear attachments after sending
     setIsProcessing(true);
 
     try {
       const response = await api.post('/api/ai/agent/v2/chat', {
-        message: userMessage,
+        message: fullMessage,
         session_id: sessionId,
         current_code: currentCode,
         project_id: projectId

@@ -431,8 +431,10 @@ const AppHub = ({ user, onLogout }) => {
                   <div>
                     <DialogTitle className="text-2xl flex items-center gap-3">
                       {selectedApp.name}
-                      {isPurchased(selectedApp.id) && (
-                        <Badge className="bg-green-500/20 text-green-400">Owned</Badge>
+                      {hasAccess(selectedApp.id) && (
+                        <Badge className="bg-green-500/20 text-green-400">
+                          {isAdmin ? '👑 Admin Access' : 'Owned'}
+                        </Badge>
                       )}
                     </DialogTitle>
                     <DialogDescription className="text-slate-400 mt-1">
@@ -477,7 +479,7 @@ const AppHub = ({ user, onLogout }) => {
                     <div 
                       key={tier.id}
                       className={`p-4 rounded-lg border ${
-                        isPurchased(selectedApp.id) 
+                        hasAccess(selectedApp.id) 
                           ? 'bg-green-500/10 border-green-500/30' 
                           : 'bg-slate-800 border-slate-700 hover:border-purple-500/50'
                       } transition-colors`}
@@ -489,10 +491,10 @@ const AppHub = ({ user, onLogout }) => {
                             {formatPrice(tier.price, tier.billing_type)}
                           </p>
                         </div>
-                        {isPurchased(selectedApp.id) ? (
+                        {hasAccess(selectedApp.id) ? (
                           <Button className="bg-green-600 hover:bg-green-700" disabled>
                             <Check className="h-4 w-4 mr-2" />
-                            Purchased
+                            {isAdmin ? 'Admin Access' : 'Purchased'}
                           </Button>
                         ) : (
                           <Button 

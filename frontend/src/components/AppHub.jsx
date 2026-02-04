@@ -326,8 +326,10 @@ const AppHub = ({ user, onLogout }) => {
                           <div>
                             <CardTitle className="text-white flex items-center gap-2">
                               {app.name}
-                              {isPurchased(app.id) && (
-                                <Badge className="bg-green-500/20 text-green-400">Owned</Badge>
+                              {hasAccess(app.id) && (
+                                <Badge className="bg-green-500/20 text-green-400">
+                                  {isAdmin ? '👑 Admin' : 'Owned'}
+                                </Badge>
                               )}
                             </CardTitle>
                             <CardDescription className="text-slate-300">{app.short_description}</CardDescription>

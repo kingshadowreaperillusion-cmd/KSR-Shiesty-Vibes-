@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   Bot, Send, Loader2, CheckCircle2, Circle, XCircle, 
   Sparkles, FileCode, FolderPlus, Play, RotateCcw,
   ChevronRight, MessageSquare, Zap, Brain, Code, 
   Settings, ArrowRight, CheckCheck, AlertCircle,
-  Cpu, Network, Layers, FileJson, SkipForward
+  Cpu, Network, Layers, FileJson, SkipForward,
+  Paperclip, X, Image, File, FileText, Upload
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
@@ -14,6 +15,37 @@ import { Badge } from './ui/badge';
 import { Progress } from './ui/progress';
 import { toast } from 'sonner';
 import { api } from '../services/api';
+
+// Security: Sanitize input to prevent XSS and malicious code injection
+const sanitizeInput = (input) => {
+  if (!input) return '';
+  
+  // Remove potential script tags and event handlers
+  let sanitized = input
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '[script removed]')
+    .replace(/on\w+\s*=\s*["'][^"']*["']/gi, '')
+    .replace(/javascript:/gi, '')
+    .replace(/data:text\/html/gi, '')
+    .replace(/vbscript:/gi, '');
+  
+  // Detect and flag potential malicious patterns but don't block code
+  const suspiciousPatterns = [
+    /eval\s*\(/gi,
+    /document\.cookie/gi,
+    /window\.location\s*=/gi,
+    /\.innerHTML\s*=/gi,
+    /fromCharCode/gi,
+  ];
+  
+  let hasSuspicious = false;
+  suspiciousPatterns.forEach(pattern => {
+    if (pattern.test(sanitized)) {
+      hasSuspicious = true;
+    }
+  });
+  
+  return { text: sanitized, hasSuspicious };
+};
 
 // Phase icons and colors
 const PHASE_CONFIG = {
@@ -33,7 +65,8 @@ const AdvancedAgentPanel = ({
   onProjectCreate,
   onFileCreate,
   onCodeUpdate,
-  onComplete
+  onComplete,
+  persistSession = false
 }) => {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -46,7 +79,9 @@ const AdvancedAgentPanel = ({
   const [questionsRemaining, setQuestionsRemaining] = useState(0);
   const [filesCreated, setFilesCreated] = useState([]);
   const [isExecuting, setIsExecuting] = useState(false);
+  const [attachments, setAttachments] = useState([]);
   const messagesEndRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   // Auto-scroll
   useEffect(() => {

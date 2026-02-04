@@ -130,7 +130,7 @@ class AppHubService:
     
     async def get_user_apps(self, user_id: str) -> List[Dict]:
         """Get apps created by a user"""
-        cursor = self.apps_collection.find({"creator_id": user_id})
+        cursor = self.apps_collection.find({"creator_id": user_id}).limit(100)
         apps = []
         async for app in cursor:
             app.pop("_id", None)
@@ -139,7 +139,7 @@ class AppHubService:
     
     async def get_user_purchases(self, user_id: str) -> List[Dict]:
         """Get apps purchased by a user"""
-        cursor = self.purchases_collection.find({"user_id": user_id, "status": "completed"})
+        cursor = self.purchases_collection.find({"user_id": user_id, "status": "completed"}).limit(100)
         purchases = []
         async for purchase in cursor:
             purchase.pop("_id", None)

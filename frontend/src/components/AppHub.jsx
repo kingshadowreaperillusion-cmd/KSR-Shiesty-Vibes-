@@ -146,10 +146,21 @@ const AppHub = ({ user, onLogout }) => {
     return <Icon className="h-4 w-4" />;
   };
   
+  // Check if user is admin
+  const isAdmin = user?.is_admin || user?.role === 'admin';
+  
   const formatPrice = (price, billingType) => {
+    // Admin gets everything free
+    if (isAdmin) return 'Admin, Free';
     if (price === 0) return 'Free';
     const suffix = billingType === 'monthly' ? '/mo' : billingType === 'yearly' ? '/yr' : '';
     return `$${price.toFixed(2)}${suffix}`;
+  };
+  
+  // Admin has access to all apps
+  const hasAccess = (appId) => {
+    if (isAdmin) return true;
+    return isPurchased(appId);
   };
   
   if (loading) {

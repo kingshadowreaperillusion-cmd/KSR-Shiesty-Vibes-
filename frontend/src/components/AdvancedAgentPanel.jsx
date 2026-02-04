@@ -787,14 +787,62 @@ const AdvancedAgentPanel = ({
 
       {/* Input */}
       <div className="p-4 border-t border-slate-800">
+        {/* Attachments preview */}
+        {attachments.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-3">
+            {attachments.map(att => (
+              <div 
+                key={att.id} 
+                className="flex items-center gap-2 bg-slate-800 rounded-lg px-3 py-1.5 text-sm"
+              >
+                {att.type === 'image' ? (
+                  <Image className="h-4 w-4 text-blue-400" />
+                ) : (
+                  <FileText className="h-4 w-4 text-green-400" />
+                )}
+                <span className="text-slate-300 max-w-[120px] truncate">{att.name}</span>
+                <button 
+                  onClick={() => removeAttachment(att.id)}
+                  className="text-slate-500 hover:text-red-400 transition-colors"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        
         <div className="flex gap-2">
+          {/* Hidden file input */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept="image/*,.js,.jsx,.ts,.tsx,.py,.java,.c,.cpp,.h,.css,.html,.json,.md,.txt,.sql,.rb,.go,.rs,.php"
+            onChange={handleFileSelect}
+            className="hidden"
+          />
+          
+          {/* Paperclip button */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => fileInputRef.current?.click()}
+            className="text-slate-400 hover:text-white hover:bg-slate-800"
+            title="Attach files (images, code, etc.)"
+            data-testid="attach-file-btn"
+          >
+            <Paperclip className="h-5 w-5" />
+          </Button>
+          
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={
               currentQuestion 
                 ? "Answer the question or type 'skip'..." 
-                : "Describe what you want to build..."
+                : "Describe what you want to build... (paste code from Claude/ChatGPT)"
             }
             className="flex-1 bg-slate-900 border-slate-700 text-white resize-none"
             rows={2}
@@ -804,18 +852,47 @@ const AdvancedAgentPanel = ({
                 sendMessage();
               }
             }}
+            onPaste={(e) => {
+              // Handle pasted content - sanitize it
+              const pastedText = e.clipboardData.getData('text');
+              if (pastedText.length > 50000) {
+                e.preventDefault();
+                toast.error('Pasted content too large (max 50KB)');
+                return;
+              }
+              // Let the paste happen, sanitization occurs on send
+            }}
             disabled={isExecuting}
             data-testid="agent-input"
           />
-          <Button
-            onClick={() => sendMessage()}
-            disabled={isProcessing || isExecuting || !input.trim()}
-            className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
-            data-testid="agent-send-btn"
-          >
-            <Send className="h-4 w-4" />
-          </Button>
+          <div className="flex flex-col gap-1">
+            <Button
+              onClick={() => sendMessage()}
+              disabled={isProcessing || isExecuting || (!input.trim() && attachments.length === 0)}
+              className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+              data-testid="agent-send-btn"
+            >
+              <Send className="h-4 w-4" />
+            </Button>
+            {messages.length > 0 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={clearConversation}
+                className="text-slate-500 hover:text-red-400 text-xs px-2"
+                title="Clear conversation"
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            )}
+          </div>
         </div>
+        
+        {/* Security notice */}
+        <p className="text-xs text-slate-600 mt-2 flex items-center gap-1">
+          <AlertCircle className="h-3 w-3" />
+          Content is scanned for security. Paste code from any source safely.
+        </p>
       </div>
     </div>
   );

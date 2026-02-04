@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { 
   Play, Home, Share2, Terminal as TerminalIcon, Eye, Sparkles, 
-  Bot, Loader2, Brain, Users, Wand2, Gamepad2 
+  Bot, Loader2, Brain, Users, Wand2, Gamepad2, Mic 
 } from 'lucide-react';
 import { mockLanguages } from '../../mock';
 import SecurityHUD from '../SecurityHUD';
@@ -31,6 +31,7 @@ const EditorHeader = ({
   onShare,
   onOpenOmniUI,
   onOpenSplitScreen,
+  onOpenVoiceAssistant,
 }) => {
   const navigate = useNavigate();
 

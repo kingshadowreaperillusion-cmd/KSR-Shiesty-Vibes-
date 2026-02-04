@@ -625,9 +625,22 @@ const AppHub = ({ user, onLogout }) => {
         </DialogContent>
       </Dialog>
       
-      {/* AI Agent Panel Dialog */}
-      <Dialog open={showAgentPanel} onOpenChange={setShowAgentPanel}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-4xl h-[80vh] flex flex-col p-0">
+      {/* AI Agent Panel Dialog - Persistent, doesn't close on outside click */}
+      <Dialog open={showAgentPanel} onOpenChange={(open) => {
+        // Only allow closing via the X button, not by clicking outside
+        if (!open) {
+          // Save state to localStorage before "closing" (minimizing)
+          const agentSession = JSON.parse(localStorage.getItem('agent_session') || '{}');
+          agentSession.wasOpen = true;
+          localStorage.setItem('agent_session', JSON.stringify(agentSession));
+        }
+        setShowAgentPanel(open);
+      }}>
+        <DialogContent 
+          className="bg-slate-900 border-slate-700 text-white max-w-4xl h-[80vh] flex flex-col p-0"
+          onPointerDownOutside={(e) => e.preventDefault()}
+          onInteractOutside={(e) => e.preventDefault()}
+        >
           <DialogHeader className="px-6 py-4 border-b border-slate-700">
             <DialogTitle className="flex items-center gap-2">
               <Bot className="h-5 w-5 text-purple-400" />
@@ -642,6 +655,7 @@ const AppHub = ({ user, onLogout }) => {
             <AdvancedAgentPanel
               projectId={null}
               currentCode=""
+              persistSession={true}
               onProjectCreate={async (projectData) => {
                 try {
                   toast.loading('Creating project...', { id: 'create-project' });

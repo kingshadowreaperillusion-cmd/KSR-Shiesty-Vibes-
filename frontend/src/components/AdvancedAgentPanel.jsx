@@ -5,7 +5,7 @@ import {
   ChevronRight, MessageSquare, Zap, Brain, Code, 
   Settings, ArrowRight, CheckCheck, AlertCircle,
   Cpu, Network, Layers, FileJson, SkipForward,
-  Paperclip, X, Image, File, FileText, Upload
+  Paperclip, X, Image, File, FileText, Upload, Mic, MicOff
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
@@ -15,6 +15,7 @@ import { Badge } from './ui/badge';
 import { Progress } from './ui/progress';
 import { toast } from 'sonner';
 import { api } from '../services/api';
+import { useVoiceInput } from '../hooks/useVoiceInput';
 
 // Security: Sanitize input to prevent XSS and malicious code injection
 const sanitizeInput = (input) => {

@@ -527,7 +527,7 @@ const AppHub = ({ user, onLogout }) => {
               </div>
               
               {/* App URL */}
-              {selectedApp.app_url && isPurchased(selectedApp.id) && (
+              {selectedApp.app_url && hasAccess(selectedApp.id) && (
                 <div className="mt-4">
                   <Button 
                     className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"

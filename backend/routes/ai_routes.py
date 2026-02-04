@@ -9,6 +9,8 @@ import logging
 from fastapi import APIRouter, HTTPException, Depends
 from typing import Optional
 
+logger = logging.getLogger(__name__)
+
 from models import AITeamChatRequest
 from auth import get_current_user
 from ai_service import get_ai_response, get_ai_personalities

@@ -29,6 +29,8 @@ class UserResponse(BaseModel):
     created_at: datetime
     email: Optional[str] = None
     email_verified: Optional[bool] = None
+    is_admin: Optional[bool] = False
+    role: Optional[str] = "user"
 
 # File Models
 class File(BaseModel):

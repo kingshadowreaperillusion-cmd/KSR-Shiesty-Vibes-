@@ -15,10 +15,10 @@ logger = logging.getLogger(__name__)
 
 # ============= Security Configuration =============
 RATE_LIMITS = {
-    "default": {"requests": 200, "window": 60},   # 200 req/min
-    "auth": {"requests": 10, "window": 60},       # 10 login attempts/min per IP
-    "ai": {"requests": 60, "window": 60},         # 60 AI requests/min
-    "code_exec": {"requests": 30, "window": 60},  # 30 code executions/min
+    "default": {"requests": 500, "window": 60},   # 500 req/min
+    "auth": {"requests": 30, "window": 60},       # 30 login attempts/min per IP
+    "ai": {"requests": 120, "window": 60},        # 120 AI requests/min
+    "code_exec": {"requests": 60, "window": 60},  # 60 code executions/min
 }
 
 # Brute force protection settings

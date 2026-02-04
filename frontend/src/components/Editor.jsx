@@ -43,6 +43,18 @@ const Editor = () => {
   const [showAITeam, setShowAITeam] = useState(true);
   const [showOmniUI, setShowOmniUI] = useState(false);
   const [showSplitScreen, setShowSplitScreen] = useState(false);
+  const [showVoiceAssistant, setShowVoiceAssistant] = useState(false);
+  
+  // Theme state for voice assistant
+  const [currentTheme, setCurrentTheme] = useState({
+    bg: '#0f172a',
+    surface: '#1e293b',
+    primary: '#8b5cf6',
+    secondary: '#06b6d4',
+    accent: '#f59e0b',
+    text: '#f8fafc',
+    muted: '#64748b'
+  });
   
   // Panel collapse state
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -50,6 +62,37 @@ const Editor = () => {
   const [aiPanelCollapsed, setAiPanelCollapsed] = useState(false);
   const [aiPanelTab, setAiPanelTab] = useState('agent'); // Default to autonomous agent
   const [selectedAgent, setSelectedAgent] = useState('emperor');
+
+  // Apply theme changes from voice assistant
+  const applyVoiceThemeChanges = useCallback((changes) => {
+    setCurrentTheme(prev => ({ ...prev, ...changes }));
+    
+    // Apply to document CSS variables
+    const root = document.documentElement;
+    Object.entries(changes).forEach(([key, value]) => {
+      root.style.setProperty(`--color-${key}`, value);
+    });
+    
+    // Save to localStorage
+    localStorage.setItem('ksr-theme', JSON.stringify({ ...currentTheme, ...changes }));
+  }, [currentTheme]);
+
+  // Load saved theme on mount
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('ksr-theme');
+    if (savedTheme) {
+      try {
+        const theme = JSON.parse(savedTheme);
+        setCurrentTheme(theme);
+        const root = document.documentElement;
+        Object.entries(theme).forEach(([key, value]) => {
+          root.style.setProperty(`--color-${key}`, value);
+        });
+      } catch (e) {
+        console.error('Failed to load theme:', e);
+      }
+    }
+  }, []);
 
   // Load project on mount
   useEffect(() => {

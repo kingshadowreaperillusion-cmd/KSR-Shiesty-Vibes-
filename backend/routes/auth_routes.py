@@ -170,7 +170,9 @@ async def login(credentials: UserLogin, request: Request):
     user_response = UserResponse(
         id=user['id'],
         username=user['username'],
-        created_at=user['created_at']
+        created_at=user['created_at'],
+        is_admin=user.get('is_admin', False),
+        role=user.get('role', 'user')
     )
     
     return Token(access_token=access_token, user=user_response)

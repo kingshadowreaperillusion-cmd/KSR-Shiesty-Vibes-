@@ -224,7 +224,9 @@ async def get_me(current_user: dict = Depends(get_current_user)):
     return UserResponse(
         id=user['id'],
         username=user['username'],
-        created_at=user['created_at']
+        created_at=user['created_at'],
+        is_admin=user.get('is_admin', False),
+        role=user.get('role', 'user')
     )
 
 

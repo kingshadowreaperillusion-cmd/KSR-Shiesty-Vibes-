@@ -25,7 +25,6 @@ from advanced_auth import AdvancedAuthService
 from code_execution import code_executor
 from github_service import create_github_service
 from project_memory_service import init_project_memory
-import collaboration
 import omniui
 import keep_alive
 
@@ -38,6 +37,7 @@ from routes.chat_routes import router as chat_router, init_chat_routes
 from routes.github_routes import router as github_router
 from routes.app_hub_routes import router as app_hub_router, init_app_hub_routes
 from routes.memory_routes import router as memory_router
+from routes.collab_routes import router as collab_router
 
 # Import models for code execution
 from models import CodeExecute, ExecutionResult

@@ -544,6 +544,27 @@ IMPORTANT:
 
 # ============= Advanced Autonomous Agent Endpoints =============
 
+# Security: Sanitize user input for malicious patterns
+def sanitize_agent_input(text: str) -> str:
+    """Remove potentially malicious patterns from user input while preserving code"""
+    import re
+    if not text:
+        return ""
+    
+    # Remove actual script execution attempts
+    text = re.sub(r'<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>', '[script removed]', text, flags=re.IGNORECASE)
+    text = re.sub(r'javascript:', '', text, flags=re.IGNORECASE)
+    text = re.sub(r'vbscript:', '', text, flags=re.IGNORECASE)
+    text = re.sub(r'data:text/html', '', text, flags=re.IGNORECASE)
+    
+    # Log suspicious patterns but don't remove code
+    suspicious = ['eval(', 'document.cookie', 'window.location=', '.innerHTML=']
+    for pattern in suspicious:
+        if pattern.lower() in text.lower():
+            logger.warning(f"Suspicious pattern detected in agent input: {pattern}")
+    
+    return text
+
 @router.post("/agent/v2/chat")
 async def advanced_agent_chat(
     data: dict,
@@ -570,6 +591,11 @@ async def advanced_agent_chat(
     
     if not message:
         raise HTTPException(status_code=400, detail="Message is required")
+    
+    # Sanitize input for security
+    message = sanitize_agent_input(message)
+    if current_code:
+        current_code = sanitize_agent_input(current_code)
     
     result = await agent.process_message(
         user_id=current_user["id"],

@@ -82,3 +82,7 @@ frontend/node_modules/.cache/default-development/0.pack
 
 # Note: .env files are tracked for Emergent deployment
 # Do NOT add *.env to gitignore
+-e 
+# Environment files
+*.env
+*.env.*

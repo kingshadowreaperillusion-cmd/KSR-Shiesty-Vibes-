@@ -84,6 +84,22 @@ const AdvancedAgentPanel = ({
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
 
+  // Voice input for coding commands
+  const handleVoiceTranscript = useCallback((text) => {
+    if (text.trim()) {
+      setInput(prev => prev + (prev ? ' ' : '') + text);
+    }
+  }, []);
+  
+  const { isListening, transcript, isSupported, toggleListening } = useVoiceInput(handleVoiceTranscript);
+
+  // Update input with live transcript
+  useEffect(() => {
+    if (transcript && isListening) {
+      // Show live transcript in a non-destructive way
+    }
+  }, [transcript, isListening]);
+
   // Load persisted session on mount
   useEffect(() => {
     if (persistSession) {

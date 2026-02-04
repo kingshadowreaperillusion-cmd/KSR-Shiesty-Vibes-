@@ -16,6 +16,7 @@ import TeamDedication from './TeamDedication';
 import CommandButton from './CommandButton';
 import OmniUI from './OmniUI';
 import SplitScreenCollab from './SplitScreenCollab';
+import VoiceAssistant from './VoiceAssistant';
 
 // Services
 import { projectsAPI, filesAPI, executeAPI } from '../services/api';

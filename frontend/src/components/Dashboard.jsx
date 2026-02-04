@@ -491,9 +491,50 @@ const Dashboard = () => {
                 <Card
                   key={project.id}
                   data-testid={`project-card-${project.id}`}
-                  className="bg-slate-800/50 border-slate-700 hover:bg-slate-800/70 transition-all duration-200 cursor-pointer group backdrop-blur-sm"
+                  className="bg-slate-800/50 border-slate-700 hover:bg-slate-800/70 transition-all duration-200 cursor-pointer group backdrop-blur-sm relative"
                   onClick={() => navigate(`/editor/${project.id}`)}
                 >
+                  {/* Delete Button */}
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 hover:text-red-400 hover:bg-red-500/10 z-10"
+                        onClick={(e) => e.stopPropagation()}
+                        data-testid={`delete-project-${project.id}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className="bg-slate-900 border-slate-700">
+                      <AlertDialogHeader>
+                        <AlertDialogTitle className="text-white flex items-center gap-2">
+                          <AlertTriangle className="h-5 w-5 text-red-400" />
+                          Delete Project?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription className="text-slate-400">
+                          Are you sure you want to delete <strong className="text-white">"{project.name}"</strong>? 
+                          This action cannot be undone and all files will be permanently removed.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel className="bg-slate-800 text-white border-slate-700 hover:bg-slate-700">
+                          Cancel
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteProject(project.id, project.name);
+                          }}
+                          className="bg-red-600 hover:bg-red-700 text-white"
+                        >
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                  
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
@@ -11,16 +11,16 @@ const DraftsManager = ({ onRestore }) => {
   const [open, setOpen] = useState(false);
   const [drafts, setDrafts] = useState([]);
 
+  const loadDrafts = useCallback(() => {
+    const allDrafts = AutoSaveManager.getAllSaved();
+    setDrafts(allDrafts);
+  }, []);
+
   useEffect(() => {
     if (open) {
       loadDrafts();
     }
-  }, [open]);
-
-  const loadDrafts = () => {
-    const allDrafts = AutoSaveManager.getAllSaved();
-    setDrafts(allDrafts);
-  };
+  }, [open, loadDrafts]);
 
   const handleRestore = (draft) => {
     if (onRestore) {

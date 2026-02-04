@@ -242,28 +242,27 @@ SAMPLE_APPS = [
     {
         "name": "KSR Shiesty Vibes IDE",
         "slug": "ksr-shiesty-vibes-ide",
-        "description": "A powerful web-based IDE with AI assistants powered by GPT-4o. Features include Monaco Editor, AI Team chat, code execution in 20+ languages, and GitHub integration.",
-        "short_description": "AI-powered web IDE with GPT-4o assistants",
+        "description": "A powerful web-based IDE with AI assistants powered by GPT-4o. Features include Monaco Editor, AI Team chat, code execution in 20+ languages, and GitHub integration. Build entire projects with our autonomous AI agent!",
+        "short_description": "AI-powered web IDE with GPT-4o assistants - FREE",
         "category": "developer-tools",
-        "tags": ["ide", "ai", "coding", "gpt"],
+        "tags": ["ide", "ai", "coding", "gpt", "free"],
         "features": [
             "Monaco Editor with syntax highlighting",
             "AI Team with 4 personalities",
+            "Pro Agent - builds complete apps from descriptions",
             "Code execution in 20+ languages",
             "GitHub import/export",
             "Real-time collaboration (coming soon)"
         ],
         "price_tiers": [
-            {"id": "free", "name": "Free", "price": 0.0, "features": ["Basic IDE", "3 projects", "Limited AI calls"]},
-            {"id": "pro", "name": "Pro", "price": 9.99, "billing_type": "monthly", "features": ["Unlimited projects", "Unlimited AI calls", "GitHub sync", "Priority support"]},
-            {"id": "team", "name": "Team", "price": 29.99, "billing_type": "monthly", "features": ["Everything in Pro", "5 team members", "Collaboration", "Admin dashboard"]}
+            {"id": "free", "name": "Free Forever", "price": 0.0, "features": ["Full IDE access", "Unlimited projects", "AI Team chat", "Pro Agent builder", "GitHub sync", "Code execution"]}
         ],
         "is_featured": True
     },
     {
         "name": "ShadowBeatz",
         "slug": "shadowbeatz",
-        "description": "A beat-making and music production app with AI-assisted composition.",
+        "description": "A beat-making and music production app with AI-assisted composition. Create professional beats in minutes.",
         "short_description": "AI-powered beat making studio",
         "category": "music",
         "tags": ["music", "beats", "production", "ai"],

@@ -17,7 +17,7 @@ import { Badge } from './ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { ScrollArea } from './ui/scroll-area';
 import { toast } from 'sonner';
-import api from '../services/api';
+import { api } from '../services/api';
 
 // Preset themes
 const PRESET_THEMES = {

@@ -139,6 +139,17 @@ const EditorHeader = ({
             <Wand2 className="h-4 w-4 mr-2" />
             OmniUI
           </Button>
+          {/* Voice UI Assistant */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onOpenVoiceAssistant}
+            className="text-cyan-400 hover:text-cyan-300 hover:bg-cyan-500/10"
+            data-testid="voice-toggle"
+          >
+            <Mic className="h-4 w-4 mr-2" />
+            Voice
+          </Button>
           {/* N64 Split Screen Button */}
           <Button
             variant="ghost"

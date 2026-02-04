@@ -66,7 +66,11 @@ const Login = ({ onLogin }) => {
       <Card className="w-full max-w-md bg-slate-900 border-slate-700" data-testid="login-form">
         <CardHeader className="space-y-3">
           <div className="flex items-center justify-center">
-            <Code2 className="h-12 w-12 text-blue-400" />
+            <img 
+              src="https://customer-assets.emergentagent.com/job_vibe-coder-18/artifacts/5rcm4ftq_KSR_no_background_small_file_size_BW.png" 
+              alt="KSR Reaper" 
+              className="h-24 w-auto opacity-90 hover:opacity-100 transition-opacity"
+            />
           </div>
           <CardTitle className="text-2xl text-center text-white">
             {isLogin ? 'Welcome Back' : 'Create Account'}

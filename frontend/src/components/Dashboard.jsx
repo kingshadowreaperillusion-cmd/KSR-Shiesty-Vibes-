@@ -108,9 +108,69 @@ const Dashboard = () => {
     }
   };
 
+  // Delete project
+  const handleDeleteProject = async (projectId, projectName) => {
+    try {
+      await projectsAPI.delete(projectId);
+      toast.success(`"${projectName}" deleted`);
+      loadProjects(); // Refresh the list
+    } catch (error) {
+      console.error('Error deleting project:', error);
+      toast.error('Failed to delete project');
+    }
+  };
+
+  // Upload project from device (zip file)
+  const handleUploadFromDevice = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    
+    if (!file.name.endsWith('.zip')) {
+      toast.error('Please upload a .zip file');
+      return;
+    }
+    
+    setCreating(true);
+    toast.loading('Uploading project...', { id: 'upload' });
+    
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      // Create project first
+      const projectName = file.name.replace('.zip', '');
+      const project = await projectsAPI.create({
+        name: projectName,
+        language: 'javascript',
+        description: `Uploaded from ${file.name}`
+      });
+      
+      // Upload the zip to extract files
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/projects/${project.id}/upload`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: formData
+      });
+      
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+      
+      toast.success('Project uploaded!', { id: 'upload' });
+      navigate(`/editor/${project.id}`);
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast.error('Failed to upload project', { id: 'upload' });
+    } finally {
+      setCreating(false);
+    }
+  };
+
   const filteredProjects = projects.filter(project =>
     project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    project.description.toLowerCase().includes(searchQuery.toLowerCase())
+    project.description?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleCreateProject = async () => {

@@ -296,6 +296,24 @@ const Dashboard = () => {
                 }
               }}
             />
+            {/* Upload from Device */}
+            <input
+              type="file"
+              accept=".zip"
+              onChange={handleUploadFromDevice}
+              className="hidden"
+              id="upload-project-input"
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => document.getElementById('upload-project-input')?.click()}
+              className="text-cyan-400 hover:text-cyan-300 hover:bg-cyan-500/10"
+              data-testid="upload-device-btn"
+            >
+              <FolderUp className="h-4 w-4 mr-2" />
+              Upload
+            </Button>
             {/* API Connection Button */}
             <Button
               variant="ghost"
@@ -331,7 +349,7 @@ const Dashboard = () => {
               <DialogHeader>
                 <DialogTitle>Create New Project</DialogTitle>
                 <DialogDescription className="text-slate-400">
-                  Start from a template or create a custom project
+                  Start from a template, upload from device, or create a custom project
                 </DialogDescription>
               </DialogHeader>
               

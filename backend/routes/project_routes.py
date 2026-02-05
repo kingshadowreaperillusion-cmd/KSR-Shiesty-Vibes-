@@ -2,6 +2,9 @@
 Project Routes - Project and file management endpoints
 """
 
+from fastapi import UploadFile, File as FastAPIFile
+import zipfile
+import io
 from fastapi import APIRouter, HTTPException, Depends
 from datetime import datetime
 from typing import List

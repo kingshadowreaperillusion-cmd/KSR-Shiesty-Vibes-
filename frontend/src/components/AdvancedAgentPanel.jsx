@@ -752,9 +752,9 @@ const AdvancedAgentPanel = ({
   };
 
   return (
-    <div className="h-full flex flex-col bg-slate-950" data-testid="advanced-agent-panel">
+    <div className="h-full flex flex-col bg-slate-950 overflow-hidden" data-testid="advanced-agent-panel">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-slate-800">
+      <div className="px-4 py-3 border-b border-slate-800 flex-shrink-0">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500">
@@ -778,9 +778,9 @@ const AdvancedAgentPanel = ({
         <PhaseIndicator />
       </div>
 
-      {/* Messages */}
-      <ScrollArea className="flex-1 p-4">
-        <div className="space-y-4">
+      {/* Messages - Scrollable */}
+      <ScrollArea className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+        <div className="p-4 space-y-4">
           {messages.length === 0 && (
             <div className="text-center py-8">
               <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500 flex items-center justify-center">

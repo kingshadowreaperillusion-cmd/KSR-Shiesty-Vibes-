@@ -439,6 +439,44 @@ const Editor = () => {
       </div>
 
       {/* Modals and Floating Elements */}
+      
+      {/* Voice Commands Floating Button */}
+      {voiceCommandsSupported && (
+        <div className="fixed bottom-24 right-6 z-50">
+          <Button
+            onClick={toggleVoiceCommands}
+            className={`rounded-full w-14 h-14 shadow-lg transition-all ${
+              isVoiceCommandActive 
+                ? 'bg-red-600 hover:bg-red-700 animate-pulse' 
+                : 'bg-purple-600 hover:bg-purple-700'
+            }`}
+            title={isVoiceCommandActive ? 'Stop voice commands' : 'Start voice commands (say: run code, save file, open terminal...)'}
+            data-testid="voice-command-btn"
+          >
+            {isVoiceCommandActive ? (
+              <MicOff className="h-6 w-6 text-white" />
+            ) : (
+              <Mic className="h-6 w-6 text-white" />
+            )}
+          </Button>
+          
+          {/* Voice transcript indicator */}
+          {isVoiceCommandActive && voiceTranscript && (
+            <div className="absolute bottom-16 right-0 bg-slate-900 border border-purple-500 rounded-lg px-3 py-2 min-w-[200px] max-w-[300px]">
+              <p className="text-xs text-purple-300 mb-1">Listening...</p>
+              <p className="text-sm text-white">{voiceTranscript}</p>
+            </div>
+          )}
+          
+          {/* Last command indicator */}
+          {lastCommand && Date.now() - lastCommand.timestamp < 3000 && (
+            <div className="absolute bottom-16 right-0 bg-green-900/90 border border-green-500 rounded-lg px-3 py-2">
+              <p className="text-xs text-green-300">Command: {lastCommand.text}</p>
+            </div>
+          )}
+        </div>
+      )}
+      
       <TeamDedication />
       <CommandButton />
     </div>

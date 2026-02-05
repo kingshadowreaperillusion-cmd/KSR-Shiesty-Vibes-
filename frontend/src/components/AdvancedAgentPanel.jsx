@@ -751,29 +751,6 @@ const AdvancedAgentPanel = ({
     }
   };
 
-  // Get phase display info
-  const PhaseIndicator = () => {
-    const config = PHASE_CONFIG[currentPhase] || PHASE_CONFIG.discovery;
-    const PhaseIcon = config.icon;
-    
-    const phases = ['discovery', 'clarification', 'architecture', 'planning', 'execution', 'complete'];
-    const currentIndex = phases.indexOf(currentPhase);
-    const progress = ((currentIndex + 1) / phases.length) * 100;
-    
-    return (
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <div className={`flex items-center gap-2 ${config.color}`}>
-            <PhaseIcon className="h-4 w-4" />
-            <span className="text-sm font-medium capitalize">{currentPhase}</span>
-          </div>
-          <span className="text-xs text-slate-500">{Math.round(progress)}%</span>
-        </div>
-        <Progress value={progress} className="h-1" />
-      </div>
-    );
-  };
-
   return (
     <div className="h-full flex flex-col bg-slate-950 overflow-hidden" data-testid="advanced-agent-panel">
       {/* Header */}

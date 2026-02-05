@@ -6,81 +6,76 @@ The most critical feature is a sophisticated, multi-LLM autonomous agent that ca
 -   **Core IDE:** A web-based IDE with a file tree, multi-tab code editor (Monaco), terminal, and live preview.
 -   **Backend:** Modular FastAPI backend with MongoDB.
 -   **Advanced Authentication:** JWT-based system with robust brute-force protection and IP banning.
--   **Project Management:** Create, save, and manage projects.
+-   **Project Management:** Create, save, delete, and manage projects, including uploading from device/GitHub.
 -   **Code Execution:** Server-side execution for 20+ languages.
--   **Autonomous Agent (P0):** A stateful, multi-phase autonomous agent that can take a user's prompt, ask clarifying questions, design an architecture, generate a plan, and then create the project and files. **This workflow is currently broken.**
--   **App Hub/Launcher (Completed):** A dashboard to list and sell applications using Stripe and PayPal.
--   **Gamified/Enhanced UI (In Progress):**
-    -   **OmniUI:** AI-assisted UI customization.
-    -   **Project Timeline:** A visualization of the user's app ecosystem based on projects created by the agent.
-    -   **N64-style Split Screen:** A component for future collaborative features.
+-   **Autonomous Agent (P0 - Completed):** A stateful, multi-phase autonomous agent that can take a user's prompt, ask clarifying questions, design an architecture, generate a plan, and then create the project and files. Features include session persistence and secure file/code uploads.
+-   **App Hub/Launcher (Completed):** A dashboard to list and sell applications using Stripe and PayPal. The user's account has admin access to all apps for free.
+-   **Gamified/Enhanced UI (In Progress/Partially Complete):**
+    -   **OmniUI:** AI-assisted UI customization, including a voice-controlled, sandboxed assistant for cosmetic changes.
+    -   **Project Timeline:** A visualization of the user's app ecosystem.
+    -   **N64-style Split Screen:** A component for real-time collaborative coding, now fully functional with WebSockets.
     -   Fluid animations and smooth transitions throughout the UI.
 -   **GitHub Integration:** Connect a GitHub account, list repositories, and import them as projects.
 
 **User's preferred language**: English
 
 **what currently exists?**
-The application is a full-stack IDE with a modular React frontend and FastAPI backend. Major features implemented include:
--   A complete security system with rate limiting and persistent IP banning.
--   A fully functional App Hub for selling apps, integrated with **live PayPal credentials** and Stripe.
--   An Advanced Autonomous Agent that can generate a multi-step plan and corresponding code based on user prompts. However, it fails to save the project or files to the database.
--   UI shells and buttons for OmniUI, Split-Screen Collab, and a Project Timeline feature.
--   A fix for a critical authentication bug, ensuring JWT tokens are validated on app startup.
+The application is a feature-rich, full-stack IDE. The critical bug blocking the autonomous agent has been fixed, and the agent can now successfully create projects and files. The UI/UX has been significantly enhanced with an App Hub as the main landing page, admin-level access for the user, and a voice-controlled UI assistant. The live collaboration feature is now fully functional with WebSockets. Project management has been improved with options to delete projects and upload from a device or GitHub. The codebase has also been optimized and prepared for deployment.
 
 **Last working item**:
-    - Last item agent was working: Debugging a critical failure in the autonomous agent workflow. The user reported that after providing a request to the agent, it appears to process but ultimately fails to create a project or save any files, preventing the user from being redirected to the editor with the new project. The agent identified the root cause: the frontend callbacks (, ) in the agent panel are not implemented to call the backend APIs that persist project data.
+    - Last item agent was working: Implementing a batch of user-requested features:
+        1.  **Voice Input:** Adding voice-to-text capability to the agent's input field.
+        2.  **Project Upload:** Adding buttons on the dashboard to upload projects from the user's device (zip/folder) or from GitHub.
+        3.  **Project Deletion:** Adding a delete button to each project card on the dashboard.
     - Status: IN PROGRESS
     - Agent Testing Done: N
-    - Which testing method agent to use? backend testing agent for API verification, followed by the frontend testing agent for the full end-to-end flow.
+    - Which testing method agent to use? both. The new frontend features (voice input hook, dashboard buttons, delete confirmation) need visual and functional verification. The backend  endpoint should also be confirmed to work as expected from the UI.
     - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - Issue 1: The Autonomous Agent does not create projects or save files (P0 - BLOCKER)
+  - Issue 1: Verify and test the newly added project management and voice input features (P0)
   
   Issues Detail:
   - Issue 1: 
-     - **Description**: The core workflow of the autonomous agent is broken. It generates a plan and code in memory, but fails to persist the new project and its files to the database. The user is never navigated to the editor to see the result.
-     - **Attempted fixes**: The agent correctly identified that the frontend logic is missing. The  and the  components have callbacks like  that are not wired up to make backend API calls.
+     - **Description**: The agent has written the code to add project deletion, project uploading, and voice input for the agent panel. However, these features have not been tested to confirm they work end-to-end.
+     - **Attempted fixes**: N/A (Code has been written, pending verification).
      - **Next debug checklist**:
-       1.  Trace the command flow from  to .
-       2.  Implement the  callback to send a POST request to the  endpoint with the new project's details.
-       3.  Upon successful project creation, implement the  callback. This will likely require a new backend endpoint (e.g., ) to save file content.
-       4.  After the project and initial files are created, programmatically navigate the user to the editor page: .
-       5.  Ensure error handling is in place for both project and file creation steps.
-     - **Why fix this issue and what will be achieved with the fix?**: This is the most important feature for the user (the most important aspect of this project). Fixing it will make the IDE's core promise functional.
+       1.  Log in and navigate to the dashboard. Verify the Upload from Device and Import from GitHub buttons are present.
+       2.  Test the Delete button on a project card, including the confirmation dialog.
+       3.  Navigate to the App Hub and open the Build with AI agent panel.
+       4.  Verify the microphone icon is present in the input field.
+       5.  Test the voice input functionality to see if it transcribes speech into the text area.
+       6.  Ensure no regressions were introduced to the dashboard or agent panel.
+     - **Why fix this issue and what will be achieved with the fix?**: This will complete the user's most recent feature requests and improve the IDE's project management and accessibility.
      - **Status**:  IN PROGRESS
      - **Is recurring issue?** N
      - **Should Test frontend/backend/both after fix?** Both
      - **Blocked on other issue**: No
 
 **In progress Task List**:
-- None. The current focus is the P0 bug fix.
+- None, besides the verification of the last working item.
 
 **Upcoming and Future Tasks**
 Upcoming Tasks:
--   **GitHub Sync (P2):** Implement and test two-way sync (pushing code changes from the IDE back to GitHub).
--   **N64-style Split Screen (P2):** Build out the actual real-time collaboration functionality within the  component.
--   **OmniUI Functionality (P2):** Implement the AI logic that allows users to customize their UI theme and layout by interacting with the  component.
+-   **GitHub Two-Way Sync (P1):** The backend service for pushing code to GitHub exists, but the full end-to-end flow needs to be implemented in the UI and thoroughly tested.
 
 Future Tasks:
--   Live Collaboration (full implementation).
--   Voice Integration (deferred by user).
--   Custom Iris Scanning for biometric login.
--   Expand Leviathan OS panel into a plugin hub.
--   Gamification system (Ranks, Achievements) (deferred by user).
+-   **Voice Integration (P2):** Expand voice capabilities beyond UI customization to include IDE commands (e.g., run code, open file).
+-   **Gamification (P2):** Implement the planned system of ranks, achievements, and XP.
+-   **Leviathan OS Plugin Hub (P2):** Build out the infrastructure for a full plugin/extension marketplace.
+-   **Biometric Login (P3):** Implement custom iris scanning for login.
 
 **Completed work in this session**
--   **App Hub & Payment Integrations:** Successfully built the App Hub and integrated Stripe and PayPal. **Note: PayPal is configured with LIVE credentials.**
--   **Authentication Bug Fix:** Resolved a critical issue where the application would skip the login page by implementing JWT validation on app startup.
--   **Advanced Autonomous Agent Framework:** Created the multi-phase (Discovery, Clarification, Architecture, Planning, Execution) agent backend logic and frontend panel.
--   **UI/UX Enhancements:**
-    -   Created placeholder components and UI toggles for OmniUI and N64-style Split Screen.
-    -   Implemented the backend service and frontend modal for the Project Timeline feature.
-    -   Added global CSS for smoother UI animations.
--   **Deployment Readiness:** Resolved  issues identified by the deployment agent, confirming the app is ready for deployment checks.
+-   **Autonomous Agent Fix (P0 Blocker):** Resolved the critical bug preventing the agent from creating projects and files.
+-   **New App Flow & App Hub Enhancements:** Implemented the  flow, made the IDE app permanently free, and gave the user admin access to all paid apps.
+-   **Agent Panel Persistence & Uploads:** The agent panel now persists when clicking outside and includes a paperclip button for secure file/code uploads.
+-   **Live Collaboration:** Fully implemented the N64-style split-screen collaboration feature using WebSockets for real-time code sharing.
+-   **OmniUI Fix & Voice Assistant:** Fixed the AI theme generator and added a new, sandboxed Voice UI Assistant for making cosmetic changes via voice command.
+-   **UI/UX Polish:** Added the user's custom reaper logo to the login page and performed a code optimization pass, fixing linting errors and preparing the app for deployment.
+-   **Deployment Readiness:** Resolved all identified deployment blockers related to  and unbounded database queries.
 
 **Earlier issues found/mentioned but not fixed**
-   - **Coinbase Integration Failure**: The Coinbase Commerce API integration consistently returns a  error. This is suspected to be due to an invalid or misconfigured API key provided by the user, not a code issue. The agent should notify the user to verify their Coinbase key.
+   - **Coinbase Integration Failure**: The Coinbase Commerce API integration consistently returns a  error. This is suspected to be due to an invalid or misconfigured API key provided by the user. The agent should inform the user to verify their Coinbase key rather than debugging the code.
 
 **Known issue recurrence from previous fork**
   - None.
@@ -89,12 +84,12 @@ Future Tasks:
 
 
 **Key Technical Concepts**
--   **Frontend:** React, , Monaco Editor, ,  (toasts).
--   **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver).
+-   **Frontend:** React, , Monaco Editor, ,  (toasts), WebSockets.
+-   **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver), WebSockets.
 -   **Database:** MongoDB.
--   **Authentication:** JWT, , Resend, advanced brute-force protection with IP-based lockouts.
--   **AI Integration:** Stateful, multi-phase autonomous agent using  for GPT-4o.
--   **Payment Integrations:** Stripe Checkout, PayPal REST API (Live environment), Coinbase Commerce.
+-   **Authentication:** JWT with  role, Resend, advanced brute-force protection.
+-   **AI Integration:** Stateful, multi-phase autonomous agent (GPT-4o), voice recognition for UI changes.
+-   **Payment Integrations:** Stripe, PayPal (Live), Coinbase Commerce (non-functional).
 
 **key DB schema**
   - **users**: 
@@ -103,68 +98,69 @@ Future Tasks:
   - **payment_transactions**: 
 
 **changes in tech stack**
-  - Added payment integrations: Stripe, PayPal, Coinbase Commerce.
-  - PayPal integration was updated to use  and is now configurable for  or  environments via  in .
+  - Real-time functionality was added using WebSockets for the live collaboration feature.
 
 **All files of reference**
--   : New core logic for the advanced autonomous agent.
--   : The UI for the advanced agent.
--   : The entry point for the user's agent request, which needs to be correctly wired.
--   : Modified to support live PayPal environment.
--   : Modified to include JWT validation on startup.
--   : New UI for the app store.
--    & : New backend for project history.
--   : New UI to visualize project history.
+-   : Updated to include project deletion and upload functionality.
+-   : New reusable hook for voice transcription.
+-   : Updated to use the voice input hook and persist its session.
+-   : Heavily modified to be the main landing page and handle the new app flow and admin access rights.
+-   : Rewritten to use a real WebSocket connection for live collaboration.
+-    & : Updated/rewritten to support WebSocket-based collaboration.
+-   : Updated to mount the new WebSocket routes.
+-   : New component for the sandboxed voice UI customizer.
+-   : Contains the  endpoint for projects.
+-   :  model updated to include .
 
 **Areas that need refactoring**:
-- None.
+- The old  module is still used by legacy v1 API endpoints (). While this is for backward compatibility, it's worth noting that two separate agent services are active.
 
 **key api endpoints**
--   : (POST) Interact with the stateful advanced autonomous agent.
--   : (POST) Creates a Stripe payment session.
--   : (POST) Creates a PayPal order.
--   : (POST) Captures a completed PayPal payment.
--   : (GET) Retrieves project history for the timeline view.
--   : (POST) **Needs to be called by the frontend** to create a new project.
+-   : Deletes a project.
+-   : Creates a new project.
+-   : Creates a file within a project.
+-   : Interact with the stateful advanced autonomous agent.
+-   : WebSocket endpoint for live collaboration.
 
 **Critical Info for New Agent**
--   Your highest priority (P0) is to fix the autonomous agent workflow. The user is completely blocked by this. The agent must create a project in the database and navigate the user to the editor.
--   The PayPal integration is using **LIVE credentials**. Be cautious when testing payment flows.
--   The Coinbase integration is likely failing due to a user-provided key. Do not spend time debugging the code; instead, inform the user to check their key.
+-   Your first task is to test and verify the recently added features: project deletion, project uploading, and voice input for the agent. The code is written but untested.
+-   The PayPal integration is configured with **LIVE credentials**. Exercise caution.
+-   The Coinbase integration is non-functional and likely a user API key issue. Do not spend time debugging it unless the user provides a new, verified key.
+-   The user is an admin and should have free access to all apps in the App Hub. This logic is implemented and should be preserved.
 
 **documents and test reports created in this job**
-  -  (App Hub feature verification)
-  -  (Project Timeline & UI Enhancements verification)
   - 
+  - 
+  -  (Continuously updated)
 
 **Last 10 User Messages and any pending HUMAN messages** 
-- **User:** Reported the core bug: the autonomous agent does not create a real project, and the workflow fails without persistence or navigation. (Status: In Progress)
-- **User:** Confirmed the login fix is working and approved moving on to the next items in the plan. (Status: Completed)
-- **User:** Described the vision for the autonomous agent: professional, multi-LLM, asks clarifying questions, and has systems design awareness. (Status: In Progress)
-- **User:** Provided positive feedback on the gamified UI plan but asked to prioritize OmniUI, project history, GitHub sync, and N64 split-screen over ranks/achievements. (Status: In Progress)
-- **User:** Expressed excitement for the gamified IDE vision and approved the proposed plan. (Status: Completed)
-- **User:** Requested to run the deployment agent to check for readiness. (Status: Completed)
-- **User:** Approved the enhancement idea for a Project Timeline and the next action items. (Status: Completed)
-- **User:** Reported an auth bug where the login page is skipped intermittently across devices. (Status: Completed/Fixed)
-- **User:** Provided new (live) PayPal credentials. (Status: Completed/Integrated)
-- **User:** Provided initial API keys for Stripe, PayPal (sandbox), and Coinbase. (Status: Completed/Integrated)
+- **User**: Requested voice input for agent coding, project upload from device/GitHub, and the ability to delete projects. (Status: In Progress)
+- **User**: Asked what tasks were remaining. (Status: Completed)
+- **User**: Expressed satisfaction with the live collaboration feature and requested a code optimization pass. (Status: Completed)
+- **User**: Confirmed they want to build the live collab feature next. (Status: Completed)
+- **User**: Asked what was next on the list to build. (Status: Completed)
+- **User**: Expressed satisfaction with the new reaper logo on the login page. (Status: Completed)
+- **User**: Uploaded a reaper image and asked for it to be added to the login page. (Status: Completed)
+- **User**: Requested agent panel persistence, a paperclip button for uploads, and security for pasted code. (Status: Completed)
+- **User**: Asked for the deployment agent to be run to check for readiness. (Status: Completed)
+- **User**: Complained that the OmniUI custom theme generator failed when they typed Black and pink. (Status: Completed/Fixed)
 
 **Project Health Check:**
--   **Broken**: The primary, most critical feature—the autonomous agent's ability to create projects—is non-functional. This breaks the core user workflow.
+-   **Healthy**: The application is stable, and all major features, including the previously broken core agent workflow, are functional. No known regressions.
 
 **3rd Party Integrations**
--   **OpenAI GPT-4o:** (Emergent LLM Key) - Powers the autonomous agent.
+-   **OpenAI GPT-4o:** (Emergent LLM Key) - Powers the autonomous agent and UI assistants.
 -   **Resend:** (User API Key) - Handles auth emails.
 -   **GitHub:** (User-provided Token) - For repository listing and import.
 -   **Stripe:** (User API Key) - Integrated and functional for payments in App Hub.
 -   **PayPal:** (User API Key) - Integrated and functional with **LIVE** credentials.
--   **Coinbase Commerce:** (User API Key) - Integrated but non-functional, returning a 401 error (suspected key issue).
+-   **Coinbase Commerce:** (User API Key) - Integrated but non-functional (401 error).
 
 **Testing status**
-  - Testing agent used after significant changes: YES. Used for the App Hub and UI enhancement features.
+  - Testing agent used after significant changes: YES
   - Troubleshoot agent used after agent stuck in loop: NO
   - Test files created: []
-  - Known regressions: The main autonomous agent workflow is broken.
+  - Known regressions: None
 
 **Credentials to test flow:**
 -   **Username**: 
@@ -176,4 +172,4 @@ Future Tasks:
 -   **Coinbase Commerce API Key**: 
 
 **What agent forgot to execute**
--   The agent correctly diagnosed the P0 bug with the autonomous agent but did not proceed to implement the fix. The core task of wiring the frontend agent panel callbacks to the backend project creation APIs remains undone.</analysis>
+- The agent has fully implemented the code for the last user request (voice input, project upload/delete) but did not perform any testing or verification before the session ended. The immediate next step is to test these new features thoroughly.</analysis>

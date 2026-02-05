@@ -491,16 +491,77 @@ const AITeamPanel = ({
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={handleCreateFile}
+                onClick={() => setShowFileCreator(true)}
                 className="h-6 px-2 text-xs text-blue-400 hover:text-blue-300"
               >
                 <Plus className="h-3 w-3 mr-1" />
-                New File
+                Save as File
               </Button>
             </div>
           )}
         </div>
-        <ScrollArea className="h-32">
+        
+        {/* File Creator Modal */}
+        {showFileCreator && generatedCode && (
+          <div className="p-3 bg-slate-900 border-b border-slate-700">
+            <div className="text-xs text-slate-400 mb-2">Save generated code as:</div>
+            <div className="flex gap-2 items-center">
+              <input
+                type="text"
+                value={newFileName}
+                onChange={(e) => setNewFileName(e.target.value)}
+                placeholder={`Enter filename (e.g., app${FILE_TYPES.find(f => f.id === selectedFileType)?.ext || '.js'})`}
+                className="flex-1 h-8 px-2 text-sm bg-slate-800 border border-slate-700 rounded text-white placeholder-slate-500"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && newFileName.trim()) {
+                    handleCreateFile(newFileName.trim());
+                  }
+                }}
+              />
+              <Button
+                size="sm"
+                onClick={() => handleCreateFile(newFileName.trim() || undefined)}
+                disabled={isProcessing}
+                className="h-8 bg-green-600 hover:bg-green-700 text-xs"
+              >
+                {isProcessing ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Create'}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setShowFileCreator(false);
+                  setNewFileName('');
+                }}
+                className="h-8 text-xs"
+              >
+                Cancel
+              </Button>
+            </div>
+            <div className="flex gap-2 mt-2">
+              {FILE_TYPES.slice(0, 5).map(ft => (
+                <button
+                  key={ft.id}
+                  onClick={() => {
+                    setSelectedFileType(ft.id);
+                    if (!newFileName.includes('.')) {
+                      setNewFileName(`code${ft.ext}`);
+                    }
+                  }}
+                  className={`px-2 py-1 text-[10px] rounded ${
+                    selectedFileType === ft.id 
+                      ? 'bg-purple-600 text-white' 
+                      : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  {ft.icon} {ft.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        
+        <ScrollArea className="h-32 overflow-x-auto">
           {generatedCode ? (
             <pre className="p-2 text-xs font-mono text-green-400 whitespace-pre-wrap">
               {generatedCode}

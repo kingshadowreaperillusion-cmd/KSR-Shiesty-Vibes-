@@ -559,6 +559,95 @@ class GitHubService:
             }
 
 
+    async def push_files(
+        self, 
+        repo_url: str, 
+        files: Dict[str, str],
+        commit_message: str = "Update from KSR Shiesty Vibes IDE"
+    ) -> Dict:
+        """
+        Push files to GitHub repository
+        
+        Args:
+            repo_url: GitHub repository URL
+            files: Dict mapping file paths to content
+            commit_message: Commit message
+            
+        Returns:
+            Dict with success status and commit SHA
+        """
+        try:
+            owner, repo = self._parse_repo_url(repo_url)
+            
+            # Verify token
+            if not await self.verify_token():
+                return {
+                    "success": False,
+                    "error": "Invalid GitHub token"
+                }
+            
+            # Get default branch and latest commit
+            default_branch = await self.get_default_branch(owner, repo)
+            branch_sha = await self.get_branch_sha(owner, repo, default_branch)
+            
+            if not branch_sha:
+                return {
+                    "success": False,
+                    "error": f"Could not find branch '{default_branch}'"
+                }
+            
+            # Prepare files for commit
+            files_to_push = [
+                {"path": path, "content": content}
+                for path, content in files.items()
+            ]
+            
+            # Get the base tree
+            tree_data = await self.get_tree(owner, repo, branch_sha)
+            if not tree_data:
+                return {
+                    "success": False,
+                    "error": "Could not fetch repository tree"
+                }
+            
+            base_tree_sha = tree_data.get('sha')
+            
+            # Create new tree with files
+            new_tree_sha = await self.create_tree(owner, repo, base_tree_sha, files_to_push)
+            if not new_tree_sha:
+                return {
+                    "success": False,
+                    "error": "Failed to create file tree"
+                }
+            
+            # Create commit
+            commit_sha = await self.create_commit(owner, repo, commit_message, new_tree_sha, branch_sha)
+            if not commit_sha:
+                return {
+                    "success": False,
+                    "error": "Failed to create commit"
+                }
+            
+            # Update branch reference
+            if not await self.update_ref(owner, repo, default_branch, commit_sha):
+                return {
+                    "success": False,
+                    "error": "Failed to update branch"
+                }
+            
+            return {
+                "success": True,
+                "commit_sha": commit_sha
+            }
+            
+        except Exception as e:
+            logger.exception("GitHub push error")
+            return {
+                "success": False,
+                "error": str(e)
+            }
+
+
 # Singleton instance factory
 def create_github_service(token: str) -> GitHubService:
     """Create a GitHubService instance with the given token"""

@@ -611,7 +611,7 @@ const AITeamPanel = ({
               {selectedAgent === 'auto' && (
                 <div className="mt-3 p-2 bg-amber-900/20 border border-amber-800/50 rounded-lg">
                   <p className="text-xs text-amber-400">
-                    🧠 Smart Routing Active - I'll analyze your request and pick the best agent!
+                    🧠 Smart Routing Active - I&apos;ll analyze your request and pick the best agent!
                   </p>
                 </div>
               )}

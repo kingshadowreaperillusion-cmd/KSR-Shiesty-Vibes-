@@ -843,8 +843,8 @@ const AdvancedAgentPanel = ({
         </div>
       </ScrollArea>
 
-      {/* Input */}
-      <div className="p-4 border-t border-slate-800">
+      {/* Input - Fixed at bottom */}
+      <div className="p-4 border-t border-slate-800 flex-shrink-0 bg-slate-950">
         {/* Attachments preview */}
         {attachments.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-3">

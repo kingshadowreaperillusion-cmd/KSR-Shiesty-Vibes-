@@ -59,6 +59,29 @@ const PHASE_CONFIG = {
   complete: { icon: CheckCircle2, color: 'text-emerald-400', bg: 'bg-emerald-500/20' }
 };
 
+// Phase indicator component (moved outside to avoid re-creation on render)
+const PhaseIndicator = ({ currentPhase }) => {
+  const config = PHASE_CONFIG[currentPhase] || PHASE_CONFIG.discovery;
+  const PhaseIcon = config.icon;
+  
+  const phases = ['discovery', 'clarification', 'architecture', 'planning', 'execution', 'complete'];
+  const currentIndex = phases.indexOf(currentPhase);
+  const progress = ((currentIndex + 1) / phases.length) * 100;
+  
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <div className={`flex items-center gap-2 ${config.color}`}>
+          <PhaseIcon className="h-4 w-4" />
+          <span className="text-sm font-medium capitalize">{currentPhase}</span>
+        </div>
+        <span className="text-xs text-slate-500">{Math.round(progress)}%</span>
+      </div>
+      <Progress value={progress} className="h-1" />
+    </div>
+  );
+};
+
 const AdvancedAgentPanel = ({ 
   projectId, 
   currentCode, 

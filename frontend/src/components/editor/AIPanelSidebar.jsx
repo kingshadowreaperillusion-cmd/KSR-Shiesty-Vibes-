@@ -111,6 +111,7 @@ const AIPanelSidebar = ({
               onProjectCreate={onProjectCreate}
               onFileCreate={onFileCreate}
               onCodeUpdate={onApplyCode}
+              persistSession={true}
             />
           ) : activeTab === 'simple' ? (
             <AutonomousAgentPanel
@@ -124,10 +125,11 @@ const AIPanelSidebar = ({
           ) : activeTab === 'team' ? (
             <>
               {/* Main AI Chat Panel */}
-              <div className="flex-1 overflow-hidden">
+              <div className="flex-1 overflow-hidden min-h-0">
                 <AITeamPanel
                   onApplyCode={onApplyCode}
-                  onCreateFile={() => {}}
+                  onCreateFile={onFileCreate}
+                  onProjectCreate={onProjectCreate}
                   currentCode={code}
                   language={language}
                   projectId={projectId}
@@ -137,7 +139,7 @@ const AIPanelSidebar = ({
               </div>
               
               {/* Phase 5: Code Review Panel */}
-              <div className="border-t border-slate-800">
+              <div className="border-t border-slate-800 flex-shrink-0">
                 <CodeReviewPanel
                   code={code}
                   language={language}
@@ -145,7 +147,7 @@ const AIPanelSidebar = ({
               </div>
               
               {/* Phase 5: Orchestration Panel */}
-              <div className="border-t border-slate-800">
+              <div className="border-t border-slate-800 flex-shrink-0">
                 <OrchestrationPanel
                   code={code}
                   language={language}
@@ -162,7 +164,7 @@ const AIPanelSidebar = ({
               onApplyCode={onApplyCode}
               projectId={projectId}
             />
-          )}
+          )}}
         </div>
       )}
       

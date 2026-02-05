@@ -371,24 +371,8 @@ const AITeamPanel = ({
     }
   };
 
-  // Render status icon
-  const StatusIcon = ({ status }) => {
-    switch (status) {
-      case 'complete':
-        return <CheckCircle2 className="h-3 w-3 text-green-400" />;
-      case 'working':
-        return <Loader2 className="h-3 w-3 text-blue-400 animate-spin" />;
-      case 'error':
-        return <XCircle className="h-3 w-3 text-red-400" />;
-      case 'info':
-        return <Circle className="h-3 w-3 text-yellow-400" />;
-      default:
-        return <Circle className="h-3 w-3 text-slate-400" />;
-    }
-  };
-
   return (
-    <div className="h-full flex flex-col bg-slate-900 border-l border-slate-800">
+    <div className="h-full flex flex-col bg-slate-900 border-l border-slate-800 overflow-hidden">
       {/* Header with Agent Selection */}
       <div className="p-3 border-b border-slate-800 bg-slate-950">
         <div className="flex items-center justify-between mb-2">

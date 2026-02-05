@@ -164,7 +164,7 @@ const AIPanelSidebar = ({
               onApplyCode={onApplyCode}
               projectId={projectId}
             />
-          )}}
+          )}
         </div>
       )}
       

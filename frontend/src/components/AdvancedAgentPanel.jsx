@@ -370,14 +370,30 @@ const AdvancedAgentPanel = ({
     // Handle completion
     if (result.action === 'complete' || result.phase === 'complete') {
       setIsExecuting(false);
+      setCurrentPhase('complete');
+      
+      const allFilesCreated = result.files_created || filesCreated || [];
+      
       addMessage('agent', '', 'complete', { 
-        filesCreated: result.files_created || filesCreated 
+        filesCreated: allFilesCreated,
+        projectId: createdProjectId || projectId
       });
-      toast.success('🎉 Project build complete!');
+      
+      toast.success('🎉 Project build complete!', {
+        description: `Created ${allFilesCreated.length} files`
+      });
+      
+      // Clear session storage for fresh start
+      localStorage.removeItem('agent_conversation');
+      localStorage.removeItem('agent_session');
       
       // Call onComplete callback if provided
       if (onComplete) {
-        setTimeout(() => onComplete(), 1000);
+        try {
+          setTimeout(() => onComplete(createdProjectId || projectId), 1000);
+        } catch (e) {
+          console.error('onComplete callback error:', e);
+        }
       }
     }
   };

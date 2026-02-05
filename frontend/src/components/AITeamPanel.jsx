@@ -284,30 +284,61 @@ const AITeamPanel = ({
   };
 
   // Handle create new file with code
-  const handleCreateFile = async () => {
-    if (!generatedCode || !projectId) {
-      toast.error('No code to save or no project selected');
+  const handleCreateFile = async (customFileName = null) => {
+    if (!generatedCode) {
+      toast.error('No code to save');
       return;
     }
+    
+    // If no project selected, try to create one first
+    if (!projectId && onProjectCreate) {
+      const logId = addWorkLog('Creating new project...', 'working');
+      try {
+        const newProject = await onProjectCreate({
+          name: `AI-Generated-${Date.now()}`,
+          language: selectedFileType
+        });
+        
+        if (newProject?.id) {
+          updateWorkLog(logId, 'complete', 'Project created');
+          // Now create file in the new project
+          await createFileInProject(newProject.id, customFileName);
+          return;
+        }
+      } catch (e) {
+        updateWorkLog(logId, 'error', e.message);
+        toast.error('Failed to create project');
+        return;
+      }
+    }
 
+    await createFileInProject(projectId, customFileName);
+  };
+
+  // Helper to create file in a specific project
+  const createFileInProject = async (targetProjectId, customFileName = null) => {
     const fileType = FILE_TYPES.find(f => f.id === selectedFileType);
-    const fileName = `new_file${fileType?.ext || '.js'}`;
+    const fileName = customFileName || newFileName || `generated_code${fileType?.ext || '.js'}`;
     
     setPendingFileAction({ fileName, content: generatedCode });
     
     try {
       const logId = addWorkLog(`Creating file: ${fileName}`, 'working');
       
-      await aiFilesAPI.create(projectId, fileName, generatedCode);
+      await aiFilesAPI.create(targetProjectId, fileName, generatedCode);
       
-      updateWorkLog(logId, 'complete', 'File created successfully');
-      toast.success(`Created ${fileName}`);
+      updateWorkLog(logId, 'complete', `${fileName} created successfully!`);
+      toast.success(`Created ${fileName}`, {
+        description: 'File is now in your project'
+      });
       
       if (onFilesChange) {
         onFilesChange();
       }
       
       setPendingFileAction(null);
+      setShowFileCreator(false);
+      setNewFileName('');
     } catch (error) {
       console.error('File creation error:', error);
       addWorkLog('File creation failed', 'error', error.message);

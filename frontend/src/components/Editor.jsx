@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Mic, MicOff } from 'lucide-react';
 import { toast } from 'sonner';
 import debounce from 'lodash.debounce';
 
@@ -17,6 +17,10 @@ import CommandButton from './CommandButton';
 import OmniUI from './OmniUI';
 import SplitScreenCollab from './SplitScreenCollab';
 import VoiceAssistant from './VoiceAssistant';
+import { Button } from './ui/button';
+
+// Hooks
+import { useVoiceCommands } from '../hooks/useVoiceCommands';
 
 // Services
 import { projectsAPI, filesAPI, executeAPI } from '../services/api';

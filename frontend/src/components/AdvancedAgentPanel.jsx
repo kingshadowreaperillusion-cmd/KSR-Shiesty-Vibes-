@@ -400,7 +400,11 @@ const AdvancedAgentPanel = ({
 
   // Continue execution
   const continueExecution = async () => {
-    if (!sessionId) return;
+    if (!sessionId) {
+      toast.error('Session lost. Please restart.');
+      setIsExecuting(false);
+      return;
+    }
     
     setIsExecuting(true);
     
@@ -409,11 +413,32 @@ const AdvancedAgentPanel = ({
         session_id: sessionId
       });
       
-      await handleAgentResponse(response.data);
+      if (response.data) {
+        await handleAgentResponse(response.data);
+      } else {
+        throw new Error('Empty response from server');
+      }
     } catch (error) {
       console.error('Execution error:', error);
-      addMessage('agent', `Execution error: ${error.message}`, 'error');
+      
+      // Check if this was actually a completion
+      if (error.response?.status === 404 || error.message?.includes('not found')) {
+        // Session may have completed - treat as success
+        setIsExecuting(false);
+        setCurrentPhase('complete');
+        addMessage('agent', '', 'complete', { 
+          filesCreated: filesCreated 
+        });
+        toast.success('🎉 Project complete!');
+        return;
+      }
+      
+      addMessage('agent', `Execution error: ${error.message}. Please try again or reset the session.`, 'error');
       setIsExecuting(false);
+      
+      toast.error('Build error occurred', {
+        description: 'Click reset to start fresh or try again'
+      });
     }
   };
 

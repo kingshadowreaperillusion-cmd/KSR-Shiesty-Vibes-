@@ -463,14 +463,14 @@ const AITeamPanel = ({
       </div>
 
       {/* Code Preview Section (Top) */}
-      <div className="border-b border-slate-800 bg-slate-950">
+      <div className="border-b border-slate-800 bg-slate-950 flex-shrink-0">
         <div className="p-2 flex items-center justify-between border-b border-slate-800">
           <span className="text-xs text-slate-400 flex items-center gap-1">
             <Code className="h-3 w-3" />
             Live Code Preview
           </span>
           {generatedCode && (
-            <div className="flex gap-1">
+            <div className="flex gap-1 flex-wrap">
               <Button
                 size="sm"
                 variant="ghost"

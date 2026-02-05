@@ -36,6 +36,22 @@ const AGENT_ICONS = {
   auto: <Brain className="h-4 w-4" />
 };
 
+// Status icon component (moved outside to avoid re-creation on render)
+const StatusIcon = ({ status }) => {
+  switch (status) {
+    case 'complete':
+      return <CheckCircle2 className="h-3 w-3 text-green-400" />;
+    case 'working':
+      return <Loader2 className="h-3 w-3 text-blue-400 animate-spin" />;
+    case 'error':
+      return <XCircle className="h-3 w-3 text-red-400" />;
+    case 'info':
+      return <Circle className="h-3 w-3 text-yellow-400" />;
+    default:
+      return <Circle className="h-3 w-3 text-slate-400" />;
+  }
+};
+
 const AITeamPanel = ({ 
   onApplyCode, 
   onCreateFile,

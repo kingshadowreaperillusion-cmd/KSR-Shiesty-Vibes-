@@ -790,7 +790,7 @@ const AdvancedAgentPanel = ({
                 Professional Coding Agent
               </h4>
               <p className="text-sm text-slate-400 mb-4 max-w-md mx-auto">
-                I'll ask detailed questions, design the architecture, and build your project 
+                I&apos;ll ask detailed questions, design the architecture, and build your project 
                 like a senior engineer with 20 years of experience.
               </p>
               <div className="flex flex-wrap justify-center gap-2">

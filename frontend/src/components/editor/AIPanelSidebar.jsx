@@ -47,7 +47,7 @@ const AIPanelSidebar = ({
       
       {/* AI Team Panel Content with Phase 5 Features */}
       {!collapsed && (
-        <div className="flex-1 overflow-hidden flex flex-col">
+        <div className="flex-1 min-h-0 overflow-hidden flex flex-col scrollable-y">
           {/* Tab Selector for AI Panel */}
           <div className="flex border-b border-slate-800 bg-slate-950">
             <button

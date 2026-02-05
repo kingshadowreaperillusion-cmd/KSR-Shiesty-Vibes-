@@ -39,6 +39,7 @@ const AGENT_ICONS = {
 const AITeamPanel = ({ 
   onApplyCode, 
   onCreateFile,
+  onProjectCreate,
   currentCode, 
   language, 
   projectId,
@@ -61,6 +62,8 @@ const AITeamPanel = ({
   const [showStats, setShowStats] = useState(false);
   const [userStats, setUserStats] = useState(null);
   const [lastRouting, setLastRouting] = useState(null);
+  const [showFileCreator, setShowFileCreator] = useState(false);
+  const [newFileName, setNewFileName] = useState('');
   
   const chatEndRef = useRef(null);
   const workLogEndRef = useRef(null);

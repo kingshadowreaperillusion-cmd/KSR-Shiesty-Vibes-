@@ -775,7 +775,7 @@ const AdvancedAgentPanel = ({
             <RotateCcw className="h-4 w-4" />
           </Button>
         </div>
-        <PhaseIndicator />
+        <PhaseIndicator currentPhase={currentPhase} />
       </div>
 
       {/* Messages - Scrollable */}

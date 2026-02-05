@@ -67,6 +67,57 @@ const Editor = () => {
   const [aiPanelTab, setAiPanelTab] = useState('agent'); // Default to autonomous agent
   const [selectedAgent, setSelectedAgent] = useState('emperor');
 
+  // Voice command handlers for IDE actions
+  const voiceCommandHandlers = useMemo(() => ({
+    RUN_CODE: () => handleRun(),
+    SAVE_FILE: () => {
+      if (activeFile) {
+        setSaving(true);
+        filesAPI.update(projectId, activeFile.id, { content: code })
+          .then(() => toast.success('File saved!'))
+          .catch(() => toast.error('Save failed'))
+          .finally(() => setSaving(false));
+      }
+    },
+    GO_HOME: () => navigate('/'),
+    OPEN_TERMINAL: () => setShowTerminal(true),
+    CLOSE_TERMINAL: () => setShowTerminal(false),
+    OPEN_PREVIEW: () => setShowPreview(true),
+    OPEN_CHAT: () => { setShowAI(true); setShowAgent(false); },
+    CLOSE_CHAT: () => setShowAI(false),
+    OPEN_AGENT: () => { setShowAgent(true); setShowAI(false); },
+    CLOSE_AI: () => { setShowAI(false); setShowAgent(false); },
+    SHARE: () => handleShare(),
+    START_COLLAB: () => setShowSplitScreen(true),
+    GITHUB_SYNC: () => {
+      // Open GitHub sync dialog
+      toast.info('Open GitHub panel to sync', { description: 'Use the GitHub button in header' });
+    },
+    ZOOM_IN: () => {
+      const editor = document.querySelector('.monaco-editor');
+      if (editor) {
+        const currentSize = parseInt(getComputedStyle(editor).fontSize) || 14;
+        document.documentElement.style.setProperty('--editor-font-size', `${currentSize + 2}px`);
+      }
+    },
+    ZOOM_OUT: () => {
+      const editor = document.querySelector('.monaco-editor');
+      if (editor) {
+        const currentSize = parseInt(getComputedStyle(editor).fontSize) || 14;
+        document.documentElement.style.setProperty('--editor-font-size', `${Math.max(10, currentSize - 2)}px`);
+      }
+    }
+  }), [activeFile, code, projectId, navigate]);
+
+  // Initialize voice commands hook
+  const { 
+    isListening: isVoiceCommandActive, 
+    isSupported: voiceCommandsSupported,
+    toggleListening: toggleVoiceCommands,
+    transcript: voiceTranscript,
+    lastCommand
+  } = useVoiceCommands(voiceCommandHandlers);
+
   // Apply theme changes from voice assistant
   const applyVoiceThemeChanges = useCallback((changes) => {
     setCurrentTheme(prev => ({ ...prev, ...changes }));

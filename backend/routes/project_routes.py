@@ -499,3 +499,84 @@ async def create_from_template(
     project_dict['files'] = files
     
     return project_dict
+
+
+
+# ============= Project Upload from ZIP =============
+
+@router.post("/projects/{project_id}/upload")
+async def upload_project_zip(
+    project_id: str,
+    file: UploadFile = FastAPIFile(...),
+    current_user: dict = Depends(get_current_user)
+):
+    """Upload and extract a zip file into an existing project"""
+    project = await projects_collection.find_one(
+        {"id": project_id, "user_id": current_user['id']}
+    )
+    
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    if not file.filename.endswith('.zip'):
+        raise HTTPException(status_code=400, detail="Only .zip files are supported")
+    
+    try:
+        # Read and extract zip
+        content = await file.read()
+        zip_buffer = io.BytesIO(content)
+        
+        files_created = []
+        with zipfile.ZipFile(zip_buffer, 'r') as zip_ref:
+            for zip_info in zip_ref.infolist():
+                # Skip directories and hidden files
+                if zip_info.is_dir() or zip_info.filename.startswith('__') or '/.git/' in zip_info.filename:
+                    continue
+                
+                # Get the relative filename (remove root folder if present)
+                filename = zip_info.filename
+                parts = filename.split('/')
+                if len(parts) > 1:
+                    # Remove root folder from path
+                    filename = '/'.join(parts[1:]) if parts[0] else filename
+                
+                if not filename or filename.startswith('.'):
+                    continue
+                
+                # Read file content
+                try:
+                    file_content = zip_ref.read(zip_info).decode('utf-8')
+                except UnicodeDecodeError:
+                    # Skip binary files
+                    continue
+                
+                # Limit file size
+                if len(file_content) > 500000:  # 500KB limit per file
+                    continue
+                
+                # Create file in database
+                new_file = File(
+                    project_id=project_id,
+                    name=filename,
+                    content=file_content
+                )
+                await db.files.insert_one(new_file.dict())
+                files_created.append(filename)
+        
+        # Update project timestamp
+        await projects_collection.update_one(
+            {"id": project_id},
+            {"$set": {"updated_at": datetime.utcnow()}}
+        )
+        
+        return {
+            "success": True,
+            "message": f"Uploaded {len(files_created)} files",
+            "files": files_created[:20]  # Return first 20 file names
+        }
+        
+    except zipfile.BadZipFile:
+        raise HTTPException(status_code=400, detail="Invalid zip file")
+    except Exception as e:
+        logger.error(f"Upload error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to process zip file")

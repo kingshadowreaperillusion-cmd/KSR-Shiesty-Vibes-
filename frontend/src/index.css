@@ -114,6 +114,89 @@ code {
     }
 }
 
+
+/* ========== Mobile Scrolling & Touch Support ========== */
+@layer utilities {
+    /* Enable smooth scrolling on touch devices */
+    .scroll-touch {
+        -webkit-overflow-scrolling: touch;
+        overflow-scrolling: touch;
+    }
+    
+    /* Scrollable containers for mobile */
+    .scrollable-x {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+    
+    .scrollable-y {
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+    
+    .scrollable-both {
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+}
+
+/* Make all scroll areas work on mobile */
+[data-radix-scroll-area-viewport],
+.scroll-area,
+[class*="ScrollArea"],
+[class*="overflow-auto"],
+[class*="overflow-y-auto"],
+[class*="overflow-x-auto"] {
+    -webkit-overflow-scrolling: touch !important;
+    scroll-behavior: smooth;
+}
+
+/* Better scrollbar styling for all platforms */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(30, 41, 59, 0.5);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.5);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.8);
+}
+
+/* Make sure panels are scrollable on mobile */
+@media (max-width: 768px) {
+    .flex-1 {
+        min-height: 0;
+    }
+    
+    /* Ensure sidebars scroll */
+    [data-testid="file-sidebar"],
+    [data-testid="ai-panel-sidebar"],
+    [data-testid="advanced-agent-panel"] {
+        overflow: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Fix code editor container */
+    [data-testid="monaco-container"] {
+        min-height: 300px;
+    }
+}
+
+
 /* ========== KSR Shiesty Vibes IDE Custom Styles ========== */
 
 /* Smooth animations for all transitions */

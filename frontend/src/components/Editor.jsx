@@ -259,8 +259,8 @@ const Editor = () => {
         description: projectData.description || ''
       });
       toast.success(`Project "${newProject.name}" created!`, { id: 'create-project' });
-      // Navigate to the new project
-      navigate(`/editor/${newProject.id}`);
+      // DON'T navigate - let agent continue creating files in this project
+      // Store the new project ID so agent can reference it
       return newProject;
     } catch (error) {
       console.error('Failed to create project:', error);

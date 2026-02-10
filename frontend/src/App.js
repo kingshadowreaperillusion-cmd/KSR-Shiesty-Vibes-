@@ -7,6 +7,7 @@ import Login from './components/Login';
 import { Toaster } from 'sonner';
 import { CommandProvider, useCommandHandler } from './components/CommandHandler';
 import CommandBox from './components/CommandBox';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 function AppRoutes({ user, onLogin, onLogout }) {
   const [showCommandBox, setShowCommandBox] = useState(false);
@@ -100,6 +101,7 @@ function App() {
         <AppContent />
       </BrowserRouter>
       <Toaster position="top-right" theme="dark" />
+      <SpeedInsights />
     </div>
   );
 }

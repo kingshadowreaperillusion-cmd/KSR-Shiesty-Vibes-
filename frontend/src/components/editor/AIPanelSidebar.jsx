@@ -47,12 +47,15 @@ const AIPanelSidebar = ({
       
       {/* AI Team Panel Content with Phase 5 Features */}
       {!collapsed && (
-        <div className="flex-1 min-h-0 overflow-hidden flex flex-col scrollable-y">
+        <div 
+          className="flex-1 min-h-0 overflow-auto flex flex-col"
+          style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}
+        >
           {/* Tab Selector for AI Panel */}
-          <div className="flex border-b border-slate-800 bg-slate-950">
+          <div className="flex border-b border-slate-800 bg-slate-950 flex-shrink-0 overflow-x-auto">
             <button
               onClick={() => onTabChange('agent')}
-              className={`flex-1 px-2 py-2 text-xs font-medium flex items-center justify-center gap-1 transition-colors ${
+              className={`flex-1 px-2 py-2 text-xs font-medium flex items-center justify-center gap-1 transition-colors whitespace-nowrap ${
                 activeTab === 'agent' 
                   ? 'text-pink-400 border-b-2 border-pink-400 bg-slate-900/50' 
                   : 'text-slate-400 hover:text-slate-300'
@@ -65,7 +68,7 @@ const AIPanelSidebar = ({
             </button>
             <button
               onClick={() => onTabChange('simple')}
-              className={`flex-1 px-2 py-2 text-xs font-medium flex items-center justify-center gap-1 transition-colors ${
+              className={`flex-1 px-2 py-2 text-xs font-medium flex items-center justify-center gap-1 transition-colors whitespace-nowrap ${
                 activeTab === 'simple' 
                   ? 'text-purple-400 border-b-2 border-purple-400 bg-slate-900/50' 
                   : 'text-slate-400 hover:text-slate-300'

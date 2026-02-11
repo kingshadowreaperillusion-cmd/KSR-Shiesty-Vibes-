@@ -394,7 +394,7 @@ const Editor = () => {
         />
 
         {/* Editor and Output */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 flex flex-col overflow-hidden min-w-0">
           {/* Code Editor Area */}
           <CodeEditorPane
             activeFile={activeFile}

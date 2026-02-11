@@ -125,7 +125,7 @@ code {
     
     /* Scrollable containers for mobile */
     .scrollable-x {
-        overflow-x: auto;
+        overflow-x: auto !important;
         overflow-y: hidden;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: thin;
@@ -133,16 +133,24 @@ code {
     
     .scrollable-y {
         overflow-x: hidden;
-        overflow-y: auto;
+        overflow-y: auto !important;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: thin;
     }
     
-    .scrollable-both {
-        overflow: auto;
+    .scrollable-both, .scrollable-xy {
+        overflow: auto !important;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: thin;
     }
+}
+
+/* ========== GLOBAL X & Y AXIS SCROLLING ========== */
+
+/* Enable both axis scrolling on all major containers */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.5) transparent;
 }
 
 /* Make all scroll areas work on mobile */
@@ -158,42 +166,224 @@ code {
 
 /* Better scrollbar styling for all platforms */
 ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
 }
 
 ::-webkit-scrollbar-track {
     background: rgba(30, 41, 59, 0.5);
-    border-radius: 3px;
+    border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(100, 116, 139, 0.5);
-    border-radius: 3px;
+    background: rgba(100, 116, 139, 0.6);
+    border-radius: 4px;
+    border: 2px solid transparent;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(100, 116, 139, 0.8);
+    background: rgba(139, 92, 246, 0.8);
 }
 
-/* Make sure panels are scrollable on mobile */
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* ========== PANEL-SPECIFIC SCROLLING ========== */
+
+/* File Sidebar - Both axes */
+[data-testid="file-sidebar"],
+.file-sidebar,
+.file-tree {
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+/* AI Panel Sidebar - Both axes */
+[data-testid="ai-panel-sidebar"],
+.ai-panel,
+.ai-sidebar {
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+/* Agent Panel - Both axes */
+[data-testid="advanced-agent-panel"],
+.agent-panel {
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+/* Code Editor Container */
+[data-testid="monaco-container"],
+.monaco-editor-container,
+.editor-container {
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Console/Terminal - Both axes for long output */
+.console-panel,
+.terminal-panel,
+[data-testid="console-output"] {
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* Chat/Message containers */
+.chat-messages,
+.message-list,
+[data-testid="chat-container"] {
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Code preview blocks - horizontal scroll for long lines */
+pre, code {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+}
+
+/* Tables - horizontal scroll */
+.table-container,
+table {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Dashboard/Hub cards container */
+.dashboard-grid,
+.app-hub-grid,
+.project-grid {
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Modal content - both axes */
+[role="dialog"] > div,
+.modal-content,
+.dialog-content {
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch;
+    max-height: 90vh;
+}
+
+/* ========== RESPONSIVE SCROLLING ========== */
+
+/* Mobile-specific overrides */
 @media (max-width: 768px) {
-    .flex-1 {
+    /* Ensure flex containers don't break scrolling */
+    .flex-1, .flex-grow {
         min-height: 0;
+        min-width: 0;
     }
     
-    /* Ensure sidebars scroll */
+    /* Force all main containers to scroll */
+    main, aside, section, article, nav {
+        overflow: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Sidebars */
     [data-testid="file-sidebar"],
     [data-testid="ai-panel-sidebar"],
     [data-testid="advanced-agent-panel"] {
         overflow: auto !important;
         -webkit-overflow-scrolling: touch;
+        max-height: 100vh;
+        overscroll-behavior: contain;
     }
     
-    /* Fix code editor container */
+    /* Editor area */
     [data-testid="monaco-container"] {
-        min-height: 300px;
+        min-height: 250px;
+        overflow: auto !important;
     }
+    
+    /* Buttons and controls should not be cut off */
+    .button-group, .controls, .toolbar {
+        overflow-x: auto !important;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Form inputs in scrollable containers */
+    input, textarea, select {
+        max-width: 100%;
+    }
+}
+
+/* Tablet */
+@media (min-width: 769px) and (max-width: 1024px) {
+    [data-testid="file-sidebar"],
+    [data-testid="ai-panel-sidebar"] {
+        overflow: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* ========== TOUCH-FRIENDLY ENHANCEMENTS ========== */
+
+/* Larger touch targets on mobile */
+@media (pointer: coarse) {
+    button, a, [role="button"] {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    /* Scrollbar visibility on touch */
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: rgba(139, 92, 246, 0.6);
+    }
+}
+
+/* Prevent scroll chaining/bouncing */
+.scroll-container,
+.panel,
+.sidebar {
+    overscroll-behavior: contain;
+}
+
+/* Smooth momentum scrolling */
+.smooth-scroll {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ========== HORIZONTAL SCROLL INDICATORS ========== */
+
+/* Visual indicator for horizontal scroll */
+.has-horizontal-scroll {
+    position: relative;
+}
+
+.has-horizontal-scroll::after {
+    content: '→';
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(139, 92, 246, 0.5);
+    font-size: 20px;
+    pointer-events: none;
+    animation: scroll-hint 2s ease-in-out infinite;
+}
+
+@keyframes scroll-hint {
+    0%, 100% { opacity: 0.3; transform: translateY(-50%) translateX(0); }
+    50% { opacity: 0.8; transform: translateY(-50%) translateX(5px); }
 }
 
 

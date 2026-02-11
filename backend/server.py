@@ -181,6 +181,23 @@ async def get_omniui_wizard():
     return omniui.get_first_time_setup_prompts()
 
 
+# ============= Security Dashboard (Admin Only) =============
+
+@api_router.get("/admin/security-status")
+async def get_admin_security_status(current_user: dict = Depends(get_current_user)):
+    """Get security status dashboard (admin only)"""
+    if not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    status = get_security_status()
+    status["security_service"] = {
+        "banned_ips": len(security_service.banned_ips) if security_service else 0,
+        "active": security_service is not None
+    }
+    
+    return {"success": True, "security": status}
+
+
 # ============= Core Endpoints =============
 
 @api_router.post("/execute", response_model=ExecutionResult)

@@ -394,8 +394,8 @@ async def security_middleware(request: Request, call_next):
     path = request.url.path
     method = request.method
     
-    # Skip health checks
-    if path in ["/api/health", "/health", "/"]:
+    # Skip health checks and security health endpoint
+    if path in ["/api/health", "/health", "/", "/api/security/health"]:
         return await call_next(request)
     
     # 1. Request fingerprinting

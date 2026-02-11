@@ -35,16 +35,20 @@ const ConsolePanel = ({
         )}
       </button>
       
-      {/* Console Content */}
+      {/* Console Content - X & Y Scrollable */}
       {!collapsed && (
-        <div className="flex-1 overflow-auto p-4 font-mono text-sm" data-testid="console-output">
+        <div 
+          className="flex-1 overflow-auto p-4 font-mono text-sm min-h-0" 
+          data-testid="console-output"
+          style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}
+        >
           {isRunning ? (
             <div className="flex items-center gap-2 text-blue-400">
               <Loader2 className="h-4 w-4 animate-spin" />
               <span>Executing code...</span>
             </div>
           ) : output ? (
-            <pre className="text-green-400 whitespace-pre-wrap">{output}</pre>
+            <pre className="text-green-400 whitespace-pre-wrap overflow-x-auto">{output}</pre>
           ) : (
             <div className="text-slate-500 flex items-center gap-2">
               <TerminalIcon className="h-4 w-4" />

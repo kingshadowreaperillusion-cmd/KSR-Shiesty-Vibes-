@@ -1,90 +1,98 @@
 # KSR Shiesty Vibes IDE - Product Requirements Document
 
 ## Overview
-A feature-rich, web-based IDE with AI assistants, real-time collaboration, and marketplace.
+A feature-rich, web-based IDE with AI assistants, real-time collaboration, and **marketplace with commission model**.
 
 ## App Flow
 ```
-Login (with Reaper logo) → App Hub → Build with AI / My Projects → Editor
+Login → App Hub → Build with AI / My Projects → Editor → Submit App → Admin Review → Listed
 ```
 
 ---
 
 ## ✅ COMPLETED FEATURES
 
-### Core IDE
-- Monaco Editor with syntax highlighting (20+ languages)
-- File Tree with CRUD operations
-- Live Preview for web projects
-- Terminal/Console with code execution
-- Project Templates
+### Marketplace & Business Model (NEW - Feb 2026)
+**Pricing Structure:**
+- **Basic ($5.42/mo)**: Use KSR Shiesty Vibes IDE (includes 8.5% FL tax)
+- **Seller ($7.59/mo)**: IDE access + list apps on marketplace
+- **Commission**: 10% on all app sales to platform owner
+- **App Pricing**: $1-$30/month range
 
-### Pro Agent (Advanced Autonomous Builder) - FIXED Feb 2026
-- Multi-phase workflow: Discovery → Clarification → Architecture → Planning → Execution → Complete
-- **Creates actual projects and files** with generated code
-- Voice input support
-- Session persistence
-- **Key Fix**: Removed navigation during project creation that was breaking the workflow
+**User Rights:**
+- Full ownership of their apps
+- Can download locally anytime
+- Can use own GitHub repos
+- Can pull project at any time (even during review)
+- $5 basic + $2 listing fees are non-refundable
 
-### AI Team (Dooski, Drew, King, Emperor)
-- Code generation with "Save as File" button
-- Smart routing between agents
-- File type detection
+**App Submission Workflow:**
+1. User completes app in IDE
+2. Automated security scan (antivirus, malware, malicious code patterns)
+3. Email notification to admin via Resend
+4. Admin reviews with full access
+5. Admin approves/rejects (reasons: inappropriate, exploitation, poor quality)
+6. Upon approval, app listed at approved price
 
-### Project Management
-- Project deletion with confirmation
-- ZIP upload from device
-- GitHub import
+**Admin Features:**
+- `kingshadowreaper` has admin access to ALL apps
+- View pending submissions queue
+- Approve/reject with notes
+- Commission tracking dashboard
+- Right to decline any app
 
-### Live Collaboration (WebSocket)
-- Host/Join with 6-character code
-- 4 Layout modes (Single, Split, Quad, Focus)
-- Real-time code sync
+### API Endpoints (Marketplace)
+- `GET /api/hub/subscription` - Get pricing & subscription status
+- `POST /api/hub/subscription/upgrade` - Upgrade tier
+- `POST /api/hub/submit-app` - Submit app for review
+- `POST /api/hub/scan-project` - Run security scan
+- `GET /api/hub/submissions/pending` - Admin: pending apps
+- `POST /api/hub/submissions/{id}/approve` - Admin: approve
+- `POST /api/hub/submissions/{id}/reject` - Admin: reject
+- `GET /api/hub/admin/commissions` - Admin: commission summary
+- `GET /api/hub/seller/earnings` - Seller: earnings
 
-### Mobile Support
-- Touch-friendly scrolling on all panels
-- -webkit-overflow-scrolling: touch enabled
-
-### Payments
-- Stripe (Live keys configured)
-- PayPal (Live keys configured)
-- Coinbase Commerce (User API key issue - 401 errors)
+### Security Scanner
+Detects:
+- `eval()`, `exec()`, `subprocess` calls
+- Shell command injection
+- Cookie/storage theft
+- Iframe injection
+- Known malware signatures (keylogger, cryptominer, etc.)
 
 ---
 
-## DEPLOYMENT STATUS
+### Core IDE
+- Monaco Editor (20+ languages)
+- File Tree, Live Preview, Terminal
+- Project Templates
 
-### Health Check Results (Feb 2026)
-- ✅ Backend: RUNNING (healthy)
-- ✅ Frontend: RUNNING
-- ✅ MongoDB: RUNNING
-- ✅ Authentication: Working
-- ✅ Environment variables: Properly configured
-- ✅ No hardcoded secrets
+### Pro Agent (FIXED)
+- Multi-phase workflow: Discovery → Clarification → Architecture → Planning → Execution
+- **Creates actual projects and files** with generated code
+- Voice input support
 
-### Known Issues
-- Coinbase: 401 error (user needs valid API key)
-- Code-server: STOPPED (not needed for deployment)
+### Live Collaboration
+- WebSocket-based real-time sync
+- 4-player N64-style split screen
+
+### Payments
+- Stripe (configured)
+- PayPal (configured)
+- Coinbase Commerce (user API key issue)
 
 ---
 
 ## Test Credentials
-- **User**: kingshadowreaper / KSR2024!
+- **Admin**: kingshadowreaper / KSR2024!
 - **GitHub**: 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
 
----
-
-## Tech Stack
-- **Frontend**: React, Monaco Editor, TailwindCSS, Shadcn/UI
-- **Backend**: FastAPI, Motor (async MongoDB)
-- **Database**: MongoDB
-- **AI**: GPT-4o via Emergent LLM Key
-- **Real-time**: WebSocket
-- **Payments**: Stripe, PayPal
-
----
-
 ## Key Files
-- `/app/frontend/src/components/Editor.jsx` - Main editor with agent callbacks
-- `/app/frontend/src/components/AdvancedAgentPanel.jsx` - Pro Agent UI
-- `/app/backend/advanced_autonomous_agent.py` - Agent workflow logic
+- `/app/backend/app_submission_service.py` - Submission & commission logic
+- `/app/backend/routes/app_hub_routes.py` - Marketplace API routes
+- `/app/backend/auth.py` - JWT with admin flag
+
+## Next Steps
+- Frontend UI for subscription upgrade flow
+- Frontend UI for admin approval queue
+- Seller earnings dashboard

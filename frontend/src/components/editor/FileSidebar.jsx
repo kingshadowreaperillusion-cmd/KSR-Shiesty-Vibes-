@@ -13,13 +13,14 @@ const FileSidebar = ({
 }) => {
   return (
     <div 
-      className={`${collapsed ? 'w-12' : 'w-64'} bg-slate-900 border-r border-slate-800 flex flex-col transition-all duration-300 flex-shrink-0`}
+      className={`${collapsed ? 'w-12' : 'w-64'} bg-slate-900 border-r border-slate-800 flex flex-col transition-all duration-300 flex-shrink-0 min-h-0`}
       data-testid="file-sidebar"
+      style={{ WebkitOverflowScrolling: 'touch' }}
     >
       {/* Collapse Toggle */}
       <button
         onClick={onToggleCollapse}
-        className="h-10 flex items-center justify-center border-b border-slate-800 hover:bg-slate-800 transition-colors gap-2"
+        className="h-10 flex items-center justify-center border-b border-slate-800 hover:bg-slate-800 transition-colors gap-2 flex-shrink-0"
         title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         data-testid="sidebar-toggle"
       >
@@ -34,8 +35,11 @@ const FileSidebar = ({
         )}
       </button>
       
-      {/* File Tree Content */}
-      <div className={`flex-1 overflow-x-auto overflow-y-auto ${collapsed ? 'hidden' : ''}`}>
+      {/* File Tree Content - X & Y Scrollable */}
+      <div 
+        className={`flex-1 overflow-auto min-h-0 ${collapsed ? 'hidden' : ''}`}
+        style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}
+      >
         <FileTree
           files={files}
           activeFile={activeFile}
@@ -47,7 +51,10 @@ const FileSidebar = ({
       
       {/* Collapsed Icons */}
       {collapsed && (
-        <div className="flex-1 flex flex-col items-center py-2 space-y-2 overflow-y-auto">
+        <div 
+          className="flex-1 flex flex-col items-center py-2 space-y-2 overflow-y-auto min-h-0"
+          style={{ WebkitOverflowScrolling: 'touch' }}
+        >
           {files.slice(0, 10).map((file, i) => (
             <button
               key={file.id || i}

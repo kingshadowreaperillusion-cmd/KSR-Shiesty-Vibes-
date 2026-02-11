@@ -75,4 +75,9 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
             detail="Could not validate credentials",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    return {"id": user_id, "username": payload.get("username")}
+    return {
+        "id": user_id, 
+        "username": payload.get("username"),
+        "is_admin": payload.get("is_admin", False),
+        "role": payload.get("role", "user")
+    }

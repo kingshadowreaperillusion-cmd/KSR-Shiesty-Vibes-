@@ -190,8 +190,15 @@ async def get_admin_security_status(current_user: dict = Depends(get_current_use
         raise HTTPException(status_code=403, detail="Admin access required")
     
     status = get_security_status()
+    
+    # Get banned IPs count from database
+    try:
+        banned_count = await db.banned_ips.count_documents({"active": True})
+    except:
+        banned_count = 0
+    
     status["security_service"] = {
-        "banned_ips": len(security_service.banned_ips) if security_service else 0,
+        "banned_ips": banned_count,
         "active": security_service is not None
     }
     

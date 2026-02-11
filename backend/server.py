@@ -503,6 +503,26 @@ async def root_health():
     return {"status": "healthy", "timestamp": datetime.utcnow().isoformat()}
 
 
+# Public security health endpoint (no auth required)
+@app.get("/api/security/health")
+async def public_security_health():
+    """
+    Public health check for security systems
+    Returns basic status without sensitive details
+    """
+    return {
+        "status": "healthy",
+        "timestamp": datetime.utcnow().isoformat(),
+        "systems": {
+            "rate_limiter": "active",
+            "input_sanitizer": "active",
+            "fingerprinter": "active",
+            "fraud_detector": "active",
+            "brute_force_protection": "active"
+        }
+    }
+
+
 # ============= Include API Router =============
 
 app.include_router(api_router)

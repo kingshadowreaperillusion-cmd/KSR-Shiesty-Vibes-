@@ -1,6 +1,6 @@
 """
 KSR Shiesty Vibes IDE - Main Server
-Refactored modular architecture
+Refactored modular architecture with security hardening
 """
 
 from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request
@@ -20,6 +20,7 @@ load_dotenv(ROOT_DIR / '.env')
 # Import services
 from security_service import security_service
 from security_middleware import SecurityMiddleware
+from security_hardening import security_middleware as hardening_middleware, get_security_status
 from chat_service import ChatService, file_scanner
 from advanced_auth import AdvancedAuthService
 from code_execution import code_executor

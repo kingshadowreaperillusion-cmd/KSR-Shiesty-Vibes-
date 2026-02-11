@@ -162,9 +162,14 @@ async def login(credentials: UserLogin, request: Request):
     if security_service:
         await security_service.record_login_attempt(True, credentials.username, client_ip)
     
-    # Create access token
+    # Create access token with admin status
     access_token = create_access_token(
-        data={"sub": user['id'], "username": user['username']}
+        data={
+            "sub": user['id'], 
+            "username": user['username'],
+            "is_admin": user.get('is_admin', False),
+            "role": user.get('role', 'user')
+        }
     )
     
     user_response = UserResponse(

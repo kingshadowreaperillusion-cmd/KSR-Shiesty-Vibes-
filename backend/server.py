@@ -35,7 +35,7 @@ from routes.ai_routes import router as ai_router
 from routes.security_routes import router as security_router, init_security_routes
 from routes.chat_routes import router as chat_router, init_chat_routes
 from routes.github_routes import router as github_router
-from routes.app_hub_routes import router as app_hub_router, init_app_hub_routes
+from routes.app_hub_routes import router as app_hub_router, init_app_hub_routes, init_submission_service
 from routes.memory_routes import router as memory_router
 from routes.collab_routes import router as collab_router
 

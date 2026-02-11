@@ -8,6 +8,15 @@ import logging
 from fastapi import APIRouter, HTTPException, Depends, Request, status
 from typing import Optional, Dict, Any
 from datetime import datetime, timezone
+import resend
+from app_submission_service import (
+    AppSubmissionService, 
+    SecurityScanner, 
+    calculate_monthly_charge,
+    BASIC_SUBSCRIPTION,
+    LISTING_FEE,
+    FL_SALES_TAX
+)
 from dotenv import load_dotenv
 
 load_dotenv()

@@ -73,6 +73,7 @@ init_project_routes(projects_collection, db)
 init_security_routes(security_service, file_scanner)
 init_chat_routes(chat_service, file_scanner, security_service)
 init_app_hub_routes(db)
+init_submission_service(db)  # Initialize app submission/marketplace service
 
 # Initialize Project Memory Service
 init_project_memory(db)

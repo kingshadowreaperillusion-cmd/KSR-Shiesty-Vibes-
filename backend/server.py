@@ -38,6 +38,7 @@ from routes.github_routes import router as github_router
 from routes.app_hub_routes import router as app_hub_router, init_app_hub_routes, init_submission_service
 from routes.memory_routes import router as memory_router
 from routes.collab_routes import router as collab_router
+from routes.auth_routes import init_enhanced_auth
 
 # Import models for code execution
 from models import CodeExecute, ExecutionResult

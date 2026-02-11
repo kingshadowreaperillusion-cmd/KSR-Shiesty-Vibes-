@@ -1,98 +1,98 @@
 # KSR Shiesty Vibes IDE - Product Requirements Document
 
 ## Overview
-A feature-rich, web-based IDE with AI assistants, real-time collaboration, and **marketplace with commission model**.
+A feature-rich, web-based IDE with AI assistants, marketplace, and inclusive authentication. **"Make Coding a Sport"** 🏆
 
 ## App Flow
 ```
-Login → App Hub → Build with AI / My Projects → Editor → Submit App → Admin Review → Listed
+Login/OAuth → App Hub → Build with AI / My Projects → Editor → Submit App → Admin Review → Listed
 ```
 
 ---
 
 ## ✅ COMPLETED FEATURES
 
-### Marketplace & Business Model (NEW - Feb 2026)
-**Pricing Structure:**
-- **Basic ($5.42/mo)**: Use KSR Shiesty Vibes IDE (includes 8.5% FL tax)
-- **Seller ($7.59/mo)**: IDE access + list apps on marketplace
-- **Commission**: 10% on all app sales to platform owner
-- **App Pricing**: $1-$30/month range
+### Enhanced Authentication (NEW - Feb 2026)
 
-**User Rights:**
-- Full ownership of their apps
-- Can download locally anytime
-- Can use own GitHub repos
-- Can pull project at any time (even during review)
-- $5 basic + $2 listing fees are non-refundable
+**Email Features (via Resend):**
+- ✅ Email verification on signup
+- ✅ Forgot password with reset link
+- ✅ Grace period warning emails
 
-**App Submission Workflow:**
-1. User completes app in IDE
-2. Automated security scan (antivirus, malware, malicious code patterns)
-3. Email notification to admin via Resend
-4. Admin reviews with full access
-5. Admin approves/rejects (reasons: inappropriate, exploitation, poor quality)
-6. Upon approval, app listed at approved price
+**PIN Quick Login:**
+- ✅ 6-digit PIN for fast access
+- ✅ Monthly expiry (30 days)
+- ✅ Auto-reset on password change
 
-**Admin Features:**
-- `kingshadowreaper` has admin access to ALL apps
-- View pending submissions queue
-- Approve/reject with notes
-- Commission tracking dashboard
-- Right to decline any app
+**OAuth Providers (Inclusive - No OS Wars!):**
+- Google (universal)
+- Apple (iOS/Mac)
+- GitHub (devs)
+- GitLab (open source)
+- Bitbucket (Atlassian)
+- Discord (community)
+- Replit (fellow builders)
+- Microsoft (enterprise - optional)
 
-### API Endpoints (Marketplace)
-- `GET /api/hub/subscription` - Get pricing & subscription status
-- `POST /api/hub/subscription/upgrade` - Upgrade tier
-- `POST /api/hub/submit-app` - Submit app for review
-- `POST /api/hub/scan-project` - Run security scan
-- `GET /api/hub/submissions/pending` - Admin: pending apps
-- `POST /api/hub/submissions/{id}/approve` - Admin: approve
-- `POST /api/hub/submissions/{id}/reject` - Admin: reject
-- `GET /api/hub/admin/commissions` - Admin: commission summary
-- `GET /api/hub/seller/earnings` - Seller: earnings
+**Subscription Grace Period:**
+- 32 days inactive → 2 day notice
+- 3rd day → 24hr final warning
+- If no action → Apps delisted (NOT deleted)
+- User keeps: local download, email export, GitHub push
+- Renew: $5 to build, $7 to list again
 
-### Security Scanner
-Detects:
-- `eval()`, `exec()`, `subprocess` calls
-- Shell command injection
-- Cookie/storage theft
-- Iframe injection
-- Known malware signatures (keylogger, cryptominer, etc.)
+### API Endpoints (Auth)
+- `POST /api/auth/verify-email/send` - Send verification
+- `POST /api/auth/verify-email/confirm` - Confirm token
+- `POST /api/auth/forgot-password` - Request reset
+- `POST /api/auth/reset-password` - Reset with token
+- `POST /api/auth/pin/set` - Set 6-digit PIN
+- `POST /api/auth/pin/verify` - Login with PIN
+- `GET /api/auth/pin/status` - PIN expiry info
+- `GET /api/auth/oauth/providers` - List providers
+- `GET /api/auth/oauth/connections` - User's linked accounts
+
+---
+
+### Marketplace & Business Model
+**Pricing (with 8.5% FL tax):**
+- Basic: $5.42/mo (IDE access)
+- Seller: $7.59/mo (IDE + list apps, 10% commission)
+- App prices: $1-$30/month
+
+**Admin:** Only `kingshadowreaper` is platform admin
+**Users:** Get admin privileges for THEIR OWN apps only (seller tier)
 
 ---
 
 ### Core IDE
 - Monaco Editor (20+ languages)
 - File Tree, Live Preview, Terminal
-- Project Templates
-
-### Pro Agent (FIXED)
-- Multi-phase workflow: Discovery → Clarification → Architecture → Planning → Execution
-- **Creates actual projects and files** with generated code
-- Voice input support
-
-### Live Collaboration
-- WebSocket-based real-time sync
-- 4-player N64-style split screen
-
-### Payments
-- Stripe (configured)
-- PayPal (configured)
-- Coinbase Commerce (user API key issue)
+- Pro Agent (creates actual projects/files)
+- Live Collaboration (4-player N64 split screen)
 
 ---
 
 ## Test Credentials
 - **Admin**: kingshadowreaper / KSR2024!
-- **GitHub**: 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
+- **PIN**: 123456 (set for admin account)
 
 ## Key Files
-- `/app/backend/app_submission_service.py` - Submission & commission logic
-- `/app/backend/routes/app_hub_routes.py` - Marketplace API routes
-- `/app/backend/auth.py` - JWT with admin flag
+- `/app/backend/enhanced_auth_service.py` - Email, PIN, OAuth, grace period
+- `/app/backend/app_submission_service.py` - Marketplace logic
+- `/app/backend/routes/auth_routes.py` - Auth endpoints
+
+## Pending Setup (User Action Required)
+1. **Resend Domain**: Verify `shadowcitadel.black` at https://resend.com/domains
+2. **OAuth Keys**: Add to `.env`:
+   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+   - `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`
+   - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`
+   - `GITLAB_CLIENT_ID`, `GITLAB_CLIENT_SECRET`
+   - `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`
 
 ## Next Steps
-- Frontend UI for subscription upgrade flow
-- Frontend UI for admin approval queue
-- Seller earnings dashboard
+1. Verify Resend domain for email functionality
+2. Set up OAuth app credentials for chosen providers
+3. Build frontend UI for PIN/OAuth login
+4. Implement WebAuthn/Passkey after domain deployment

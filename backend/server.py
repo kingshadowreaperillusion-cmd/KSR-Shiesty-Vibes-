@@ -205,6 +205,200 @@ async def get_admin_security_status(current_user: dict = Depends(get_current_use
     return {"success": True, "security": status}
 
 
+@api_router.get("/security/health")
+async def security_health_check():
+    """
+    Public health check for security systems
+    Returns basic status without sensitive details
+    """
+    from security_hardening import rate_limiter, fingerprinter, fraud_detector
+    
+    return {
+        "status": "healthy",
+        "timestamp": datetime.utcnow().isoformat(),
+        "systems": {
+            "rate_limiter": "active",
+            "input_sanitizer": "active",
+            "fingerprinter": "active",
+            "fraud_detector": "active",
+            "brute_force_protection": "active" if security_service else "inactive"
+        }
+    }
+
+
+@api_router.get("/admin/dashboard-tools")
+async def get_dashboard_tools(current_user: dict = Depends(get_current_user)):
+    """
+    Admin dashboard tools - comprehensive security and system overview
+    """
+    if not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    from security_hardening import rate_limiter, fingerprinter, fraud_detector
+    
+    # Get counts from database
+    try:
+        user_count = await db.users.count_documents({})
+        project_count = await db.projects.count_documents({})
+        banned_ip_count = await db.banned_ips.count_documents({"active": True})
+        pending_submissions = await db.app_submissions.count_documents({"status": "pending_approval"})
+        active_subscriptions = await db.user_subscriptions.count_documents({"active": True})
+        total_transactions = await db.marketplace_transactions.count_documents({})
+    except Exception as e:
+        logger.error(f"Dashboard query error: {e}")
+        user_count = project_count = banned_ip_count = pending_submissions = active_subscriptions = total_transactions = 0
+    
+    return {
+        "success": True,
+        "timestamp": datetime.utcnow().isoformat(),
+        "platform_stats": {
+            "total_users": user_count,
+            "total_projects": project_count,
+            "active_subscriptions": active_subscriptions,
+            "total_transactions": total_transactions
+        },
+        "security_overview": {
+            "blocked_ips": len(rate_limiter.blocked_ips),
+            "rate_limit_violations": sum(rate_limiter.violation_counts.values()),
+            "suspicious_ips_detected": len(fingerprinter.suspicious_ips),
+            "banned_ips_in_db": banned_ip_count,
+            "fraud_tracked_users": len(fraud_detector.failed_payments)
+        },
+        "pending_actions": {
+            "app_submissions_pending": pending_submissions
+        },
+        "rate_limits": {
+            "auth": "10/min",
+            "payment": "20/min",
+            "ai_agent": "30/min",
+            "api_write": "60/min",
+            "api_read": "200/min",
+            "upload": "10/min"
+        },
+        "tools": [
+            {"name": "View Pending Submissions", "endpoint": "/api/hub/submissions/pending", "method": "GET"},
+            {"name": "Approve Submission", "endpoint": "/api/hub/submissions/{id}/approve", "method": "POST"},
+            {"name": "Reject Submission", "endpoint": "/api/hub/submissions/{id}/reject", "method": "POST"},
+            {"name": "View Commission Summary", "endpoint": "/api/hub/admin/commissions", "method": "GET"},
+            {"name": "Ban IP", "endpoint": "/api/security/ban-ip", "method": "POST"},
+            {"name": "Unban IP", "endpoint": "/api/security/unban-ip", "method": "POST"},
+            {"name": "View Banned IPs", "endpoint": "/api/security/banned-ips", "method": "GET"}
+        ]
+    }
+
+
+@api_router.post("/admin/security/ban-ip")
+async def admin_ban_ip(data: dict, current_user: dict = Depends(get_current_user)):
+    """Manually ban an IP address"""
+    if not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    ip = data.get("ip")
+    reason = data.get("reason", "Manual admin ban")
+    duration_hours = data.get("duration_hours", 24)
+    
+    if not ip:
+        raise HTTPException(status_code=400, detail="IP address required")
+    
+    from datetime import timedelta
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=duration_hours)
+    
+    await db.banned_ips.update_one(
+        {"ip": ip},
+        {"$set": {
+            "ip": ip,
+            "reason": reason,
+            "banned_by": current_user["username"],
+            "banned_at": datetime.now(timezone.utc).isoformat(),
+            "expires_at": expires_at.isoformat(),
+            "active": True
+        }},
+        upsert=True
+    )
+    
+    logger.warning(f"Admin {current_user['username']} banned IP {ip}: {reason}")
+    
+    return {"success": True, "message": f"IP {ip} banned for {duration_hours} hours"}
+
+
+@api_router.post("/admin/security/unban-ip")
+async def admin_unban_ip(data: dict, current_user: dict = Depends(get_current_user)):
+    """Manually unban an IP address"""
+    if not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    ip = data.get("ip")
+    
+    if not ip:
+        raise HTTPException(status_code=400, detail="IP address required")
+    
+    result = await db.banned_ips.update_one(
+        {"ip": ip},
+        {"$set": {"active": False, "unbanned_by": current_user["username"]}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="IP not found in ban list")
+    
+    logger.info(f"Admin {current_user['username']} unbanned IP {ip}")
+    
+    return {"success": True, "message": f"IP {ip} unbanned"}
+
+
+@api_router.get("/admin/security/banned-ips")
+async def get_banned_ips(current_user: dict = Depends(get_current_user)):
+    """Get list of banned IPs"""
+    if not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    cursor = db.banned_ips.find({"active": True}, {"_id": 0}).limit(100)
+    banned = await cursor.to_list(length=100)
+    
+    return {"success": True, "banned_ips": banned, "count": len(banned)}
+
+
+@api_router.get("/admin/security/recent-threats")
+async def get_recent_threats(current_user: dict = Depends(get_current_user)):
+    """Get recent security threats and blocked attempts"""
+    if not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    from security_hardening import rate_limiter, fingerprinter
+    
+    # Get recent violations
+    violations = [
+        {"ip": ip, "count": count, "type": "rate_limit"}
+        for ip, count in rate_limiter.violation_counts.items()
+        if count > 0
+    ]
+    
+    # Get suspicious IPs
+    suspicious = [
+        {"ip": ip, "type": "suspicious_fingerprint"}
+        for ip in list(fingerprinter.suspicious_ips)[:20]
+    ]
+    
+    # Get blocked IPs
+    blocked = [
+        {"ip": ip, "blocked_until": datetime.fromtimestamp(until).isoformat(), "type": "rate_blocked"}
+        for ip, until in rate_limiter.blocked_ips.items()
+    ]
+    
+    return {
+        "success": True,
+        "threats": {
+            "rate_limit_violations": violations[:20],
+            "suspicious_fingerprints": suspicious,
+            "currently_blocked": blocked
+        },
+        "summary": {
+            "total_violations": len(violations),
+            "suspicious_ips": len(fingerprinter.suspicious_ips),
+            "blocked_ips": len(rate_limiter.blocked_ips)
+        }
+    }
+
+
 # ============= Core Endpoints =============
 
 @api_router.post("/execute", response_model=ExecutionResult)

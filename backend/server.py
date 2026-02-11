@@ -100,6 +100,11 @@ api_router = APIRouter(prefix="/api")
 # Add Security Middleware
 app.add_middleware(SecurityMiddleware)
 
+# Add advanced security middleware (rate limiting, fingerprinting, etc.)
+@app.middleware("http")
+async def apply_security_hardening(request: Request, call_next):
+    return await hardening_middleware(request, call_next)
+
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,

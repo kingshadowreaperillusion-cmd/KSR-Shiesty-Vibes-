@@ -24,7 +24,7 @@ class SecurityMiddleware(BaseHTTPMiddleware):
     """
     
     # Endpoints to skip security completely (health checks only)
-    SKIP_ENDPOINTS = ["/health", "/api/health", "/api/ping", "/favicon.ico"]
+    SKIP_ENDPOINTS = ["/health", "/api/health", "/api/ping", "/favicon.ico", "/api/security/health"]
     # Auth endpoints use custom rate limiting (handled in auth_routes)
     AUTH_ENDPOINTS = ["/api/auth/login", "/api/auth/register", "/api/auth/bootstrap"]
     # Skip body scanning for endpoints that handle code content legitimately

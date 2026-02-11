@@ -446,3 +446,203 @@ async def get_whitelist_status(current_user: dict = Depends(get_current_user)):
     """Get whitelist status and statistics"""
     stats = await auth_service.get_whitelist_status()
     return {"success": True, **stats}
+
+
+# ============= Enhanced Auth: Email Verification, Forgot Password, PIN =============
+
+enhanced_auth_service = None
+
+def init_enhanced_auth(db):
+    """Initialize enhanced auth service"""
+    global enhanced_auth_service
+    from enhanced_auth_service import EnhancedAuthService
+    enhanced_auth_service = EnhancedAuthService(db)
+
+
+@router.post("/verify-email/send")
+async def send_verification_email(
+    data: dict,
+    request: Request,
+    current_user: dict = Depends(get_current_user)
+):
+    """Send email verification link"""
+    if not enhanced_auth_service:
+        raise HTTPException(status_code=500, detail="Enhanced auth not initialized")
+    
+    email = data.get("email")
+    if not email:
+        raise HTTPException(status_code=400, detail="Email required")
+    
+    base_url = str(request.base_url).rstrip("/")
+    success = await enhanced_auth_service.send_verification_email(
+        user_id=current_user["id"],
+        username=current_user["username"],
+        email=email,
+        base_url=base_url
+    )
+    
+    return {"success": success, "message": "Verification email sent" if success else "Failed to send email"}
+
+
+@router.post("/verify-email/confirm")
+async def confirm_email_verification(data: dict):
+    """Confirm email with verification token"""
+    if not enhanced_auth_service:
+        raise HTTPException(status_code=500, detail="Enhanced auth not initialized")
+    
+    token = data.get("token")
+    if not token:
+        raise HTTPException(status_code=400, detail="Verification token required")
+    
+    result = await enhanced_auth_service.verify_email_token(token)
+    
+    if not result["success"]:
+        raise HTTPException(status_code=400, detail=result["error"])
+    
+    return result
+
+
+@router.post("/forgot-password")
+async def forgot_password(data: dict, request: Request):
+    """Request password reset email"""
+    if not enhanced_auth_service:
+        raise HTTPException(status_code=500, detail="Enhanced auth not initialized")
+    
+    email = data.get("email")
+    if not email:
+        raise HTTPException(status_code=400, detail="Email required")
+    
+    base_url = str(request.base_url).rstrip("/")
+    await enhanced_auth_service.send_password_reset_email(email, base_url)
+    
+    # Always return success to not reveal if email exists
+    return {"success": True, "message": "If this email exists, a reset link has been sent"}
+
+
+@router.post("/reset-password")
+async def reset_password(data: dict):
+    """Reset password with token"""
+    if not enhanced_auth_service:
+        raise HTTPException(status_code=500, detail="Enhanced auth not initialized")
+    
+    token = data.get("token")
+    new_password = data.get("new_password")
+    
+    if not token or not new_password:
+        raise HTTPException(status_code=400, detail="Token and new password required")
+    
+    if len(new_password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
+    
+    result = await enhanced_auth_service.reset_password(token, new_password)
+    
+    if not result["success"]:
+        raise HTTPException(status_code=400, detail=result["error"])
+    
+    return result
+
+
+# ============= PIN Quick Login =============
+
+@router.post("/pin/set")
+async def set_pin(data: dict, current_user: dict = Depends(get_current_user)):
+    """Set or update 6-digit PIN for quick login"""
+    if not enhanced_auth_service:
+        raise HTTPException(status_code=500, detail="Enhanced auth not initialized")
+    
+    pin = data.get("pin")
+    if not pin:
+        raise HTTPException(status_code=400, detail="PIN required")
+    
+    result = await enhanced_auth_service.set_pin(current_user["id"], pin)
+    
+    if not result["success"]:
+        raise HTTPException(status_code=400, detail=result["error"])
+    
+    return result
+
+
+@router.post("/pin/verify")
+async def verify_pin(data: dict):
+    """Verify PIN for quick login - returns access token"""
+    if not enhanced_auth_service:
+        raise HTTPException(status_code=500, detail="Enhanced auth not initialized")
+    
+    user_id = data.get("user_id")
+    pin = data.get("pin")
+    
+    if not user_id or not pin:
+        raise HTTPException(status_code=400, detail="User ID and PIN required")
+    
+    result = await enhanced_auth_service.verify_pin(user_id, pin)
+    
+    if not result["success"]:
+        raise HTTPException(status_code=401, detail=result["error"])
+    
+    # Get user and create token
+    user = await users_collection.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    access_token = create_access_token(
+        data={
+            "sub": user["id"],
+            "username": user["username"],
+            "is_admin": user.get("is_admin", False),
+            "role": user.get("role", "user")
+        }
+    )
+    
+    return {
+        "success": True,
+        "access_token": access_token,
+        "user": {
+            "id": user["id"],
+            "username": user["username"],
+            "is_admin": user.get("is_admin", False)
+        }
+    }
+
+
+@router.get("/pin/status")
+async def get_pin_status(current_user: dict = Depends(get_current_user)):
+    """Get PIN status for current user"""
+    if not enhanced_auth_service:
+        raise HTTPException(status_code=500, detail="Enhanced auth not initialized")
+    
+    status = await enhanced_auth_service.get_pin_status(current_user["id"])
+    return {"success": True, **status}
+
+
+# ============= OAuth Providers =============
+
+@router.get("/oauth/providers")
+async def get_oauth_providers():
+    """Get list of available OAuth providers"""
+    if not enhanced_auth_service:
+        raise HTTPException(status_code=500, detail="Enhanced auth not initialized")
+    
+    providers = enhanced_auth_service.get_oauth_providers()
+    return {"success": True, "providers": providers}
+
+
+@router.get("/oauth/connections")
+async def get_oauth_connections(current_user: dict = Depends(get_current_user)):
+    """Get user's linked OAuth accounts"""
+    if not enhanced_auth_service:
+        raise HTTPException(status_code=500, detail="Enhanced auth not initialized")
+    
+    connections = await enhanced_auth_service.get_user_oauth_connections(current_user["id"])
+    return {"success": True, "connections": connections}
+
+
+# ============= Subscription Status =============
+
+@router.get("/subscription/status")
+async def get_subscription_status(current_user: dict = Depends(get_current_user)):
+    """Get subscription status with grace period info"""
+    if not enhanced_auth_service:
+        raise HTTPException(status_code=500, detail="Enhanced auth not initialized")
+    
+    status = await enhanced_auth_service.check_subscription_status(current_user["id"])
+    return {"success": True, **status}

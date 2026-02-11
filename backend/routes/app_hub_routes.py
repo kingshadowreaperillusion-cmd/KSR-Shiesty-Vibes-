@@ -726,3 +726,279 @@ async def get_categories():
         {"id": "social", "name": "Social", "icon": "users"}
     ]
     return {"success": True, "categories": categories}
+
+
+# ============= App Submission & Approval Workflow =============
+
+submission_service: AppSubmissionService = None
+
+def init_submission_service(database):
+    """Initialize submission service"""
+    global submission_service
+    submission_service = AppSubmissionService(database)
+
+
+@router.post("/submit-app")
+async def submit_app_for_review(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Submit an app for security scan and admin approval.
+    Requires seller subscription ($7/month).
+    """
+    if not submission_service:
+        raise HTTPException(status_code=500, detail="Submission service not initialized")
+    
+    try:
+        # Get project files for scanning
+        project_id = data.get("project_id")
+        if not project_id:
+            raise HTTPException(status_code=400, detail="project_id required")
+        
+        # Fetch files from database
+        files_cursor = db.files.find({"project_id": project_id}, {"_id": 0})
+        files = await files_cursor.to_list(length=100)
+        
+        result = await submission_service.submit_app_for_review(
+            user_id=current_user["id"],
+            project_id=project_id,
+            app_name=data.get("app_name", "Untitled App"),
+            description=data.get("description", ""),
+            price=float(data.get("price", 5.00)),
+            category=data.get("category", "developer-tools"),
+            files=files
+        )
+        
+        # If scan passed, send notification email to admin
+        if result["status"] == "pending_approval":
+            await send_admin_notification(
+                app_name=data.get("app_name"),
+                submitter=current_user.get("username"),
+                submission_id=result["submission_id"]
+            )
+        
+        return {"success": True, **result}
+        
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error(f"App submission error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+async def send_admin_notification(app_name: str, submitter: str, submission_id: str):
+    """Send email notification to admin for new app submission"""
+    try:
+        resend_key = os.environ.get("RESEND_API_KEY")
+        if not resend_key:
+            logger.warning("Resend API key not configured")
+            return
+        
+        resend.api_key = resend_key
+        
+        await resend.Emails.send({
+            "from": "KSR Shiesty Vibes <noreply@shadowcitadel.black>",
+            "to": ["kingshadowreaper@shadowcitadel.black"],
+            "subject": f"🆕 New App Submission: {app_name}",
+            "html": f"""
+            <h2>New App Submission for Review</h2>
+            <p><strong>App Name:</strong> {app_name}</p>
+            <p><strong>Submitted By:</strong> {submitter}</p>
+            <p><strong>Submission ID:</strong> {submission_id}</p>
+            <br>
+            <p>The app has passed automated security scanning and is awaiting your approval.</p>
+            <p>Log in to the admin panel to review and approve/reject this submission.</p>
+            <br>
+            <p>— KSR Shiesty Vibes IDE</p>
+            """
+        })
+        logger.info(f"Admin notification sent for submission {submission_id}")
+    except Exception as e:
+        logger.error(f"Failed to send admin notification: {e}")
+
+
+@router.get("/submissions/pending")
+async def get_pending_submissions(
+    current_user: dict = Depends(get_current_user)
+):
+    """Get all apps pending admin approval (admin only)"""
+    if not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    if not submission_service:
+        raise HTTPException(status_code=500, detail="Submission service not initialized")
+    
+    submissions = await submission_service.get_pending_submissions()
+    return {"success": True, "submissions": submissions}
+
+
+@router.post("/submissions/{submission_id}/approve")
+async def approve_submission(
+    submission_id: str,
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Approve an app submission (admin only)"""
+    if not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    if not submission_service:
+        raise HTTPException(status_code=500, detail="Submission service not initialized")
+    
+    try:
+        result = await submission_service.approve_app(
+            submission_id=submission_id,
+            admin_id=current_user["id"],
+            approved_price=data.get("approved_price"),
+            admin_notes=data.get("admin_notes")
+        )
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/submissions/{submission_id}/reject")
+async def reject_submission(
+    submission_id: str,
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Reject an app submission (admin only)"""
+    if not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    if not submission_service:
+        raise HTTPException(status_code=500, detail="Submission service not initialized")
+    
+    reason = data.get("reason", "Does not meet quality standards")
+    
+    try:
+        result = await submission_service.reject_app(
+            submission_id=submission_id,
+            admin_id=current_user["id"],
+            reason=reason
+        )
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ============= Subscription Management =============
+
+@router.get("/subscription")
+async def get_subscription_status(
+    current_user: dict = Depends(get_current_user)
+):
+    """Get current user's subscription status"""
+    if not submission_service:
+        raise HTTPException(status_code=500, detail="Submission service not initialized")
+    
+    sub = await submission_service.get_user_subscription(current_user["id"])
+    
+    # Calculate pricing with tax
+    basic_charge = calculate_monthly_charge(BASIC_SUBSCRIPTION)
+    seller_charge = calculate_monthly_charge(BASIC_SUBSCRIPTION + LISTING_FEE)
+    
+    return {
+        "success": True,
+        "subscription": sub,
+        "pricing": {
+            "basic": {
+                "name": "Basic",
+                "description": "Use KSR Shiesty Vibes IDE",
+                "base_price": BASIC_SUBSCRIPTION,
+                **basic_charge
+            },
+            "seller": {
+                "name": "Seller",
+                "description": "Use IDE + List apps on marketplace (10% commission)",
+                "base_price": BASIC_SUBSCRIPTION + LISTING_FEE,
+                **seller_charge
+            },
+            "tax_note": "8.5% FL sales tax included"
+        }
+    }
+
+
+@router.post("/subscription/upgrade")
+async def upgrade_subscription(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Upgrade user subscription tier"""
+    if not submission_service:
+        raise HTTPException(status_code=500, detail="Submission service not initialized")
+    
+    tier = data.get("tier", "basic")
+    payment_id = data.get("payment_id")
+    
+    if tier not in ["basic", "seller", "enterprise"]:
+        raise HTTPException(status_code=400, detail="Invalid tier")
+    
+    result = await submission_service.update_subscription(
+        user_id=current_user["id"],
+        tier=tier,
+        payment_id=payment_id
+    )
+    
+    return {"success": True, "subscription": result}
+
+
+# ============= Commission & Earnings =============
+
+@router.get("/admin/commissions")
+async def get_commission_summary(
+    current_user: dict = Depends(get_current_user)
+):
+    """Get commission summary (admin only)"""
+    if not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    if not submission_service:
+        raise HTTPException(status_code=500, detail="Submission service not initialized")
+    
+    summary = await submission_service.get_commission_summary()
+    return {"success": True, **summary}
+
+
+@router.get("/seller/earnings")
+async def get_seller_earnings(
+    current_user: dict = Depends(get_current_user)
+):
+    """Get earnings for a seller"""
+    if not submission_service:
+        raise HTTPException(status_code=500, detail="Submission service not initialized")
+    
+    earnings = await submission_service.get_seller_earnings(current_user["id"])
+    return {"success": True, **earnings}
+
+
+# ============= Security Scan (Manual/Re-scan) =============
+
+@router.post("/scan-project")
+async def scan_project_security(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Run security scan on a project (without submission)"""
+    project_id = data.get("project_id")
+    if not project_id:
+        raise HTTPException(status_code=400, detail="project_id required")
+    
+    # Fetch files
+    files_cursor = db.files.find({"project_id": project_id}, {"_id": 0})
+    files = await files_cursor.to_list(length=100)
+    
+    if not files:
+        raise HTTPException(status_code=404, detail="No files found in project")
+    
+    result = SecurityScanner.scan_project(files)
+    
+    return {
+        "success": True,
+        "passed": result["passed"],
+        "severity": result["severity"],
+        "files_scanned": result["files_scanned"],
+        "issues": result["issues"][:20]  # Limit issues returned
+    }

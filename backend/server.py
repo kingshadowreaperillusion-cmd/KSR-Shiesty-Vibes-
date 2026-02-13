@@ -109,7 +109,7 @@ async def apply_security_hardening(request: Request, call_next):
 ALLOWED_ORIGINS = os.environ.get("CORS_ORIGINS", "").split(",") if os.environ.get("CORS_ORIGINS") else [
     "https://shadowcitadel.black",
     "https://www.shadowcitadel.black",
-    "https://ksr-codevibes.preview.emergentagent.com",
+    "https://submission-hub-9.preview.emergentagent.com",
     "http://localhost:3000",
     "http://127.0.0.1:3000"
 ]

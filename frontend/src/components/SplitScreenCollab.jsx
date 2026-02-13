@@ -107,12 +107,21 @@ const SplitScreenCollab = ({
     wsRef.current = ws;
 
     ws.onopen = () => {
-      console.log('WebSocket connected, sending auth...');
-      // Send authentication
+      console.log('WebSocket connected, sending auth with JWT...');
+      // Get JWT token from localStorage
+      const token = localStorage.getItem('token');
+      
+      if (!token) {
+        console.error('No auth token found');
+        toast.error('Authentication required');
+        ws.close();
+        return;
+      }
+      
+      // Send authentication with JWT token
       ws.send(JSON.stringify({
         type: 'auth',
-        user_id: currentUser?.id,
-        username: currentUser?.username || 'Anonymous',
+        token: token,
         color: PLAYER_COLORS[0]
       }));
     };

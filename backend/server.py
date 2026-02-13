@@ -105,13 +105,23 @@ app.add_middleware(SecurityMiddleware)
 async def apply_security_hardening(request: Request, call_next):
     return await hardening_middleware(request, call_next)
 
-# CORS middleware
+# CORS middleware - Configurable allowed origins
+ALLOWED_ORIGINS = os.environ.get("CORS_ORIGINS", "").split(",") if os.environ.get("CORS_ORIGINS") else [
+    "https://shadowcitadel.black",
+    "https://www.shadowcitadel.black",
+    "https://ksr-codevibes.preview.emergentagent.com",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000"
+]
+# Filter out empty strings
+ALLOWED_ORIGINS = [origin.strip() for origin in ALLOWED_ORIGINS if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Requested-With", "Accept", "Origin"],
 )
 
 # ============= Include Route Modules =============

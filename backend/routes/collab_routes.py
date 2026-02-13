@@ -138,7 +138,7 @@ async def get_available_layouts():
 
 @router.websocket("/ws/{session_id}")
 async def collab_websocket(websocket: WebSocket, session_id: str):
-    """WebSocket endpoint for real-time collaboration"""
+    """WebSocket endpoint for real-time collaboration with JWT authentication"""
     await websocket.accept()
     
     manager = get_collab_manager()
@@ -152,22 +152,37 @@ async def collab_websocket(websocket: WebSocket, session_id: str):
     user_id = None
     
     try:
-        # First message should be authentication
+        # First message should be authentication with JWT token
         auth_data = await websocket.receive_json()
         
         if auth_data.get("type") != "auth":
-            await websocket.send_json({"type": "error", "message": "Authentication required. Send {type: 'auth', user_id, username}"})
+            await websocket.send_json({"type": "error", "message": "Authentication required. Send {type: 'auth', token: 'jwt_token'}"})
             await websocket.close()
             return
         
-        user_id = auth_data.get("user_id")
-        username = auth_data.get("username", "Anonymous")
+        # Verify JWT token
+        token = auth_data.get("token")
+        if not token:
+            await websocket.send_json({"type": "error", "message": "JWT token required for authentication"})
+            await websocket.close()
+            return
+        
+        try:
+            from auth import decode_token
+            payload = decode_token(token)
+            user_id = payload.get("sub")
+            username = payload.get("username", "Anonymous")
+            
+            if not user_id:
+                raise ValueError("Invalid token payload")
+                
+        except Exception as e:
+            logger.warning(f"WebSocket auth failed: {e}")
+            await websocket.send_json({"type": "error", "message": "Invalid or expired token"})
+            await websocket.close()
+            return
+        
         color = auth_data.get("color")
-        
-        if not user_id:
-            await websocket.send_json({"type": "error", "message": "User ID required"})
-            await websocket.close()
-            return
         
         # Join the session
         success = await manager.join_session(session, user_id, username, websocket, color)

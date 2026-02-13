@@ -28,7 +28,7 @@ if not _default_secret or _default_secret == 'super-secret-jwt-key-change-in-pro
     )
 SECRET_KEY = _default_secret
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_DAYS = 7
+ACCESS_TOKEN_EXPIRE_DAYS = 1  # Reduced from 7 days for security
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer()
